@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const requiredOutputPaths = [
   '404.html',
+  'admin/formatter/index.js',
+  'admin/formatter/policy.json',
+  'admin/index.html',
   'apple-touch-icon.png',
   'favicon-32x32.png',
   'icon-192.png',

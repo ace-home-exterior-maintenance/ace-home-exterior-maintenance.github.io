@@ -14,7 +14,7 @@ export const getLighthouseUrls = (siteUrl: string, origin = previewOrigin, build
 
   const builtPaths = readdirSync(buildDirectory, { recursive: true })
     .map((path) => String(path).split(sep).join('/'))
-    .filter((path) => path.endsWith('.html') && path !== '404.html')
+    .filter((path) => path.endsWith('.html') && path !== '404.html' && !path.startsWith('admin/'))
     .map((path) => `/${path.replace(/index\.html$/u, '')}`)
     .sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));
   // Preserve the homepage/listing/detail budget sample without pinning content slugs.

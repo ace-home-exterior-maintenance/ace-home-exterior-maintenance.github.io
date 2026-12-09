@@ -3,7 +3,8 @@
 This is a single-page marketing site for a lawn care and exterior maintenance
 business in Roswell, GA, built with Astro, TypeScript, Tailwind CSS v4 and
 daisyUI from a Forge scaffold. It deploys as static files to Cloudflare Pages.
-There is no CMS, blog or client framework.
+There is no blog or client framework. The owner edits content in Sveltia CMS at
+`/admin/`, and every save opens a pull request.
 
 - Compose pages with [BaseLayout.astro](src/layouts/BaseLayout.astro). It owns
   the document shell, header, footer, skip link and metadata; never add another
@@ -45,6 +46,14 @@ There is no CMS, blog or client framework.
     `src/lib/content/business.ts`.
   - `services/`, `plans/`, `process-steps/`, `areas/`: one file per entry,
     ordered by an `order` field. Only one service may have turf care `rounds`.
+- [src/integrations/sveltia/config.ts](src/integrations/sveltia/config.ts): the
+  CMS configuration (GitHub token sign-in, editorial workflow: each save goes to
+  a `cms/<collection>/<slug>` branch and pull request). Its collections come
+  from the content models. [src/pages/admin/index.astro](src/pages/admin/index.astro)
+  loads it and formats Markdown saves with `@rm-industries/browser-oxfmt`, whose
+  assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
+  `oxfmt` is pinned to the exact version that package supports; Dependabot
+  updates the two together.
 - [src/config/site.ts](src/config/site.ts): settings that aren't content: the
   canonical URL, language and repository metadata.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
@@ -107,12 +116,15 @@ Run `npm run format` and `npm run lint` for every change. Then:
   `src/content/entries.ts` re-check entries with the `src/lib/` parsers, so
   blank text, duplicate orders or an unknown base city fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
-  `global.css` excludes unused ones (`collapse`, `diff`, `label`, `list`,
-  `loading`, `menu`, `range`, `status`, `steps`, `toggle`). Remove a name from
+  `global.css` excludes unused ones (`alert`, `diff`, `filter`, `list`,
+  `loading`, `range`, `status`, `steps`, `toggle`). Remove a name from
   `exclude` before using that component.
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses
   4321, so make sure nothing else is listening there.
+- A content model change changes the CMS form. `tests/cms.spec.ts` edits
+  entries in the built `/admin/` (Chromium only, local repository, GitHub
+  blocked) and checks each save is formatted and in model field order.
 - The business email in `src/content/business.md` is a placeholder marked
   `TODO: confirm` (#15).
 

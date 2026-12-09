@@ -18,6 +18,11 @@ such a pair. The custom 404 page reuses the same public layout
 with a smaller resource profile and remains covered by browser and
 accessibility tests.
 
+The `/admin/` route is intentionally excluded: it loads the pinned third-party
+Sveltia editor for the site owner, not visitors. Its script bundle is referenced
+only from that page, and a browser test checks that public pages load no script
+files.
+
 ## Category thresholds
 
 | Category       | Minimum |

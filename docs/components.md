@@ -122,7 +122,11 @@ A daisyUI `card` with `card-body`, named by its title heading.
 
 Slots: `title` (heading text), `badge` (shown beside the title), default (the
 body), `actions` (a `card-actions` row pushed to the bottom; left out when
-empty).
+empty), `lead` (above the title inside the body, such as an icon or eyebrow),
+`media` (before `card-body`, such as an image or icon panel).
+
+`card-body` sets a smaller font size (0.875rem); add `text-base` to
+`bodyClass` to keep body text at the page size.
 
 ```astro
 <Card titleId="plan-weekly-title" surface="primary" bodyClass="gap-4 p-8" titleClass="text-3xl font-bold sm:text-4xl">
@@ -149,4 +153,37 @@ Slot: default (the label).
 
 ```astro
 <Badge class="font-bold">Most popular</Badge>
+```
+
+## Collapse
+
+A daisyUI `collapse` on a native `<details>`: the `<summary>` is the title. It
+opens and closes by pointer, Enter and Space, and announces expanded or
+collapsed, with no script. The summary keeps the site-wide focus ring, so
+daisyUI's outline around the whole collapse is turned off.
+
+| Prop           | Type                          | Default   | Notes                                                    |
+| -------------- | ----------------------------- | --------- | -------------------------------------------------------- |
+| `icon`         | `'arrow' \| 'plus' \| 'none'` | `'arrow'` | `collapse-arrow`, `collapse-plus`, or no marker          |
+| `open`         | `boolean`                     | `false`   | Start open                                               |
+| `name`         | `string`                      |           | Collapses with the same name form an exclusive accordion |
+| `id`           | `string`                      |           |                                                          |
+| `class`        | `string`                      |           | Extra classes on the `<details>`                         |
+| `titleClass`   | `string`                      |           | Extra classes on the `collapse-title` summary            |
+| `contentClass` | `string`                      |           | Extra classes on `collapse-content`                      |
+
+Slots: `title` (the summary text), `title-open` (optional text shown instead
+while open; CSS swaps the two, and screen readers hear only the visible one),
+default (the content).
+
+Playwright has no role for `<summary>`: find it with
+`locator('summary', { hasText })` and check the state with
+`expect(details).toHaveAttribute('open', '')`.
+
+```astro
+<Collapse icon="none" titleClass="font-bold">
+  <Fragment slot="title">See the 9 rounds</Fragment>
+  <Fragment slot="title-open">Hide the 9 rounds</Fragment>
+  <ol>…</ol>
+</Collapse>
 ```

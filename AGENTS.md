@@ -24,7 +24,8 @@ There is no CMS, blog or client framework.
   uses Barlow 400, 600 and 700, bundled from Fontsource. Import only weights the
   site uses.
 - Client JavaScript is small inline `<script>` blocks in the component that
-  needs it (mobile menu, turf rounds disclosure, quote form). The Lighthouse
+  needs it (mobile menu, quote form). The turf rounds use `Collapse`, a native
+  `<details>`, and need no script. The Lighthouse
   budget allows 0 bytes of script files.
 
 ## Where to edit
@@ -57,7 +58,7 @@ There is no CMS, blog or client framework.
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
 - `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
-  `Section`, `Card`, `Badge`, `Container`) that take props and slots only and
+  `Section`, `Card`, `Badge`, `Collapse`, `Container`) that take props and slots only and
   never import content or config. [docs/components.md](docs/components.md)
   catalogues their props and usage; add an entry and a container test for each
   new component.

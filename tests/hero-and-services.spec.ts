@@ -62,61 +62,57 @@ test.describe('the turf care rounds', () => {
       .getByRole('listitem')
       .filter({ hasText: /^\s*\d/u });
 
-  // Find the toggle by its starting label, then keep a handle that survives the label change.
-  const findToggle = async (page: Page) => {
-    const controls = await servicesSection(page)
-      .getByRole('button', { name: 'See the 9 rounds' })
-      .getAttribute('aria-controls');
-    return {
-      toggle: servicesSection(page).locator(`button[aria-controls="${controls}"]`),
-      panel: page.locator(`#${controls}`),
-    };
+  // A native <details>: Playwright has no role for <summary>, so find it by its label. The aria
+  // snapshot is the label a screen reader hears; the label for the other state is hidden from it.
+  // The <details> open state is the expanded state the summary announces.
+  const turfCare = (page: Page) => {
+    const disclosure = servicesSection(page).locator('details').filter({ hasText: 'the 9 rounds' });
+    return { disclosure, toggle: disclosure.locator('summary') };
   };
 
   test('start collapsed and toggle by mouse', async ({ page }) => {
-    const { toggle, panel } = await findToggle(page);
+    const { disclosure, toggle } = turfCare(page);
 
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
+    await expect(toggle).toMatchAriaSnapshot('- text: See the 9 rounds');
+    await expect(disclosure).not.toHaveAttribute('open');
+    await expect(rounds(page)).toHaveCount(0);
 
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(toggle).toHaveText('Hide the 9 rounds');
-    await expect(panel).toBeVisible();
+    await expect(disclosure).toHaveAttribute('open', '');
+    await expect(toggle).toMatchAriaSnapshot('- text: Hide the 9 rounds');
     await expect(rounds(page)).toHaveCount(9);
-    await expect(panel).toContainText('Jan 1 to Feb 10');
-    await expect(panel).toContainText('Lime to balance the soil for next season.');
+    await expect(disclosure).toContainText('Jan 1 to Feb 10');
+    await expect(disclosure).toContainText('Lime to balance the soil for next season.');
 
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toHaveText('See the 9 rounds');
-    await expect(panel).toBeHidden();
+    await expect(disclosure).not.toHaveAttribute('open');
+    await expect(toggle).toMatchAriaSnapshot('- text: See the 9 rounds');
+    await expect(rounds(page)).toHaveCount(0);
   });
 
   test('toggle by keyboard', async ({ page }) => {
-    const { toggle, panel } = await findToggle(page);
+    const { disclosure, toggle } = turfCare(page);
 
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(panel).toBeVisible();
+    await expect(disclosure).toHaveAttribute('open', '');
+    await expect(rounds(page)).toHaveCount(9);
 
     await page.keyboard.press('Space');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toHaveText('See the 9 rounds');
-    await expect(panel).toBeHidden();
+    await expect(disclosure).not.toHaveAttribute('open');
+    await expect(toggle).toMatchAriaSnapshot('- text: See the 9 rounds');
+    await expect(rounds(page)).toHaveCount(0);
   });
 
   test('the rounds come right after their toggle in reading and Tab order', async ({ page, browserName }) => {
-    const { toggle, panel } = await findToggle(page);
-    const nextItem = toggle.locator('xpath=ancestor::li[1]/following-sibling::li[1]');
-    await expect(nextItem).toHaveAttribute('id', (await toggle.getAttribute('aria-controls')) ?? '');
+    const { disclosure, toggle } = turfCare(page);
 
     await toggle.focus();
     await page.keyboard.press('Enter');
+    await expect(rounds(page)).toHaveCount(9);
     // WebKit only tabs to links with Option held, as Safari does by default.
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 
-    await expect(panel.getByRole('link', { name: 'Add turf care to my proposal' })).toBeFocused();
+    await expect(disclosure.getByRole('link', { name: 'Add turf care to my proposal' })).toBeFocused();
   });
 });

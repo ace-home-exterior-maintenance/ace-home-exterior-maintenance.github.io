@@ -1,128 +1,108 @@
 ---
 import { getSection, getServices } from '../../content/entries';
 import { fillTemplate } from '../../lib/content/template';
-import Container from '../ui/Container.astro';
+import { resolveSiteHref } from '../../lib/paths';
+import Card from '../ui/Card.astro';
+import Collapse from '../ui/Collapse.astro';
+import LinkButton from '../ui/LinkButton.astro';
+import Section from '../ui/Section.astro';
 import ServiceIcon from './ServiceIcon.astro';
-import ServiceLink from './ServiceLink.astro';
 
 const copy = await getSection('services');
 const services = await getServices();
 const featuredServices = services.filter((service) => service.featured);
 const cardServices = services.filter((service) => !service.featured);
-// parseServices allows only one service with rounds (the turf care program), so one panel id is enough.
-const roundsPanelId = 'turf-rounds';
-const roundsLabel = (count: number, open: boolean) =>
-  fillTemplate(open ? copy.hideRoundsLabel : copy.showRoundsLabel, { count });
+// Service orders are unique (parseServices checks), so they make stable title ids.
+const titleIdFor = (service: { order: number }) => `service-${service.order}-title`;
 ---
 
-<section id="services" aria-labelledby="services-title" class="py-16 sm:py-24">
-  <Container class="space-y-8">
-    <div class="max-w-2xl space-y-3">
-      <p class="font-bold text-gold">{copy.eyebrow}</p>
-      <h2 id="services-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
-    </div>
+<Section id="services" eyebrow={copy.eyebrow} heading={copy.heading}>
+  {
+    featuredServices.map((service) => (
+      <Card
+        titleId={titleIdFor(service)}
+        surface="sage"
+        class="grid overflow-hidden md:grid-cols-2"
+        bodyClass="gap-4 p-6 text-base sm:p-10"
+        titleClass="text-3xl font-bold sm:text-4xl"
+      >
+        <div slot="media" class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
+          <ServiceIcon name={service.icon} class="size-20" />
+        </div>
+        <p slot="lead" class="font-bold text-gold">
+          {copy.featuredEyebrow}
+        </p>
+        <Fragment slot="title">{service.title}</Fragment>
+        <p class="text-lg text-muted">{service.summary}</p>
+        {service.highlights && (
+          <ul class="list-disc space-y-2 ps-5 text-lg">
+            {service.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        )}
+        {service.link && (
+          <LinkButton href={resolveSiteHref(service.link.href)} class="self-start font-bold">
+            {service.link.label}
+          </LinkButton>
+        )}
+      </Card>
+    ))
+  }
 
+  <!-- The turf care card spans the full row while its rounds are open; dense flow lets later cards fill gaps. -->
+  <ul class="grid grid-flow-row-dense gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
     {
-      featuredServices.map((service) => (
-        <article class="grid overflow-hidden rounded-box border border-base-300 bg-base-200 md:grid-cols-2">
-          <div class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
-            <ServiceIcon name={service.icon} class="size-20" />
-          </div>
-          <div class="space-y-4 p-6 sm:p-10">
-            <p class="font-bold text-gold">{copy.featuredEyebrow}</p>
-            <h3 class="text-3xl font-bold sm:text-4xl">{service.title}</h3>
-            <p class="text-lg text-muted">{service.summary}</p>
-            {service.highlights && (
-              <ul class="list-disc space-y-2 ps-5 text-lg">
-                {service.highlights.map((highlight) => (
-                  <li>{highlight}</li>
+      cardServices.map((service) => (
+        <Card
+          as="li"
+          titleId={titleIdFor(service)}
+          surface="sage"
+          class={service.rounds ? 'border-t-4 border-t-accent has-[details[open]]:col-span-full' : undefined}
+          bodyClass="gap-3 p-6 text-base"
+          titleClass="text-xl font-bold"
+        >
+          <span slot="lead" class="flex size-11 items-center justify-center rounded-field bg-primary text-highlight">
+            <ServiceIcon name={service.icon} class="size-6" />
+          </span>
+          <Fragment slot="title">{service.title}</Fragment>
+          <p class="text-muted">{service.summary}</p>
+          {service.rounds && (
+            <Collapse
+              icon="none"
+              class="mt-auto"
+              titleClass="min-h-0 w-fit border-b-2 border-accent p-0 py-1 font-bold text-primary"
+              contentClass="space-y-5 px-0 pt-5 pb-0"
+            >
+              <Fragment slot="title">{fillTemplate(copy.showRoundsLabel, { count: service.rounds.length })}</Fragment>
+              <Fragment slot="title-open">{fillTemplate(copy.hideRoundsLabel, { count: service.rounds.length })}</Fragment>
+              {(service.details || service.link) && (
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  {service.details && <p class="text-muted">{service.details}</p>}
+                  {service.link && (
+                    <LinkButton href={resolveSiteHref(service.link.href)} class="font-bold">
+                      {service.link.label}
+                    </LinkButton>
+                  )}
+                </div>
+              )}
+              <ol class="grid gap-3 md:grid-cols-2" role="list">
+                {service.rounds.map((round, roundIndex) => (
+                  <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
+                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
+                      {roundIndex + 1}
+                    </span>
+                    <span class="space-y-0.5">
+                      <span class="block text-sm font-bold text-gold">{round.dates}</span>
+                      <span class="block">{round.treatment}</span>
+                    </span>
+                  </li>
                 ))}
-              </ul>
-            )}
-            <ServiceLink link={service.link} />
-          </div>
-        </article>
+              </ol>
+            </Collapse>
+          )}
+        </Card>
       ))
     }
-
-    <!--
-      The rounds panel is the list item right after its toggle, so Tab moves from the toggle into
-      the rounds. It spans the full row, and dense flow lets later cards fill the gap before it.
-    -->
-    <ul class="grid grid-flow-row-dense gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
-      {
-        cardServices.map((service) => (
-          <>
-            <li
-              class:list={[
-                'flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-6',
-                service.rounds && 'border-t-4 border-t-accent',
-              ]}
-            >
-              <span class="flex size-11 items-center justify-center rounded-field bg-primary text-highlight">
-                <ServiceIcon name={service.icon} class="size-6" />
-              </span>
-              <h3 class="text-xl font-bold">{service.title}</h3>
-              <p class="text-muted">{service.summary}</p>
-              {service.rounds && (
-                <button
-                  type="button"
-                  class="mt-auto cursor-pointer self-start border-b-2 border-accent py-1 font-bold text-primary"
-                  aria-expanded="false"
-                  aria-controls={roundsPanelId}
-                  data-disclosure
-                  data-label-closed={roundsLabel(service.rounds.length, false)}
-                  data-label-open={roundsLabel(service.rounds.length, true)}
-                >
-                  {roundsLabel(service.rounds.length, false)}
-                </button>
-              )}
-            </li>
-            {service.rounds && (
-              <li
-                id={roundsPanelId}
-                class="col-span-full space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8"
-                hidden
-              >
-                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                  <div class="space-y-1">
-                    <h3 class="text-2xl font-bold sm:text-3xl">{service.title}</h3>
-                    {service.details && <p class="text-muted">{service.details}</p>}
-                  </div>
-                  <ServiceLink link={service.link} />
-                </div>
-                <ol class="grid gap-3 md:grid-cols-2" role="list">
-                  {service.rounds.map((round, roundIndex) => (
-                    <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
-                      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
-                        {roundIndex + 1}
-                      </span>
-                      <span class="space-y-0.5">
-                        <span class="block text-sm font-bold text-gold">{round.dates}</span>
-                        <span class="block">{round.treatment}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </li>
-            )}
-          </>
-        ))
-      }
-    </ul>
-  </Container>
-</section>
-
-<script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-disclosure]')) {
-    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
-    if (!panel) continue;
-
-    button.addEventListener('click', () => {
-      const open = button.getAttribute('aria-expanded') !== 'true';
-      button.setAttribute('aria-expanded', String(open));
-      button.textContent = (open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? button.textContent;
-      panel.hidden = !open;
-    });
-  }
-</script>
+  </ul>
+</Section>

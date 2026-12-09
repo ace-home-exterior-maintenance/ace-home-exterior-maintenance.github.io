@@ -135,7 +135,7 @@ describe('sections render their copy from content', () => {
 
   it('the services', async () => {
     const html = await render(Services);
-    for (const text of ['Edited eyebrow', 'Edited services', 'Show all 1', 'data-label-open="Hide all 1"']) {
+    for (const text of ['Edited eyebrow', 'Edited services', '>Show all 1<', '>Hide all 1<']) {
       expect(html).toContain(text);
     }
   });

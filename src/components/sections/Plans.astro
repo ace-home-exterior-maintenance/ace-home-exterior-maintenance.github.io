@@ -3,80 +3,73 @@ import { getPlans, getProcessSteps, getSection } from '../../content/entries';
 import { quoteHrefFor } from '../../lib/content/plans';
 import { fillTemplate } from '../../lib/content/template';
 import { resolveSiteHref } from '../../lib/paths';
-import Container from '../ui/Container.astro';
+import Badge from '../ui/Badge.astro';
+import Card from '../ui/Card.astro';
+import LinkButton from '../ui/LinkButton.astro';
+import Section from '../ui/Section.astro';
 
 const copy = await getSection('plans');
 const plans = await getPlans();
 const steps = await getProcessSteps();
 ---
 
-<section id="plans" aria-labelledby="plans-title" class="bg-base-200 py-16 sm:py-24">
-  <Container class="space-y-10">
-    <div class="max-w-2xl space-y-3">
-      <p class="font-bold text-gold">{copy.eyebrow}</p>
-      <h2 id="plans-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
-    </div>
-
-    <div class="grid gap-6 md:grid-cols-2">
-      {
-        plans.map((plan) => {
-          const featured = Boolean(plan.badge);
-          const titleId = `plan-${plan.id}-title`;
-          return (
-            <article
-              aria-labelledby={titleId}
-              class:list={[
-                'card rounded-box',
-                featured
-                  ? 'bg-primary text-primary-content focus-ring-highlight'
-                  : 'border border-base-300 bg-base-100',
-              ]}
+<Section id="plans" eyebrow={copy.eyebrow} heading={copy.heading} surface="sage" containerClass="space-y-10">
+  <div class="grid gap-6 md:grid-cols-2">
+    {
+      plans.map((plan) => {
+        const featured = Boolean(plan.badge);
+        return (
+          <Card
+            titleId={`plan-${plan.id}-title`}
+            surface={featured ? 'primary' : 'base'}
+            bodyClass="gap-4 p-8 text-base"
+            titleClass="text-3xl font-bold sm:text-4xl"
+          >
+            <Fragment slot="title">{plan.name}</Fragment>
+            {plan.badge && (
+              <Badge slot="badge" class="font-bold">
+                {plan.badge}
+              </Badge>
+            )}
+            <p class:list={['text-lg', featured ? 'text-neutral-content' : 'text-muted']}>
+              {plan.visitsSummary} {copy.pricingNote}
+            </p>
+            <ul class="list-disc space-y-2 ps-5 text-lg">
+              {plan.inclusions.map((inclusion) => (
+                <li>{inclusion}</li>
+              ))}
+            </ul>
+            <LinkButton
+              slot="actions"
+              href={resolveSiteHref(quoteHrefFor(plan.service))}
+              variant={featured ? 'accent' : 'primary'}
+              size="lg"
+              class="w-full"
             >
-              <div class="card-body gap-4 p-8">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <h3 id={titleId} class="text-3xl font-bold sm:text-4xl">
-                    {plan.name}
-                  </h3>
-                  {plan.badge && <span class="badge font-bold badge-accent">{plan.badge}</span>}
-                </div>
-                <p class:list={['text-lg', featured ? 'text-neutral-content' : 'text-muted']}>
-                  {plan.visitsSummary} {copy.pricingNote}
-                </p>
-                <ul class="list-disc space-y-2 ps-5 text-lg">
-                  {plan.inclusions.map((inclusion) => (
-                    <li>{inclusion}</li>
-                  ))}
-                </ul>
-                <a
-                  href={resolveSiteHref(quoteHrefFor(plan.service))}
-                  class:list={['btn mt-auto btn-lg', featured ? 'btn-accent' : 'btn-primary']}
-                >
-                  {fillTemplate(copy.actionLabel, { plan: plan.name.toLowerCase() })}
-                </a>
-              </div>
-            </article>
-          );
-        })
-      }
-    </div>
+              {fillTemplate(copy.actionLabel, { plan: plan.name.toLowerCase() })}
+            </LinkButton>
+          </Card>
+        );
+      })
+    }
+  </div>
 
-    <ol aria-label={copy.stepsLabel} class="grid gap-6 sm:grid-cols-3">
-      {
-        steps.map((step, index) => (
-          <li class="flex items-start gap-4">
-            <span
-              aria-hidden="true"
-              class="flex size-10 flex-none items-center justify-center rounded-full bg-primary font-bold text-highlight"
-            >
-              {index + 1}
-            </span>
-            <div class="space-y-1">
-              <p class="text-lg font-bold">{step.title}</p>
-              <p class="text-muted">{step.description}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </Container>
-</section>
+  <ol aria-label={copy.stepsLabel} class="grid gap-6 sm:grid-cols-3">
+    {
+      steps.map((step, index) => (
+        <li class="flex items-start gap-4">
+          <span
+            aria-hidden="true"
+            class="flex size-10 flex-none items-center justify-center rounded-full bg-primary font-bold text-highlight"
+          >
+            {index + 1}
+          </span>
+          <div class="space-y-1">
+            <p class="text-lg font-bold">{step.title}</p>
+            <p class="text-muted">{step.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</Section>

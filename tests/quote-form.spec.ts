@@ -63,7 +63,7 @@ test('"Add turf care to my proposal" lands on the form with turf care selected',
   await page.goto(resolvePreviewPath('/'));
   const services = page.getByRole('region', { name: 'What we take care of' });
 
-  await services.getByRole('button', { name: 'See the 9 rounds' }).click();
+  await services.locator('summary', { hasText: 'See the 9 rounds' }).click();
   await services.getByRole('link', { name: 'Add turf care to my proposal' }).click();
 
   await expect(serviceSelect(page)).toHaveValue('turf-care');

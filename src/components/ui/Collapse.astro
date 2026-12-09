@@ -1,0 +1,39 @@
+---
+interface Props {
+  /** `arrow` and `plus` draw daisyUI's open/closed marker at the end of the title; `none` draws nothing. */
+  icon?: 'arrow' | 'plus' | 'none';
+  open?: boolean;
+  /** Collapses sharing a name form an accordion: opening one closes the others. */
+  name?: string;
+  id?: string;
+  class?: string;
+  titleClass?: string;
+  contentClass?: string;
+}
+
+const { icon = 'arrow', open = false, name, id, class: className, titleClass, contentClass } = Astro.props;
+const icons = { arrow: 'collapse-arrow', plus: 'collapse-plus', none: '' };
+const hasOpenTitle = Astro.slots.has('title-open');
+// A native <details>, so it opens by pointer and keyboard and announces expanded or collapsed with no script.
+// The summary keeps the site-wide focus ring, so daisyUI's outline around the whole collapse is turned off.
+---
+
+<details id={id} name={name} open={open} class:list={['collapse', icons[icon], 'outline-none', className]}>
+  <summary class:list={['collapse-title', titleClass]}>
+    {
+      hasOpenTitle ? (
+        <>
+          <span class="[[open]>summary>&]:hidden">
+            <slot name="title" />
+          </span>
+          <span class="hidden [[open]>summary>&]:inline">
+            <slot name="title-open" />
+          </span>
+        </>
+      ) : (
+        <slot name="title" />
+      )
+    }
+  </summary>
+  <div class:list={['collapse-content', contentClass]}><slot /></div>
+</details>

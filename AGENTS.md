@@ -4,13 +4,17 @@ This is a single-page marketing site for a lawn care and exterior maintenance
 business in Roswell, GA, built with Astro, TypeScript, Tailwind CSS v4 and
 daisyUI from a Forge scaffold. It deploys as static files to Cloudflare Pages.
 There is no blog or client framework. The owner edits content in Sveltia CMS at
-`/admin/`, and every save opens a pull request.
+`/admin/`, and every save opens a pull request;
+[docs/editing-content.md](docs/editing-content.md) is the owner's guide to it.
 
 - Compose pages with [BaseLayout.astro](src/layouts/BaseLayout.astro). It owns
   the document shell, header, footer, skip link and metadata; never add another
   `main` landmark.
+- Build sections from the `ui` components in `src/components/ui/` (see the
+  [component catalogue](docs/components.md)) before writing new markup or CSS.
 - All copy and business details are content: Markdown frontmatter files in
-  `src/content/`, never literals in component markup. Read content through the
+  `src/content/`, never literals in component markup or templates. New copy
+  needs a field in a content model, so the owner can edit it in the CMS. Read content through the
   accessors in [src/content/entries.ts](src/content/entries.ts)
   (`getBusiness()`, `getSection()`, `getServices()` and so on), which apply the
   stricter checks in `src/lib/`.
@@ -68,10 +72,11 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
   keep them stable.
 - `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
   `Section`, `Hero`, `Card`, `Badge`, `Collapse`, `Container`, `Navbar`, `Menu`,
-  `Dropdown`, `Footer`) that take props and slots only and
+  `Dropdown`, `Footer`, `FormField`) that take props and slots only and
   never import content or config. [docs/components.md](docs/components.md)
-  catalogues their props and usage; add an entry and a container test for each
-  new component.
+  catalogues their props and usage; add an entry (props table and `astro`
+  example) and a container test for each new component.
+  `catalogue.test.ts` fails when a component has no entry.
 - `src/components/navigation/`: `Header.astro` (logo, section links, tap-to-call,
   mobile `<details>` menu) and `Footer.astro`, composed from the `ui` library.
 - `src/components/seo/`: `SeoHead.astro` (meta tags) and
@@ -103,6 +108,9 @@ Run `npm run format` and `npm run lint` for every change. Then:
   budget (125,000 bytes); the page is close to it.
 - New routes or required output files: add them to `scripts/validate-build.ts`.
 - Docs only: `npm run format` and `npm run lint` (Markdown and spelling).
+  Changing `docs/components.md` or `docs/editing-content.md` also needs
+  `npm run test:unit`: tests check the catalogue covers every `ui` component
+  and the editing guide names every collection by its CMS label.
 
 `npm run test:e2e` and `npm run lighthouse:ci` serve the existing `dist/`; run
 `npm run build` first. `npm run quality` runs everything.
@@ -117,12 +125,15 @@ Run `npm run format` and `npm run lint` for every change. Then:
   blank text, duplicate orders or an unknown base city fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
   `global.css` excludes unused ones (`alert`, `diff`, `filter`, `list`,
-  `loading`, `range`, `status`, `steps`, `toggle`). Remove a name from
-  `exclude` before using that component.
+  `loading`, `range`, `status`, `steps`, `toggle`). To adopt one, remove its
+  name from `exclude` in the same change, run `npm run lighthouse:ci` and
+  record the transfer size it adds in the pull request; the page must stay
+  within the 125,000-byte budget and 0 bytes of script files.
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses
   4321, so make sure nothing else is listening there.
-- A content model change changes the CMS form. `tests/cms.spec.ts` edits
+- A content model change changes the CMS form and its labels; update
+  [docs/editing-content.md](docs/editing-content.md) to match. `tests/cms.spec.ts` edits
   entries in the built `/admin/` (Chromium only, local repository, GitHub
   blocked) and checks each save is formatted and in model field order.
 - The business email in `src/content/business.md` is a placeholder marked

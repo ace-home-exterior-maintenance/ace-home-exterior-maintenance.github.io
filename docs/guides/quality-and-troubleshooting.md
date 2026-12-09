@@ -101,6 +101,25 @@ reviewed budget revision; do not raise a threshold only to pass CI. Unexpected
 CSS growth usually means a daisyUI component name appeared in markup; see the
 `exclude` list in `src/styles/global.css`.
 
+### A content pull request from the CMS fails
+
+Saves from `/admin/` arrive as `cms/<collection>/<slug>` pull requests and run
+the same checks as any other change. Most failures are content mistakes the
+`src/lib/` parsers reject (blank text, a duplicate order, an unknown
+placeholder); fixing the entry in the CMS and saving again updates the pull
+request. [Editing content](../editing-content.md#when-a-check-fails) explains
+this for the owner. A CMS save also adds model defaults (such as
+`featured: false`) and drops frontmatter comments, so expect extra lines in a
+file's first CMS edit.
+
+### The CMS test fails
+
+`tests/cms.spec.ts` edits entries in the built `/admin/` and compares each
+save with `oxfmt` output and model field order. After changing a content
+model, rebuild before running it. If the CMS labels changed, update the test's
+labels and [editing content](../editing-content.md); its unit test checks the
+guide names every collection and file.
+
 ### The build succeeds but output is incomplete
 
 Run `npm run validate:build`. It verifies the required pages and supporting

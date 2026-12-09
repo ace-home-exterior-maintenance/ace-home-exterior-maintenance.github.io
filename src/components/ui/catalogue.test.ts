@@ -26,7 +26,9 @@ test.each(components)('the catalogue has an entry for %s with props and an examp
   const entry = entries.get(component);
   expect(entry, `docs/components.md has no "## ${component}" entry`).toBeDefined();
   expect(entry, `the ${component} entry has no props table`).toMatch(/^\| Prop\b/m);
-  expect(entry, `the ${component} entry has no Astro example`).toMatch(new RegExp(`^\`\`\`astro\\n[^]*<${component}\\b[^]*?\\n\`\`\`$`, 'm'));
+  expect(entry, `the ${component} entry has no Astro example`).toMatch(
+    new RegExp(`^\`\`\`astro\\n[^]*<${component}\\b[^]*?\\n\`\`\`$`, 'm'),
+  );
 });
 
 test('the catalogue lists only existing ui components', () => {

@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+type ControlAttributes = Omit<HTMLAttributes<'input'>, 'class' | 'id' | 'name' | 'type'>;
+
+interface Props extends ControlAttributes {
+  /** The control's id; the hint is `{id}-hint` and the error message `{id}-error`. */
+  id: string;
+  name: string;
+  /** The visible label and the control's accessible name. */
+  label: string;
+  /** Help shown under the control and linked as its description. */
+  hint: string;
+  control?: 'input' | 'select' | 'textarea';
+  /** The input type; inputs only. */
+  type?: 'text' | 'email' | 'tel';
+  /** The select's options. */
+  options?: readonly Option[];
+  /**
+   * The message to show when the control is invalid. It is kept in `data-error` on the control;
+   * a script writes it into the empty, linked `{id}-error` element and sets `aria-invalid`.
+   */
+  errorMessage?: string;
+  /** Layout classes for the field wrapper, such as a column span. */
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  hint,
+  control = 'input',
+  type = 'text',
+  options = [],
+  errorMessage,
+  class: className,
+  ...attributes
+} = Astro.props;
+
+const hintId = `${id}-hint`;
+const errorId = `${id}-error`;
+const described = {
+  'aria-describedby': errorMessage ? `${hintId} ${errorId}` : hintId,
+  'data-error': errorMessage,
+};
+---
+
+<div class:list={['fieldset content-start text-base', className]}>
+  <label for={id} class="label whitespace-normal font-semibold text-base-content">{label}</label>
+  {
+    control === 'select' ? (
+      <select id={id} name={name} {...described} class="select w-full">
+        {options.map((option) => (
+          <option value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    ) : control === 'textarea' ? (
+      <textarea id={id} name={name} rows="3" {...described} class="textarea w-full" />
+    ) : (
+      <input id={id} name={name} type={type} {...described} class="input w-full" {...attributes} />
+    )
+  }
+  <p id={hintId} class="text-sm text-muted">{hint}</p>
+  {errorMessage && <p id={errorId} class="text-sm text-error" />}
+</div>

@@ -7,6 +7,15 @@ const quoteSection = (page: Page) => page.getByRole('region', { name: 'Request a
 const quoteForm = (page: Page) => quoteSection(page).getByRole('form', { name: 'Proposal request' });
 const serviceSelect = (page: Page) => quoteForm(page).getByLabel('Service');
 
+const hints = new Map([
+  ['Name', 'Who we should ask for.'],
+  ['Phone', 'We’ll call or text to set up a time to walk the property.'],
+  ['Email (optional)', 'If you’d like the written proposal by email.'],
+  ['Street address', 'The property you’d like us to look at.'],
+  ['Service', 'Pick the closest match. You can add more in the message.'],
+  ['Anything we should know', 'Gate codes, pets, problem spots or the best time to reach you.'],
+]);
+
 const expectedOptions = [
   'Weekly mowing',
   'Biweekly mowing',
@@ -22,8 +31,11 @@ test('the form has a visibly labelled field for each detail and every service op
   await page.goto(resolvePreviewPath('/'));
   const form = quoteForm(page);
 
-  for (const label of ['Name', 'Phone', 'Email (optional)', 'Street address', 'Service', 'Anything we should know']) {
-    await expect(form.getByLabel(label, { exact: true })).toBeVisible();
+  for (const [label, hint] of hints) {
+    const field = form.getByLabel(label, { exact: true });
+    await expect(field).toBeVisible();
+    await expect(form.getByText(hint, { exact: true })).toBeVisible();
+    await expect(field).toHaveAccessibleDescription(hint);
   }
   await expect(serviceSelect(page).getByRole('option')).toHaveText(expectedOptions);
   await expect(serviceSelect(page)).toHaveValue('weekly-mowing');
@@ -77,7 +89,9 @@ test('a direct link pre-selects its service, and an unknown one keeps the defaul
   await expect(serviceSelect(page)).toHaveValue('weekly-mowing');
 });
 
-test('an invalid submission shows an error on each invalid field and nothing claims it was sent', async ({ page }) => {
+test('an invalid submission shows and links an error on each invalid field and nothing claims it was sent', async ({
+  page,
+}) => {
   await page.goto(resolvePreviewPath('/#quote'));
   const form = quoteForm(page);
 
@@ -92,7 +106,8 @@ test('an invalid submission shows an error on each invalid field and nothing cla
   ] as const) {
     const field = form.getByLabel(label, { exact: true });
     await expect(field).toHaveAttribute('aria-invalid', 'true');
-    await expect(field).toHaveAccessibleDescription(error);
+    // The error is linked after the hint, so focusing the field announces both.
+    await expect(field).toHaveAccessibleDescription(`${hints.get(label)} ${error}`);
     await expect(form.getByText(error)).toBeVisible();
   }
   await expect(form.getByLabel('Name', { exact: true })).toBeFocused();
@@ -124,6 +139,7 @@ test('a valid submission builds the pre-filled email and says it has not been se
   );
   await expect(status.getByRole('link', { name: '770-715-9157' })).toHaveAttribute('href', 'tel:7707159157');
   await expect(form.getByLabel('Name', { exact: true })).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(form.getByLabel('Name', { exact: true })).toHaveAccessibleDescription(hints.get('Name')!);
 });
 
 test.describe('without JavaScript', () => {

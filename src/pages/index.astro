@@ -1,13 +1,10 @@
 ---
-import Container from '../components/ui/Container.astro';
-import { site } from '../config/site';
+import Hero from '../components/sections/Hero.astro';
+import Services from '../components/sections/Services.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout>
-  <!-- Placeholder until the hero and page sections (#services, #plans, #areas, #quote) land. -->
-  <Container class="space-y-4 py-16">
-    <h1 class="text-4xl font-bold sm:text-5xl">{site.name}</h1>
-    <p class="text-lg text-muted">{site.description}</p>
-  </Container>
+  <Hero />
+  <Services />
 </BaseLayout>

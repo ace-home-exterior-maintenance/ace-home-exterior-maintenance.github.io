@@ -1,0 +1,25 @@
+---
+import type { serviceIcons } from '../../lib/content/services';
+
+interface Props {
+  name: (typeof serviceIcons)[number];
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const paths: Record<Props['name'], string> = {
+  mowing: 'M3 17h11v-6H3zM14 13h4l3 3v1h-7M7 11V7h4M5.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M15.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0',
+  turf: 'M4 20h16M7 20c0-5 1-9 3-12M12 20c0-6 0-10 1-14M17 20c0-4-1-8-3-11',
+  'pressure-washing': 'M4 8h9l2 2h3M15 10l5 3M15 10h5M15 10l5-3M7 8v8h4',
+  mulch: 'M3 17h18M5 13h14M7 9h10M12 4v5',
+  'leaf-removal': 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7',
+  'window-cleaning': 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 4v16M4 12h16',
+  'debris-cleanup':
+    'M3 17h11v-6H3zM14 13h4l3 3v1h-7M5.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M15.4 18a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0',
+};
+---
+
+<svg aria-hidden="true" class={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d={paths[name]}></path>
+</svg>

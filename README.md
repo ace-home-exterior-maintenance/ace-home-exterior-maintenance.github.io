@@ -131,7 +131,9 @@ dependency). A Chromium smoke test (`tests/smoke/`) then checks the live site at
 
 `security.yml` runs CodeQL and dependency review. `automation.yml` runs
 Actionlint and Zizmor on workflow changes. Dependabot updates npm packages and
-action pins weekly. The labels it uses can be created once with:
+action pins monthly, one grouped pull request per ecosystem (security fixes
+are grouped too and arrive when an advisory lands). The labels it uses can be
+created once with:
 
 ```sh
 gh label create dependencies --color 0366d6 --description "Pull requests that update a dependency file" --force

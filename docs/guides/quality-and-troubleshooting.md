@@ -138,7 +138,10 @@ lists what must exist.
 
 ## Review dependency updates
 
-Dependabot proposes npm and GitHub Actions updates. Before merging one:
+Dependabot proposes one grouped npm pull request and one grouped GitHub Actions
+pull request a month, majors included, plus grouped security fixes as
+advisories land. A failing package in a group blocks the whole pull request:
+fix it there, or add an `ignore` rule with a reason. Before merging one:
 
 1. read the upstream release notes and security advisory;
 2. confirm the supported Node.js range and licenses remain acceptable;

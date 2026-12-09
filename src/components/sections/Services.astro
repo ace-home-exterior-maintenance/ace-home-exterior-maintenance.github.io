@@ -1,16 +1,19 @@
 ---
 import { getCollection } from 'astro:content';
 
-import { resolveSiteHref } from '../../lib/paths';
+import { parseServices } from '../../lib/content/services';
 import Container from '../ui/Container.astro';
 import ServiceIcon from './ServiceIcon.astro';
+import ServiceLink from './ServiceLink.astro';
 
-const services = (await getCollection('services')).map((entry) => entry.data).sort((a, b) => a.order - b.order);
-const featured = services.filter((service) => service.featured);
-const others = services.filter((service) => !service.featured);
-const programs = others.filter((service) => service.rounds);
+// Re-check the collection as a whole so duplicate orders or quote values fail the build.
+const services = parseServices((await getCollection('services')).map(({ data }) => data));
+const featuredServices = services.filter((service) => service.featured);
+const cardServices = services.filter((service) => !service.featured);
+// parseServices allows one program with rounds: the turf care program.
+const turfProgram = cardServices.find((service) => service.rounds);
+const roundsPanelId = 'turf-rounds';
 const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} the ${count} rounds`;
-const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-${index}`);
 ---
 
 <section id="services" aria-labelledby="services-title" class="py-16 sm:py-24">
@@ -21,7 +24,7 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
     </div>
 
     {
-      featured.map((service) => (
+      featuredServices.map((service) => (
         <article class="grid overflow-hidden rounded-box border border-base-300 bg-base-200 md:grid-cols-2">
           <div class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
             <ServiceIcon name={service.icon} class="size-20" />
@@ -37,11 +40,7 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
                 ))}
               </ul>
             )}
-            {service.link && (
-              <a href={resolveSiteHref(service.link.href)} class="btn font-bold btn-primary">
-                {service.link.label}
-              </a>
-            )}
+            <ServiceLink link={service.link} />
           </div>
         </article>
       ))
@@ -49,9 +48,7 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
 
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
       {
-        others.map((service) => {
-          const programIndex = programs.indexOf(service);
-          return (
+        cardServices.map((service) => (
             <li
               class:list={[
                 'flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-6',
@@ -68,7 +65,7 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
                   type="button"
                   class="mt-auto cursor-pointer self-start border-b-2 border-accent py-1 font-bold text-primary"
                   aria-expanded="false"
-                  aria-controls={panelId(programIndex)}
+                  aria-controls={roundsPanelId}
                   data-disclosure
                   data-label-closed={roundsLabel(service.rounds.length, false)}
                   data-label-open={roundsLabel(service.rounds.length, true)}
@@ -77,27 +74,22 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
                 </button>
               )}
             </li>
-          );
-        })
+        ))
       }
     </ul>
 
     {
-      programs.map((service, index) => (
-        <div id={panelId(index)} class="space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8" hidden>
+      turfProgram?.rounds && (
+        <div id={roundsPanelId} class="space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8" hidden>
           <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div class="space-y-1">
-              <h3 class="text-2xl font-bold sm:text-3xl">{service.title}</h3>
-              {service.details && <p class="text-muted">{service.details}</p>}
+              <h3 class="text-2xl font-bold sm:text-3xl">{turfProgram.title}</h3>
+              {turfProgram.details && <p class="text-muted">{turfProgram.details}</p>}
             </div>
-            {service.link && (
-              <a href={resolveSiteHref(service.link.href)} class="btn font-bold btn-primary">
-                {service.link.label}
-              </a>
-            )}
+            <ServiceLink link={turfProgram.link} />
           </div>
           <ol class="grid gap-3 md:grid-cols-2" role="list">
-            {service.rounds?.map((round, roundIndex) => (
+            {turfProgram.rounds.map((round, roundIndex) => (
               <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
                   {roundIndex + 1}
@@ -110,7 +102,7 @@ const panelId = (index: number) => (index === 0 ? 'turf-rounds' : `turf-rounds-$
             ))}
           </ol>
         </div>
-      ))
+      )
     }
   </Container>
 </section>

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 
-import { parsePlans, parseProcessSteps, planQuoteHref } from '../../lib/content/plans';
+import { parsePlans, parseProcessSteps, quoteHrefFor } from '../../lib/content/plans';
 import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
 
@@ -48,7 +48,7 @@ const steps = parseProcessSteps((await getCollection('processSteps')).map(({ dat
                   ))}
                 </ul>
                 <a
-                  href={resolveSiteHref(planQuoteHref(plan.service))}
+                  href={resolveSiteHref(quoteHrefFor(plan.service))}
                   class:list={['btn mt-auto btn-lg', featured ? 'btn-accent' : 'btn-primary']}
                 >
                   Request a {plan.name.toLowerCase()} proposal

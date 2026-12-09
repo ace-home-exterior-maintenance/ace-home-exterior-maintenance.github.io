@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePlans, parseProcessSteps, planQuoteHref } from './plans';
+import { parsePlans, parseProcessSteps, quoteHrefFor } from './plans';
 
 const weekly = {
   id: 'weekly',
@@ -81,8 +81,8 @@ describe('process steps content', () => {
   });
 });
 
-describe('planQuoteHref', () => {
+describe('quoteHrefFor', () => {
   it('links to the quote section with the service in the query string', () => {
-    expect(planQuoteHref('weekly-mowing')).toBe('/?service=weekly-mowing#quote');
+    expect(quoteHrefFor('weekly-mowing')).toBe('/?service=weekly-mowing#quote');
   });
 });

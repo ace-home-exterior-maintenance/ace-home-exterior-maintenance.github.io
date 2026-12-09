@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 
-const text = z.string().trim().min(1);
+import { byOrder } from '../order';
+import { isUnique, slug, text } from './shared';
 
 /** Icons the services section knows how to draw. */
 export const serviceIcons = [
@@ -37,14 +38,28 @@ export const serviceSchema = z.object({
    * also used to pre-select it from a link. Leave it out for services the form does
    * not list.
    */
-  quoteService: z
-    .object({
-      value: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'Use a lowercase slug, for example turf-care.'),
-      label: text,
-    })
-    .optional(),
+  quoteService: z.object({ value: slug, label: text }).optional(),
   /** Extra detail shown with the rounds of a program. */
   details: text.optional(),
   /** Scheduled treatment rounds of a program, in calendar order. */
   rounds: z.array(roundSchema).min(1).optional(),
 });
+
+const serviceListSchema = z
+  .array(serviceSchema)
+  .refine((services) => isUnique(services.map((service) => service.order)), 'each service needs a unique order')
+  .refine(
+    (services) => isUnique(services.flatMap((service) => service.quoteService?.value ?? [])),
+    'each service needs a unique quote value',
+  )
+  .refine(
+    (services) => services.filter((service) => service.rounds).length <= 1,
+    'only one service can have rounds (the turf care program)',
+  );
+
+/**
+ * Validate every service together (unique orders and quote values, at most one program with
+ * rounds) and sort them for display. The content loader only checks entries one at a time, so
+ * the sections call this at build time.
+ */
+export const parseServices = (entries: unknown) => serviceListSchema.parse(entries).toSorted(byOrder);

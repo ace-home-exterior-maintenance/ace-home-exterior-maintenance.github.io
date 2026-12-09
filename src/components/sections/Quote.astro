@@ -3,13 +3,15 @@ import { getCollection } from 'astro:content';
 
 import { quoteFormMode } from '../../config/quote-form';
 import { site } from '../../config/site';
+import { parsePlans } from '../../lib/content/plans';
+import { parseServices } from '../../lib/content/services';
 import { quoteServiceOptions } from '../../lib/quote-form';
 import Container from '../ui/Container.astro';
 
 const { email, phone, phoneHref } = site.business;
 const options = quoteServiceOptions(
-  (await getCollection('plans')).map(({ data }) => data),
-  (await getCollection('services')).map(({ data }) => data),
+  parsePlans((await getCollection('plans')).map(({ data }) => data)),
+  parseServices((await getCollection('services')).map(({ data }) => data)),
 );
 const nonBlank = '.*\\S.*';
 const fields = [

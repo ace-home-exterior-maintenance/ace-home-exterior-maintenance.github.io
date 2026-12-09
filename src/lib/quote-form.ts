@@ -1,3 +1,5 @@
+import { byOrder } from './order';
+
 interface QuoteServiceOption {
   value: string;
   label: string;
@@ -13,8 +15,6 @@ interface ServiceLike {
   order: number;
   quoteService?: QuoteServiceOption | undefined;
 }
-
-const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
 
 /**
  * The quote form's service options, from the same values the plans and services content use:

@@ -1,6 +1,7 @@
 import type { z } from 'astro/zod';
 
 import type { areaSchema } from '../content.config';
+import { byOrder } from './order';
 
 type AreaData = z.output<typeof areaSchema>;
 
@@ -25,5 +26,5 @@ export const orderServiceAreas = (entries: readonly AreaEntry[]): ServiceArea[] 
 
   return entries
     .map(({ id, data }) => ({ id, ...data }))
-    .toSorted((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'en'));
+    .toSorted((a, b) => byOrder(a, b) || a.name.localeCompare(b.name, 'en'));
 };

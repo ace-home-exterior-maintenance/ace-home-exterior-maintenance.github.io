@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { serviceSchema } from './services';
+import { parseServices, serviceSchema } from './services';
 
 const pressureWashing = {
   title: 'Pressure washing',
@@ -76,5 +76,33 @@ describe('service entries', () => {
     ['a round that is not an object', ['Lime.']],
   ])('an entry with %s is rejected', (_name, rounds) => {
     expect(serviceSchema.safeParse({ ...turfCare, rounds }).success).toBe(false);
+  });
+});
+
+describe('the services list', () => {
+  test('is returned in display order', () => {
+    expect(parseServices([pressureWashing, turfCare]).map((service) => service.title)).toEqual([
+      'Turf care program',
+      'Pressure washing',
+    ]);
+  });
+
+  test('rejects two services with the same order', () => {
+    expect(() => parseServices([turfCare, { ...pressureWashing, order: 2 }])).toThrow(/unique order/u);
+  });
+
+  test('rejects two services with the same quote value', () => {
+    const duplicate = { ...pressureWashing, quoteService: { value: 'turf-care', label: 'Turf again' } };
+    expect(() => parseServices([turfCare, duplicate])).toThrow(/unique quote value/u);
+  });
+
+  test('allows several services without a quote value', () => {
+    const { quoteService: _omitted, ...debris } = pressureWashing;
+    expect(parseServices([debris, { ...debris, order: 4 }])).toHaveLength(2);
+  });
+
+  test('rejects a second program with rounds', () => {
+    const secondProgram = { ...turfCare, order: 5, quoteService: { value: 'shrub-care', label: 'Shrub care' } };
+    expect(() => parseServices([turfCare, secondProgram])).toThrow(/only one service can have rounds/u);
   });
 });

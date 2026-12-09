@@ -61,8 +61,8 @@ validated against a Zod schema at build time, so a typo fails the build.
   and returns the sorted list.
 
 Components check list-level rules (unique `order`, unique quote values) with
-helpers such as `parsePlans()` and `quoteServiceOptions()`, because the `file()`
-loader only logs errors thrown inside it.
+helpers such as `parsePlans()`, `parseServices()` and `quoteServiceOptions()`,
+because the content loaders only log errors thrown inside them.
 
 ## Landing-page sections
 

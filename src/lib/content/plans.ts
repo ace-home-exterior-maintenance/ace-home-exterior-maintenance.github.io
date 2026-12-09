@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 
-const text = z.string().trim().min(1);
+import { byOrder } from '../order';
+import { isUnique, slug, text } from './shared';
 
 /** One mowing plan card. `service` is the quote form's service value for this plan. */
 export const planSchema = z.object({
@@ -9,7 +10,7 @@ export const planSchema = z.object({
   badge: text.optional(),
   visitsSummary: text,
   inclusions: z.array(text).min(1),
-  service: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'service must be a lowercase slug'),
+  service: slug,
   order: z.number().int().positive(),
 });
 
@@ -21,8 +22,6 @@ export const processStepSchema = z.object({
   description: text,
 });
 
-const isUnique = (values: unknown[]) => new Set(values).size === values.length;
-
 const planListSchema = z
   .array(planSchema)
   .refine((plans) => isUnique(plans.map((plan) => plan.order)), 'each plan needs a unique order')
@@ -31,8 +30,6 @@ const planListSchema = z
 const processStepListSchema = z
   .array(processStepSchema)
   .refine((steps) => isUnique(steps.map((step) => step.order)), 'each step needs a unique order');
-
-const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
 
 /**
  * Validate every plan together (unique orders and service values) and sort them for display.
@@ -44,7 +41,7 @@ export const parsePlans = (entries: unknown) => planListSchema.parse(entries).to
 export const parseProcessSteps = (entries: unknown) => processStepListSchema.parse(entries).toSorted(byOrder);
 
 /**
- * Link from a plan (or service) button to the quote form with its service pre-selected.
- * Format: `/?service=<value>#quote`. Pass the result through `resolveSiteHref()`.
+ * Link to the quote form with a service pre-selected, from a plan's `service` or a service's
+ * `quoteService.value`. Format: `/?service=<value>#quote`. Pass the result through `resolveSiteHref()`.
  */
-export const planQuoteHref = (service: string) => `/?service=${encodeURIComponent(service)}#quote`;
+export const quoteHrefFor = (service: string) => `/?service=${encodeURIComponent(service)}#quote`;

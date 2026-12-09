@@ -52,9 +52,12 @@ const requireLinks = (links: readonly SiteLink[], field: string): readonly SiteL
     })),
   );
 
+/** The phone number's digits only, for example `7707159157`. */
+const phoneDigits = (phone: string) => phone.replace(/\D/gu, '');
+
 const requirePhone = (value: string): string => {
   const phone = requireText(value, 'business.phone');
-  if (phone.replace(/\D/gu, '').length !== 10) throw new TypeError('business.phone must have 10 digits.');
+  if (phoneDigits(phone).length !== 10) throw new TypeError('business.phone must have 10 digits.');
   return phone;
 };
 
@@ -74,9 +77,9 @@ const defineBusiness = (business: BusinessDetails) => {
 
   return Object.freeze({
     phone,
-    phoneHref: `tel:${phone.replace(/\D/gu, '')}`,
+    phoneHref: `tel:${phoneDigits(phone)}`,
     /** The phone number in international form, for structured data. */
-    phoneInternational: `+1-${phone.replace(/\D/gu, '').replace(/^(\d{3})(\d{3})/u, '$1-$2-')}`,
+    phoneInternational: `+1-${phoneDigits(phone).replace(/^(\d{3})(\d{3})/u, '$1-$2-')}`,
     email: requireEmail(business.email),
     baseCity: requireText(business.baseCity, 'business.baseCity'),
     region: requireText(business.region, 'business.region'),

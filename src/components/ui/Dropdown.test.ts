@@ -39,6 +39,6 @@ test('maps alignment, variant, size and shape to daisyUI modifiers and passes cl
 
 test('closes on Escape, an outside click or a chosen link through a small inline script', async () => {
   const html = await render({ label: 'Menu' });
-  expect(html).toMatch(/<script>/);
-  expect(html).not.toMatch(/<script[^>]* src=/);
+  expect(html).toMatch(/<script>/i);
+  expect(html).not.toMatch(/<script[^>]*\ssrc=/i);
 });

@@ -40,7 +40,7 @@ export const defineSiteConfig = (config: SiteConfig) =>
   });
 
 export const site = defineSiteConfig({
-  url: 'https://acehomeexterior.com',
+  url: 'https://www.acehomeexterior.com',
   author: 'Ace Home Exterior Maintenance',
   repository: 'ace-home-exterior-maintenance/ace-home-exterior-maintenance.github.io',
   language: 'en',

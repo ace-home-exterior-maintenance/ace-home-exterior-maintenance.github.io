@@ -2,7 +2,7 @@
 
 The marketing site for Ace Home Exterior Maintenance, a lawn care and exterior
 maintenance business in Roswell, GA, published at
-[acehomeexterior.com](https://acehomeexterior.com). It is one landing page
+[www.acehomeexterior.com](https://www.acehomeexterior.com). It is one landing page
 (header, hero, services with the turf care program, mowing plans, service
 areas, a quote form and a footer) plus a custom 404 page.
 
@@ -127,7 +127,7 @@ On a push to `main`, the deploy job runs after every check passes. It checks
 that the Cloudflare project exists as a Direct Upload project with production
 branch `main`, then uploads the validated `dist/` with Wrangler (a locked dev
 dependency). A Chromium smoke test (`tests/smoke/`) then checks the live site at
-`https://acehomeexterior.com`. Pull requests get no secrets.
+`https://www.acehomeexterior.com`. Pull requests get no secrets.
 
 `security.yml` runs CodeQL and dependency review. `automation.yml` runs
 Actionlint and Zizmor on workflow changes. Dependabot updates npm packages and
@@ -150,14 +150,14 @@ the items below; the CI workflow expects them exactly as named.
 | ----------------------- | --------------------------------------------------------------------------------------- |
 | Cloudflare Pages        | Direct Upload project `ace-home-exterior-maintenance` (not Git-integrated).             |
 | Production branch       | `main`. The deploy job rejects a project whose production branch differs.               |
-| Custom domain           | `acehomeexterior.com`, attached to the Pages project.                                   |
-| `www` redirect          | `www.acehomeexterior.com` redirects to `https://acehomeexterior.com` (the bare domain). |
+| Custom domain           | `www.acehomeexterior.com`, attached to the Pages project.                               |
+| Apex redirect           | `acehomeexterior.com` redirects to `https://www.acehomeexterior.com`, keeping the path. |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secret: the Cloudflare account ID.                                       |
 | `CLOUDFLARE_API_TOKEN`  | GitHub Actions secret: an API token with **Cloudflare Pages: Edit**, scoped to account. |
 
 Put both secrets on the GitHub `production` environment (the deploy job uses
 it), limited to the `main` branch. Keep them out of pull requests and docs.
-The smoke test needs no token, but it expects `acehomeexterior.com` to already
+The smoke test needs no token, but it expects `www.acehomeexterior.com` to already
 serve the Pages project, so set up DNS before the first push to `main`.
 
 **Keep GitHub Pages off.** This repository is named
@@ -191,7 +191,7 @@ The code side of that change also has to:
 ## Canonical URL
 
 `site.url` in `src/config/site.ts` is the production canonical URL
-(`https://acehomeexterior.com`). `PUBLIC_SITE_URL` overrides it at build time.
+(`https://www.acehomeexterior.com`). `PUBLIC_SITE_URL` overrides it at build time.
 Astro derives the deployment base path from it, so an origin-only URL means no
 path prefix.
 

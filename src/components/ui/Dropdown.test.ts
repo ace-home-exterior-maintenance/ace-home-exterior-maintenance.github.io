@@ -21,18 +21,19 @@ test('hides the label visually but keeps it as the accessible name beside an ico
   expect(html).toMatch(/<summary[^>]*><svg aria-hidden="true"><\/svg><span class="sr-only">Menu<\/span><\/summary>/);
 });
 
-test('maps alignment, variant and size to daisyUI modifiers and passes classes through', async () => {
+test('maps alignment, variant, size and shape to daisyUI modifiers and passes classes through', async () => {
   const html = await render({
     label: 'More',
     align: 'start',
     variant: 'primary',
-    size: 'sm',
+    size: 'sm-to-md',
+    shape: 'square',
     class: 'md:hidden',
-    toggleClass: 'btn-square',
+    toggleClass: 'text-primary-content',
     contentClass: 'w-56',
   });
   expect(html).toContain('<details class="dropdown dropdown-start md:hidden" data-dropdown>');
-  expect(html).toContain('<summary class="btn btn-primary btn-sm btn-square">');
+  expect(html).toContain('<summary class="btn btn-primary btn-sm sm:btn-md btn-square text-primary-content">');
   expect(html).toContain('<div class="dropdown-content w-56">');
 });
 

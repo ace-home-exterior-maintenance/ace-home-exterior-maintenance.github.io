@@ -32,3 +32,12 @@ test('keeps the submit type, extra classes and attributes such as an icon-only l
   expect(html).toContain('class="btn btn-primary btn-md w-full"');
   expect(html).toContain('aria-label="Menu"');
 });
+
+test('grows from small to medium at the sm breakpoint and can be square for an icon', async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(Button, {
+    props: { variant: 'ghost', size: 'sm-to-md', shape: 'square', 'aria-label': 'Menu' },
+    slots: { default: '<svg aria-hidden="true"></svg>' },
+  });
+  expect(html).toContain('class="btn btn-ghost btn-sm sm:btn-md btn-square"');
+});

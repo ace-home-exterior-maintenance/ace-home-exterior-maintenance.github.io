@@ -23,3 +23,12 @@ test('maps variant and size and keeps extra classes and attributes', async () =>
   expect(html).toContain('class="btn btn-accent btn-lg font-bold"');
   expect(html).toContain('aria-label="Call us"');
 });
+
+test('takes the responsive small-to-medium size', async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(LinkButton, {
+    props: { href: 'tel:1', variant: 'accent', size: 'sm-to-md' },
+    slots: { default: 'Call' },
+  });
+  expect(html).toContain('class="btn btn-accent btn-sm sm:btn-md"');
+});

@@ -47,7 +47,8 @@ A `<button>` with daisyUI `btn` classes.
 | Prop      | Type                                                      | Default     | Maps to                                                             |
 | --------- | --------------------------------------------------------- | ----------- | ------------------------------------------------------------------- |
 | `variant` | `'primary' \| 'accent' \| 'neutral' \| 'ghost' \| 'link'` | `'primary'` | `btn-primary`, `btn-accent`, `btn-neutral`, `btn-ghost`, `btn-link` |
-| `size`    | `'sm' \| 'md' \| 'lg'`                                    | `'md'`      | `btn-sm`, `btn-md`, `btn-lg`                                        |
+| `size`    | `'sm' \| 'md' \| 'lg' \| 'sm-to-md'`                      | `'md'`      | `btn-sm`, `btn-md`, `btn-lg`; `sm-to-md` is `btn-sm sm:btn-md`      |
+| `shape`   | `'default' \| 'square'`                                   | `'default'` | `square` adds `btn-square`, for an icon-only button                 |
 | `type`    | `'button' \| 'submit' \| 'reset'`                         | `'button'`  |                                                                     |
 | `class`   | `string`                                                  |             | Extra classes, such as `font-bold` or `w-full`                      |
 
@@ -56,13 +57,13 @@ name; give an icon-only button an `aria-label`.
 
 ```astro
 <Button type="submit" size="lg">Request my proposal</Button>
-<Button variant="ghost" size="sm" aria-label="Menu"><svg aria-hidden="true">…</svg></Button>
+<Button variant="ghost" size="sm-to-md" shape="square" aria-label="Menu"><svg aria-hidden="true">…</svg></Button>
 ```
 
 ## LinkButton
 
-An `<a>` styled as a button. Same `variant`, `size` and `class` props as
-`Button`, plus:
+An `<a>` styled as a button. Same `variant`, `size`, `shape` and `class` props
+as `Button`, plus:
 
 | Prop   | Type     | Notes                                                               |
 | ------ | -------- | ------------------------------------------------------------------- |
@@ -234,16 +235,17 @@ dropdown, adds closing on Escape (focus returns to the toggle), on a click
 outside and after choosing a link. It is not a script file, so the 0-byte
 script budget holds.
 
-| Prop           | Type                                                      | Default   | Notes                                              |
-| -------------- | --------------------------------------------------------- | --------- | -------------------------------------------------- |
-| `label`        | `string`                                                  |           | Required. The toggle's accessible name             |
-| `hideLabel`    | `boolean`                                                 | `false`   | Keep the label for screen readers only (icon slot) |
-| `align`        | `'start' \| 'end'`                                        | `'end'`   | `dropdown-start`, `dropdown-end`                   |
-| `variant`      | `'primary' \| 'accent' \| 'neutral' \| 'ghost' \| 'link'` | `'ghost'` | Toggle button color, as for `Button`               |
-| `size`         | `'sm' \| 'md' \| 'lg'`                                    | `'md'`    | Toggle button size, as for `Button`                |
-| `class`        | `string`                                                  |           | Classes for `<details>`, such as `md:hidden`       |
-| `toggleClass`  | `string`                                                  |           | Extra classes for the `<summary>` button           |
-| `contentClass` | `string`                                                  |           | Classes for the `dropdown-content` panel           |
+| Prop           | Type                                                      | Default     | Notes                                              |
+| -------------- | --------------------------------------------------------- | ----------- | -------------------------------------------------- |
+| `label`        | `string`                                                  |             | Required. The toggle's accessible name             |
+| `hideLabel`    | `boolean`                                                 | `false`     | Keep the label for screen readers only (icon slot) |
+| `align`        | `'start' \| 'end'`                                        | `'end'`     | `dropdown-start`, `dropdown-end`                   |
+| `variant`      | `'primary' \| 'accent' \| 'neutral' \| 'ghost' \| 'link'` | `'ghost'`   | Toggle button color, as for `Button`               |
+| `size`         | `'sm' \| 'md' \| 'lg' \| 'sm-to-md'`                      | `'md'`      | Toggle button size, as for `Button`                |
+| `shape`        | `'default' \| 'square'`                                   | `'default'` | `square` for an icon-only toggle, as for `Button`  |
+| `class`        | `string`                                                  |             | Classes for `<details>`, such as `md:hidden`       |
+| `toggleClass`  | `string`                                                  |             | Extra classes for the `<summary>` button           |
+| `contentClass` | `string`                                                  |             | Classes for the `dropdown-content` panel           |
 
 Slots: `icon` (inside the toggle, before the label), default (the panel).
 
@@ -252,7 +254,7 @@ Playwright has no role for `<summary>`: find the toggle with
 `open` property.
 
 ```astro
-<Dropdown label="Menu" hideLabel size="sm" toggleClass="btn-square" contentClass="z-10 mt-3 w-56 rounded-box bg-primary p-2">
+<Dropdown label="Menu" hideLabel size="sm-to-md" shape="square" contentClass="z-10 mt-3 w-56 rounded-box bg-primary p-2">
   <svg slot="icon" aria-hidden="true">…</svg>
   <Menu label="Mobile navigation" items={links} surface="primary" />
 </Dropdown>

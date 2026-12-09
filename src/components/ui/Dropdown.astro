@@ -1,5 +1,5 @@
 ---
-import { buttonClasses, type ButtonSize, type ButtonVariant } from './button-classes';
+import { buttonClasses, type ButtonShape, type ButtonSize, type ButtonVariant } from './button-classes';
 
 interface Props {
   /** Required: the toggle's accessible name. */
@@ -10,9 +10,11 @@ interface Props {
   align?: 'start' | 'end';
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** `square` for an icon-only toggle. */
+  shape?: ButtonShape;
   /** Classes for the `<details>` element, such as `md:hidden`. */
   class?: string;
-  /** Extra classes for the `<summary>` button, such as `btn-square`. */
+  /** Extra classes for the `<summary>` button, such as a text color. */
   toggleClass?: string;
   /** Classes for the `dropdown-content` panel (width, surface, shadow). */
   contentClass?: string;
@@ -24,6 +26,7 @@ const {
   align = 'end',
   variant = 'ghost',
   size = 'md',
+  shape = 'default',
   class: className,
   toggleClass,
   contentClass,
@@ -33,7 +36,7 @@ const alignments = { start: 'dropdown-start', end: 'dropdown-end' };
 ---
 
 <details class:list={['dropdown', alignments[align], className]} data-dropdown>
-  <summary class:list={[buttonClasses(variant, size), toggleClass]}>
+  <summary class:list={[buttonClasses(variant, size, shape), toggleClass]}>
     <slot name="icon" /><span class:list={{ 'sr-only': hideLabel }}>{label}</span>
   </summary>
   <div class:list={['dropdown-content', contentClass]}>

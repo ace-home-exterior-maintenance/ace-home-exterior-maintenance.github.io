@@ -1,19 +1,20 @@
 # Lighthouse performance budget
 
-Lighthouse CI protects the generated site's public-page baseline. Run
+Lighthouse CI protects the site's public-page baseline. Run
 `npm run lighthouse:ci` after changes that can affect rendering, assets,
-metadata, or client behavior. The command builds the production site, collects
-three reports per route from Astro's preview server, and evaluates the median
-result. The typed runner derives Astro's optional deployment base from
+metadata, or client behavior. The command does not build: run `npm run build`
+first. It collects three reports per route from Astro's preview server on port
+4321 and evaluates the median result. The typed runner derives Astro's optional deployment base from
 `astro.config.ts`, ensuring project-path assets and routes are measured at
 their production-relative locations.
 
 ## Enforced routes
 
-- `/` represents the landing-page layout and card content.
+- `/`, the landing page with every section.
 
-The runner also audits one listing page and one of its detail pages when the
-build contains such a pair. The custom 404 page reuses the same public layout
+The site has no other content pages. The runner would also audit a
+section index page and one of its child pages if the build ever contained
+such a pair. The custom 404 page reuses the same public layout
 with a smaller resource profile and remains covered by browser and
 accessibility tests.
 
@@ -32,19 +33,23 @@ variance while still failing a meaningful regression.
 
 ## Transfer budgets
 
-| Resource | Maximum bytes | Rationale                                                           |
-| -------- | ------------: | ------------------------------------------------------------------- |
-| Script   |             0 | The public template ships no client JavaScript.                     |
-| Total    |       125,000 | Approximately 24% headroom above the measured 100,675-byte maximum. |
+| Resource | Maximum bytes | Rationale                                                      |
+| -------- | ------------: | -------------------------------------------------------------- |
+| Script   |             0 | Client JavaScript is inline in the HTML; no script files load. |
+| Total    |       125,000 | Measured at 122,844 bytes; about 2% headroom.                  |
 
-The 2026-08-30 baseline used Lighthouse 12.6.1 and three local Chromium runs per
-route. Every run scored 99 performance and 100 for accessibility, best
-practices, and SEO. Script transfer was zero bytes. Total transfer was stable at
-100,675 bytes for home, 100,447 bytes for the listing, and 100,498 bytes for the
-article detail.
+The 2026-12-08 baseline for the launched landing page used Lighthouse 13.6.0
+and three local Chromium runs. Every run scored 95 performance and 100 for
+accessibility, best practices, and SEO. Script transfer was zero bytes. Total
+transfer was stable at 122,844 bytes: fonts 88,880, CSS 9,643, HTML 6,841 and
+images 4,732.
 
-The total budget leaves room for minor generated-content and toolchain variance
-without allowing an unreviewed asset or client bundle. Do not raise a threshold
+The budget (set for the Forge starter at 125,000 bytes) is nearly used. Fonts
+are most of it, so avoid new font weights, put photos through `astro:assets`,
+and keep unused daisyUI components in the `exclude` list in
+`src/styles/global.css`. A future Turnstile widget on the quote form loads a
+script file, which the 0-byte script budget rejects; that change needs a
+reviewed budget revision or a widget loaded only on interaction. Do not raise a threshold
 or exclude a route merely to make CI pass. If a product requirement deliberately
 changes the budget, record the new three-run measurements, explain the user
 benefit and cost, and review the change in its pull request.

@@ -1,9 +1,10 @@
 # Accessibility review checklist
 
-This checklist records the manual accessibility review of the unmodified Forge
-template. Generated-project maintainers must repeat it after changing content,
-navigation, themes, components, or interactive behavior; replace the review
-record below with their own date, environment, results, and linked issues.
+This checklist records the manual accessibility review. The baseline below is
+from the unmodified Forge template, before the Ace landing page was built.
+Repeat the review after changing content, navigation, colors, components, or
+interactive behavior, and replace the record below with the date, environment,
+results, and linked issues.
 
 ## Baseline review
 
@@ -34,9 +35,11 @@ record below with their own date, environment, results, and linked issues.
 ## Automated companion checks
 
 Run `npm run test:a11y` after each manual review. The suite applies axe-core's
-WCAG 2.0, 2.1, and 2.2 A/AA rules to representative public routes in both
-default color schemes. It also asserts landmarks, level-one headings, skip-link
-behavior, responsive overflow, current-page navigation, and reduced motion.
+WCAG 2.0, 2.1, and 2.2 A/AA rules to every built public page in the single
+light `ace` theme. It also asserts one main landmark, one level-one heading,
+and no horizontal overflow at small widths. The section tests cover the mobile
+menu and the turf care disclosure by keyboard, and the quote form's error
+messages. Skip-link behavior and reduced motion are checked manually.
 Serious or critical axe violations block the browser-test job.
 
 Automated checks do not replace judgment about reading order, wording, focus

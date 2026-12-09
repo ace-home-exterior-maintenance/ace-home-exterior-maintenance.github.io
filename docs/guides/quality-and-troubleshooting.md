@@ -1,7 +1,8 @@
 # Quality checks, dependency updates, and troubleshooting
 
-Forge provides fast focused commands and one complete release-blocking command.
-Run commands from the generated project root.
+The project keeps Forge's fast focused commands and one complete
+release-blocking command. Run commands from the repository root. For the checks
+each kind of change needs, see [AGENTS.md](../../AGENTS.md#checks-by-change).
 
 ## Choose the right check
 
@@ -19,6 +20,10 @@ npm run quality
 
 Use the focused command while developing and run `npm run quality` before
 requesting review. The complete pipeline stops at the first failure.
+
+`npm run test:e2e` and `npm run lighthouse:ci` do not build; they serve the
+existing `dist/` with `astro preview`. Run `npm run build` first or you will
+test stale output.
 
 ## Fix common failures
 
@@ -51,29 +56,49 @@ source or dictionary change; do not suppress them without documenting why.
 
 ### Type checking or Astro diagnostics fail
 
-Run `npm run typecheck` and `npm run astro:check` separately for focused output.
-Check content front matter, import paths, component props, and the shared content
-model before changing compiler settings.
+Run `npm run typecheck` for focused output. Check collection data against its
+schema (`src/content.config.ts` and `src/lib/content/`), import paths and
+component props before changing compiler settings. A content entry that fails
+its schema fails `npm run build`.
+
+### A unit test sees no content
+
+`getCollection()` returns an empty list under Vitest because there is no
+content layer. Unit-test schemas and pure helpers in `src/lib/`, and test data
+files by importing the JSON or YAML directly. Coverage for `src/lib/`,
+`src/config/` and `src/content.config.ts` must stay at 100%.
 
 ### A browser test fails
 
-Install the browser version required by the committed Playwright package when
-working on a new machine:
+Install the browsers required by the committed Playwright package when working
+on a new machine. Local runs use Chromium, Firefox and WebKit:
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
-Rerun `npm run test:e2e`. Screenshots and traces are written to
+Rebuild, then rerun `npm run test:e2e`. Playwright starts its own preview on
+port 4321. If another preview already holds that port, pick a free one:
+
+```sh
+PLAYWRIGHT_PORT=5432 npm run test:e2e
+```
+
+Desktop WebKit only moves focus to links with Alt+Tab, so keyboard tests use a
+`browserName === 'webkit'` branch. Screenshots and traces are written to
 `test-results/`; the HTML report is written to `playwright-report/`. Both are
 generated and ignored. CI retains them for failed runs.
 
 ### Lighthouse fails
 
-Run `npm run lighthouse:ci` and inspect `.lighthouseci/`. Confirm the test used
-the production build, then compare the failing route and resource type with
+Run `npm run lighthouse:ci` and inspect `.lighthouseci/`. The runner always
+uses port 4321; if another preview is listening there, Lighthouse audits the
+wrong site or an error page, so check `lsof -nP -iTCP:4321 -sTCP:LISTEN` first.
+Confirm the test used a fresh production build, then compare the failing route and resource type with
 `docs/performance-budget.md`. Optimize the change or document a deliberately
-reviewed budget revision; do not raise a threshold only to pass CI.
+reviewed budget revision; do not raise a threshold only to pass CI. Unexpected
+CSS growth usually means a daisyUI component name appeared in markup; see the
+`exclude` list in `src/styles/global.css`.
 
 ### The build succeeds but output is incomplete
 
@@ -85,8 +110,11 @@ the validator when introducing a route that is part of the public contract.
 
 Open the `Project Continuous Integration` workflow first. Deployment depends
 directly on every applicable source and artifact check. If they pass, inspect
-the deployment environment, its credentials, URL configuration, and deploy job
-rather than bypassing a failed dependency.
+the `production` environment secrets, the Cloudflare Pages project (it must be
+a Direct Upload project named `ace-home-exterior-maintenance` with production
+branch `main`) and the custom domain, rather than bypassing a failed
+dependency. The README's [infrastructure handoff](../../README.md#infrastructure-handoff)
+lists what must exist.
 
 ## Review dependency updates
 
@@ -113,5 +141,5 @@ exception to silence an unrelated advisory.
 When reporting a reproducible problem, include the Node.js and npm versions,
 operating system, exact command, error output, and the smallest safe reproduction.
 Remove tokens, repository secrets, private URLs, and unpublished content. Follow
-the upstream Forge `SECURITY.md` process for vulnerabilities rather than opening
-a public issue.
+the upstream Forge `SECURITY.md` process for vulnerabilities in Forge itself
+rather than opening a public issue.

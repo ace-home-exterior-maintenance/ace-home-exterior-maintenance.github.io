@@ -60,11 +60,11 @@ Three local Chromium runs with Lighthouse 13.6.0, each identical:
 | Build                                        |   Total |  Fonts |    CSS |  HTML | Images |  Other |
 | -------------------------------------------- | ------: | -----: | -----: | ----: | -----: | -----: |
 | Before (launched page, `components-cms` tip) | 123,302 | 88,880 |  9,889 | 7,053 |  4,732 | 12,748 |
-| After the component foundation (#20)         | 123,730 | 88,880 | 10,315 | 7,055 |  4,732 | 12,748 |
+| After the component foundation (#20)         | 123,759 | 88,880 | 10,344 | 7,055 |  4,732 | 12,748 |
 
 Every run scored 95 performance and 100 for accessibility, best practices and
-SEO, with zero script bytes. The foundation adds 428 bytes of CSS for the
-button, badge and card modifiers its components can emit. The 26,270 bytes of
+SEO, with zero script bytes. The foundation adds 457 bytes of CSS for the
+button, badge and card modifiers its components can emit. The 26,241 bytes of
 headroom are for the section tickets; each records the transfer it adds.
 
 The budget is still finite. Fonts are most of it, so avoid new font weights,

@@ -443,7 +443,7 @@ jobs:
           node "$deploymentTool" pages deploy public --project-name 'ace-home-exterior-maintenance' --branch 'main'
     environment:
       name: production
-      url: https://acehomeexterior.com
+      url: https://www.acehomeexterior.com
   smoke-deployed:
     name: Verify deployed website
     runs-on: ubuntu-latest
@@ -466,7 +466,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify deployed routes, assets, and mobile layout
         env:
-          DEPLOYMENT_URL: https://acehomeexterior.com
+          DEPLOYMENT_URL: https://www.acehomeexterior.com
         run: |-
           test -n "$DEPLOYMENT_URL"
           npm run test:smoke

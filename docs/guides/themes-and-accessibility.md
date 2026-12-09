@@ -1,34 +1,30 @@
 # Themes and accessibility
 
-Forge starts with four Catppuccin themes, bundled fonts, semantic layout
+The site ships one light daisyUI theme, `ace`, bundled fonts, semantic layout
 components, keyboard navigation, reduced-motion behavior, and automated
 accessibility checks. Customization must preserve those user-facing guarantees.
 
-## Choose a theme
+## The theme
 
-The site follows the operating-system color preference: Latte is the default
-light theme and Mocha is the dark theme. Theme definitions live in
-`src/themes/`, and `src/components/theme/ThemeHead.astro` initializes them.
+`src/themes/site-theme.ts` defines the only theme and the browser
+`theme-color`. `src/themes/ace.daisyui.ts` registers it with daisyUI, and
+`src/components/theme/ThemeHead.astro` emits the `theme-color` meta tag. There is
+no dark theme, no theme control and no `prefers-color-scheme: dark` styling.
 
-The available `data-theme` values are `latte`, `frappe`, `macchiato`, and
-`mocha`. If a project adds a theme control, apply one of those values to the
-document element, persist only a validated value, and retain an operating-system
-fallback. Test the control with JavaScript disabled so content and navigation
-remain usable.
+## Change colors
 
-## Change colors or add a theme
+Change colors only in `src/themes/site-theme.ts`, never in Astro components.
+Keep `src/themes/site-theme.test.ts` passing: it requires exactly one default
+light theme whose base color is the `theme-color`. Every color pair must pass
+WCAG AA contrast; adjust a brand color rather than ship a failing pair.
 
-Keep theme values in `src/themes/` instead of scattering colors through Astro
-components. Update `src/themes/site-theme.test.ts` whenever the registered theme
-set or light/dark defaults change.
+Prefer daisyUI component classes and semantic colors in templates, plus the
+brand colors `text-muted`, `text-gold` and `text-highlight`. Use Tailwind
+utilities for layout, and keep ordinary CSS in `src/styles/global.css` or
+`src/styles/print.css`.
 
-Prefer DaisyUI component classes in templates. Use Tailwind utilities only for
-layout or behavior that DaisyUI does not provide, and keep ordinary CSS in
-`src/styles/global.css` or `src/styles/print.css`. Do not add component-local CSS
-for patterns that belong to a shared primitive.
-
-After changing a theme, inspect text, links, controls, focus indicators, code,
-cards, and article typography in both color schemes. Then run:
+After changing a color, inspect text, links, controls and focus indicators on
+every surface. Then run:
 
 ```sh
 npm run lint:css
@@ -36,22 +32,12 @@ npm run test:e2e
 npm run lighthouse:ci
 ```
 
-## Replace fonts
+## Fonts
 
-Fira Sans and Fira Code are installed through Fontsource and imported by
-`src/styles/global.css`; no remote font service is used. To replace them:
-
-```sh
-npm uninstall @fontsource/fira-sans @fontsource/fira-code
-npm install @fontsource/inter @fontsource/source-code-pro
-```
-
-Replace the imports and the `--font-sans` and `--font-mono` values in
-`src/styles/global.css`. Import only weights the site uses. For system fonts,
-remove the Fontsource packages and imports and retain suitable generic fallback
-families.
-
-Run `npm run build` after changing fonts. Missing weights fail at build time;
+Gelasio (headings, 500 to 700) and Barlow (body, 400 to 700) are installed
+through Fontsource and imported by `src/styles/global.css` (Latin subset only);
+no remote font service is used. Import only weights the site uses. Run
+`npm run build` after changing fonts. Missing weights fail at build time;
 unexpected transfer growth fails the Lighthouse budget.
 
 ## Preserve layout semantics
@@ -62,7 +48,7 @@ unexpected transfer growth fails the Lighthouse budget.
 - Use real links and buttons rather than clickable generic elements.
 - Preserve the skip link, visible focus states, current-page indication, and
   named navigation.
-- Use the shared container and card primitives before creating a new variant.
+- Use the shared container primitive before creating a new variant.
 
 ## Review accessibility
 
@@ -74,7 +60,7 @@ navigation, themes, components, or interaction:
 2. complete `docs/accessibility-checklist.md` with the actual date, browsers,
    screen sizes, input methods, and result;
 3. test keyboard-only use at desktop and mobile widths;
-4. inspect light, dark, reduced-motion, and print behavior; and
+4. inspect reduced-motion and print behavior; and
 5. record unresolved failures as issues rather than checking an unverified item.
 
 See the [accessibility review checklist](../accessibility-checklist.md) and

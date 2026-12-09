@@ -4,8 +4,10 @@ Use Astro and TypeScript for routes and components. Compose public pages with
 [BaseLayout.astro](src/layouts/BaseLayout.astro) and add client-side JavaScript
 where an interaction needs it.
 Use Tailwind CSS utilities, daisyUI components, and semantic colors such as
-`bg-base-100` and `text-base-content`. Follow the Catppuccin themes and check
-UI changes in both light (Latte) and dark (Mocha) modes.
+`bg-base-100`, `bg-primary` and `text-base-content`, plus the brand colors
+`text-muted`, `text-gold` and `text-highlight`. The site has one light theme,
+defined in [src/themes/site-theme.ts](src/themes/site-theme.ts); change colors
+there and never hard-code hex colors in components. There is no dark mode.
 
 ## Reusable components
 
@@ -17,7 +19,8 @@ the caller supplies. Import the component into the pages or layouts that use it.
 
 ## Where to edit
 
-- Edit [src/config/site.ts](src/config/site.ts) for site identity and navigation.
+- Edit [src/config/site.ts](src/config/site.ts) for site identity, business
+  contact details and navigation.
 - Add or edit routes in `src/pages/`.
 
 Let `npm run build` generate `dist/` from source.

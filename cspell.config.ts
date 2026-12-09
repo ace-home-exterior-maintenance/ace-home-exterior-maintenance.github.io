@@ -2,10 +2,20 @@ import { defineConfig } from 'cspell';
 
 export default defineConfig({
   // Ignore only installed dependencies and generated tool output.
-  ignorePaths: ['node_modules', 'dist', 'coverage', 'playwright-report', 'test-results', '.lighthouseci', '.scratch', '.claude'],
+  ignorePaths: [
+    'node_modules',
+    'dist',
+    'coverage',
+    'playwright-report',
+    'test-results',
+    '.lighthouseci',
+    '.scratch',
+    '.claude',
+  ],
   words: [
     'acehomeexterior',
     'Alpharetta',
+    'Barlow',
     'Gelasio',
     'interruptible',
     'zizmorcore',
@@ -13,13 +23,11 @@ export default defineConfig({
     'Catppuccin',
     'contentinfo',
     'daisyui',
-    'Fira',
     'fontsource',
     'frontmatter',
     'GHSA',
     'lhci',
     'lighthouseci',
-    'Macchiato',
     'prefersdark',
     // Named in docs/specs as removed tooling.
     'Sveltia',

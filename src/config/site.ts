@@ -5,9 +5,22 @@ export interface SiteLink {
   href: string;
 }
 
+export interface BusinessDetails {
+  /** Displayed phone number, for example `770-715-9157`. */
+  phone: string;
+  email: string;
+  baseCity: string;
+  region: string;
+  /** One-sentence summary of the service area, shown in the footer. */
+  serviceAreaSummary: string;
+}
+
 export interface SiteConfig {
   name: string;
   description: string;
+  /** Production canonical URL. `PUBLIC_SITE_URL` overrides it at build time. */
+  url: string;
+  business: BusinessDetails;
   author: string;
   repository: string;
   language: string;
@@ -40,10 +53,42 @@ const requireLinks = (links: readonly SiteLink[], field: string): readonly SiteL
     })),
   );
 
-export const defineSiteConfig = (config: SiteConfig): Readonly<SiteConfig> =>
+const requirePhone = (value: string): string => {
+  const phone = requireText(value, 'business.phone');
+  if (phone.replace(/\D/gu, '').length !== 10) throw new TypeError('business.phone must have 10 digits.');
+  return phone;
+};
+
+const requireEmail = (value: string): string => {
+  const email = requireText(value, 'business.email');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) throw new TypeError('business.email must be an email address.');
+  return email;
+};
+
+const requireHttpsUrl = (value: string): string => {
+  if (!/^https:\/\/[^\s/]+/u.test(value)) throw new TypeError('url must be an absolute HTTPS URL.');
+  return value;
+};
+
+const defineBusiness = (business: BusinessDetails) => {
+  const phone = requirePhone(business.phone);
+
+  return Object.freeze({
+    phone,
+    phoneHref: `tel:${phone.replace(/\D/gu, '')}`,
+    email: requireEmail(business.email),
+    baseCity: requireText(business.baseCity, 'business.baseCity'),
+    region: requireText(business.region, 'business.region'),
+    serviceAreaSummary: requireText(business.serviceAreaSummary, 'business.serviceAreaSummary'),
+  });
+};
+
+export const defineSiteConfig = (config: SiteConfig) =>
   Object.freeze({
     name: requireText(config.name, 'name'),
     description: requireText(config.description, 'description'),
+    url: requireHttpsUrl(config.url),
+    business: defineBusiness(config.business),
     author: validateOptionalText(config.author, 'author'),
     repository: validateOptionalText(config.repository, 'repository'),
     language: requireText(config.language, 'language'),
@@ -56,10 +101,25 @@ export const defineSiteConfig = (config: SiteConfig): Readonly<SiteConfig> =>
 export const site = defineSiteConfig({
   name: 'Ace Home Exterior Maintenance',
   description: 'Lawn care and exterior maintenance in Roswell, GA and surrounding communities.',
+  url: 'https://acehomeexterior.com',
+  business: {
+    phone: '770-715-9157',
+    // TODO: confirm the business email address; the mock-up does not list one.
+    email: 'hello@acehomeexterior.com',
+    baseCity: 'Roswell',
+    region: 'GA',
+    serviceAreaSummary:
+      'Based in Roswell, serving Alpharetta, Milton, Sandy Springs, Johns Creek, Canton and Woodstock.',
+  },
   author: 'Ace Home Exterior Maintenance',
   repository: 'ace-home-exterior-maintenance/ace-home-exterior-maintenance.github.io',
   language: 'en',
   socialImage: '/social-card.svg',
-  navigation: [{ label: 'Home', href: '/' }],
+  navigation: [
+    { label: 'Services', href: '/#services' },
+    { label: 'Plans', href: '/#plans' },
+    { label: 'Areas', href: '/#areas' },
+    { label: 'Request a proposal', href: '/#quote' },
+  ],
   socialLinks: [],
 });

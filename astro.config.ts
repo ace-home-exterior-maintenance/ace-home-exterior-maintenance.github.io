@@ -3,10 +3,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 import { security } from './src/config/security';
+import { site } from './src/config/site';
 import securityTxt from './src/integrations/security-txt';
 import { normalizePublicSite } from './src/lib/public-site';
 
-const publicSite = normalizePublicSite(process.env.PUBLIC_SITE_URL ?? 'https://acehomeexterior.com');
+const publicSite = normalizePublicSite(process.env.PUBLIC_SITE_URL ?? site.url);
 
 export default defineConfig({
   base: publicSite.pathname,

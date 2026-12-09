@@ -216,7 +216,7 @@ while preventing every Forge project from starting scheduled work simultaneously
 
 Playwright builds the site and runs Chromium against Astro's production preview,
 not the development server. Its browser coverage exercises desktop and mobile
-navigation, light and dark themes, keyboard use, missing-page recovery,
+navigation, the mobile menu, keyboard use, missing-page recovery,
 metadata, and supporting site files. Each test receives a fresh browser context, and
 tests use accessible roles and names where the rendered interface provides
 them. On failure, Playwright retains screenshots and traces in `test-results/`;
@@ -271,58 +271,25 @@ selected through the generator input contract.
 
 ## Styling and themes
 
-The template uses Tailwind CSS v4 through its Vite plugin, DaisyUI, and the
-Tailwind typography plugin. Catppuccin Latte is the default light theme and
-Mocha is selected automatically for dark color-scheme preferences. All four
-Catppuccin flavors are available by setting `data-theme` on the document:
+The site uses Tailwind CSS v4 through its Vite plugin, daisyUI, and the
+Tailwind typography plugin. It ships one light daisyUI theme, `ace`, built from
+the approved green, gold and cream palette. There is no dark theme and no
+`prefers-color-scheme: dark` styling.
 
-- `data-theme="latte"`
-- `data-theme="frappe"`
-- `data-theme="macchiato"`
-- `data-theme="mocha"`
-
-Global styles live in `src/styles/global.css`; print-safe rules live in
-`src/styles/print.css`; and theme configuration lives in `src/themes/`. The
-default automatic theme behavior requires no client-side JavaScript.
+All theme colors live in `src/themes/site-theme.ts`, which also supplies the
+browser `theme-color` and the web manifest colors. `src/themes/ace.daisyui.ts`
+registers the theme with daisyUI. Use daisyUI's semantic classes
+(`bg-base-100`, `bg-primary`, `text-primary-content`, `btn-accent` and so on)
+plus the brand colors `text-muted`, `text-gold` and `text-highlight`; never
+hard-code hex colors in components. Global styles live in
+`src/styles/global.css` and print-safe rules in `src/styles/print.css`.
 
 ### Fonts
 
-The template pairs Fira Sans for interface and article text with Fira Code for
-code. Both families remain legible at small sizes, have complementary forms,
-and are bundled through Fontsource so rendering does not depend on a remote font
-service. Only the weights imported by `src/styles/global.css` are included in
-the build.
-
-To replace them with other Fontsource families, uninstall both defaults and
-install the packages for the new sans-serif and monospace families. For example:
-
-```sh
-npm uninstall @fontsource/fira-sans @fontsource/fira-code
-npm install @fontsource/inter @fontsource/source-code-pro
-```
-
-Then replace the Fontsource imports near the top of `src/styles/global.css` with
-the families and weights the site uses:
-
-```css
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/source-code-pro/400.css';
-```
-
-Finally, update the Tailwind font tokens in the same file:
-
-```css
-@theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Source Code Pro', ui-monospace, monospace;
-}
-```
-
-For a system-font-only site, uninstall the two default Fontsource packages,
-remove their CSS imports, and remove the custom family name at the start of each
-font token. After either change, run `npm run build` to confirm every imported
-weight is installed and bundled.
+Headings use Gelasio (500 to 700) and body text uses Barlow (400 to 700). Both
+are bundled through Fontsource (Latin subset only), so the site makes no
+requests to a remote font service. Use `font-serif` for Gelasio and `font-sans`
+(the default) for Barlow; `h1` to `h3` use Gelasio automatically.
 
 ## Layout primitives
 
@@ -333,16 +300,12 @@ components. Page content belongs inside `BaseLayout`; pages must not add another
 
 Reusable components are organized by responsibility:
 
-- `navigation/Header.astro` owns the semantic header and outer content boundary;
-- `navigation/Navbar.astro` composes branding, responsive menus, configured links, and current-page state;
-- `navigation/Footer.astro` renders site identity and optional social links;
-- `ui/Container.astro` provides consistent responsive content widths; and
-- `ui/Card.astro` provides linked and non-linked DaisyUI card surfaces with typed sizing.
-
-The template follows the operating-system light or dark preference and does not
-include a theme control. This keeps the default experience functional without
-client-side JavaScript; a future control can select any documented `data-theme`
-value if a project chooses to persist a visitor preference.
+- `navigation/Header.astro` renders the logo, the in-page section links, the
+  tap-to-call phone number, and the mobile menu (a small inline script toggles
+  it);
+- `navigation/Footer.astro` renders the business name, phone and service area
+  summary from the site config; and
+- `ui/Container.astro` provides consistent responsive content widths.
 
 ## Routes and metadata
 

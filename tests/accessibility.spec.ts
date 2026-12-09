@@ -13,15 +13,14 @@ const analyzePage = async (page: Page) => {
   return results.violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');
 };
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  for (const route of publicRoutes) {
-    test(`${route} has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(resolvePreviewPath(route));
+// The site ships one light theme, so it is checked in light mode only.
+for (const route of publicRoutes) {
+  test(`${route} has no serious or critical violations`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(resolvePreviewPath(route));
 
-      expect(await analyzePage(page)).toEqual([]);
-    });
-  }
+    expect(await analyzePage(page)).toEqual([]);
+  });
 }
 
 for (const route of publicRoutes) {

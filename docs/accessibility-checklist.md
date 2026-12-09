@@ -17,11 +17,11 @@ record below with their own date, environment, results, and linked issues.
 
 - [x] Keyboard order starts with the skip link and then follows the visible
       page order without trapping focus.
-- [x] Every interactive element displays a visible focus indicator in light
-      and dark modes.
+- [ ] Every interactive element displays a visible focus indicator on every
+      surface of the `ace` theme.
 - [x] Activating **Skip to content** moves focus to the single main landmark.
-- [x] Text, controls, focus indicators, and linked text remain distinguishable
-      in the default Latte and Mocha themes.
+- [ ] Text, controls, focus indicators, and linked text remain distinguishable
+      in the `ace` theme.
 - [x] Reduced-motion preference removes smooth scrolling and shortens CSS
       animations and transitions.
 - [x] Representative pages contain one descriptive level-one heading and do

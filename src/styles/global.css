@@ -1,10 +1,11 @@
 @import 'tailwindcss';
-@import '@fontsource/fira-sans/400.css';
-@import '@fontsource/fira-sans/500.css';
-@import '@fontsource/fira-sans/600.css';
-@import '@fontsource/fira-sans/700.css';
-@import '@fontsource/fira-code/400.css';
-@import '@fontsource/fira-code/500.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/gelasio/latin-500.css';
+@import '@fontsource/gelasio/latin-600.css';
+@import '@fontsource/gelasio/latin-700.css';
 @import './print.css';
 
 @plugin 'daisyui' {
@@ -12,14 +13,23 @@
 }
 
 @plugin '@tailwindcss/typography';
-@plugin '../themes/catppuccinTheme.latte.ts';
-@plugin '../themes/catppuccinTheme.frappe.ts';
-@plugin '../themes/catppuccinTheme.macchiato.ts';
-@plugin '../themes/catppuccinTheme.mocha.ts';
+@plugin '../themes/ace.daisyui.ts';
 
 @theme {
-  --font-sans: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Fira Code', ui-monospace, monospace;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Gelasio', ui-serif, georgia, serif;
+}
+
+/* Extra brand colors; values live in src/themes/site-theme.ts. */
+@theme inline {
+  --color-muted: var(--color-ace-muted);
+  --color-gold: var(--color-ace-gold);
+  --color-highlight: var(--color-ace-highlight);
+}
+
+/* Use on dark green surfaces so focus outlines stay visible. */
+@utility focus-ring-highlight {
+  --focus-ring: var(--color-highlight);
 }
 
 html {
@@ -32,6 +42,11 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
+}
+
+:where(h1, h2, h3) {
+  font-family: var(--font-serif);
+  line-height: 1.1;
 }
 
 .prose {
@@ -63,7 +78,7 @@ body {
 
 :where(a, button, input, select, summary, textarea):focus-visible {
   border-radius: 0.125rem;
-  outline: 0.1875rem solid var(--color-primary);
+  outline: 0.1875rem solid var(--focus-ring, var(--color-primary));
   outline-offset: 0.1875rem;
 }
 

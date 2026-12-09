@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 
 import { site } from '../config/site';
 import { resolveSiteHref } from '../lib/paths';
-import { darkThemeColor } from '../themes/site-theme';
+import { themeColor } from '../themes/site-theme';
 
 export const GET: APIRoute = () =>
   new Response(
@@ -12,8 +12,8 @@ export const GET: APIRoute = () =>
       description: site.description,
       start_url: resolveSiteHref('/'),
       display: 'standalone',
-      background_color: darkThemeColor,
-      theme_color: darkThemeColor,
+      background_color: themeColor,
+      theme_color: themeColor,
       icons: [{ src: resolveSiteHref('/favicon.svg'), sizes: 'any', type: 'image/svg+xml' }],
     }),
     { headers: { 'Content-Type': 'application/manifest+json' } },

@@ -38,15 +38,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
-    "@fontsource/fira-code": "^5.3.0",
-    "@fontsource/fira-sans": "^5.3.0",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/gelasio": "^5.3.1",
     "astro": "^7.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
-    "@catppuccin/daisyui": "^2.1.1",
-    "@catppuccin/palette": "^1.8.0",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/typography": "^0.5.20",

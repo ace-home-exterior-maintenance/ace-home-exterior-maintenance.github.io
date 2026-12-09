@@ -1,0 +1,27 @@
+---
+import { getBusiness, getSection } from '../../content/entries';
+import { fillTemplate } from '../../lib/content/template';
+import { resolveSiteHref } from '../../lib/paths';
+import LinkButton from '../ui/LinkButton.astro';
+import Section from '../ui/Section.astro';
+
+const business = await getBusiness();
+const notFound = await getSection('not-found');
+---
+
+<Section
+  id="not-found"
+  headingLevel={1}
+  eyebrow={notFound.eyebrow}
+  heading={notFound.heading}
+  intro={notFound.intro}
+  containerSize="sm"
+  class="px-4"
+  containerClass="space-y-6 rounded-box border border-base-300 bg-base-200 py-12 text-center sm:px-12"
+  headerClass="space-y-6"
+>
+  <div class="flex flex-wrap items-center justify-center gap-4">
+    <LinkButton href={resolveSiteHref(notFound.action.href)}>{notFound.action.label}</LinkButton>
+    <a href={business.phoneHref} class="link font-semibold text-primary">{fillTemplate(notFound.callLabel, business.placeholders)}</a>
+  </div>
+</Section>

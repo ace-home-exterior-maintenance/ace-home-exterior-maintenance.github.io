@@ -89,6 +89,7 @@ content in a `Container`.
 | `surface`        | `'base' \| 'sage' \| 'primary'` | `'base'`                | Cream, `bg-base-200`, or green with `focus-ring-highlight`               |
 | `spacing`        | `'md' \| 'lg'`                  | `'lg'`                  | `py-16` or `py-16 sm:py-24`                                              |
 | `headingSize`    | `'md' \| 'lg'`                  | `'lg'`                  | `text-4xl`, or `text-4xl sm:text-5xl`                                    |
+| `headingLevel`   | `1 \| 2`                        | `2`                     | `1` when the section holds the page's only `<h1>` (the 404 page)         |
 | `containerSize`  | `'sm' \| 'md' \| 'lg'`          | `'lg'`                  | Passed to `Container`                                                    |
 | `class`          | `string`                        |                         | Extra classes on the `<section>`                                         |
 | `containerClass` | `string`                        | `'space-y-8'`           | Layout of the container (for example a two-column grid)                  |
@@ -182,6 +183,100 @@ Slot: default (the label).
 <Badge class="font-bold">Most popular</Badge>
 ```
 
+## Navbar
+
+A daisyUI `navbar` with `navbar-start`, `navbar-center` and `navbar-end`
+regions. A region is rendered only when its slot has content. Put it inside a
+`<header>` (the banner landmark) and a `Container`.
+
+| Prop         | Type     | Notes                                                       |
+| ------------ | -------- | ----------------------------------------------------------- |
+| `class`      | `string` | Classes for the bar (padding, gap)                          |
+| `startClass` | `string` | Classes for `navbar-start`, which is half the width default |
+| `endClass`   | `string` | Classes for `navbar-end`, which is half the width default   |
+
+Slots: `start`, `center`, `end`.
+
+```astro
+<Navbar class="gap-3 px-0 py-3" startClass="w-auto shrink-0" endClass="w-auto flex-1 gap-3">
+  <a slot="start" href="/">…logo…</a>
+  <Fragment slot="end">…links, call button, dropdown…</Fragment>
+</Navbar>
+```
+
+## Menu
+
+A named `<nav>` landmark holding a daisyUI `menu` list of links
+(`role="list"` keeps list semantics in Safari).
+
+| Prop        | Type                         | Default      | Notes                                                                          |
+| ----------- | ---------------------------- | ------------ | ------------------------------------------------------------------------------ |
+| `label`     | `string`                     |              | Required. The landmark's accessible name                                       |
+| `items`     | `{ label, href }[]`          |              | Required. Resolve site paths with `resolveSiteHref` first                      |
+| `direction` | `'vertical' \| 'horizontal'` | `'vertical'` | `menu-vertical`, `menu-horizontal`                                             |
+| `size`      | `'sm' \| 'md' \| 'lg'`       | `'md'`       | `menu-sm`, `menu-md`, `menu-lg`                                                |
+| `surface`   | `'base' \| 'primary'`        | `'base'`     | `primary` keeps link text, hover and focus light on green (daisyUI darkens it) |
+| `class`     | `string`                     |              | Classes for the `<nav>`                                                        |
+| `listClass` | `string`                     |              | Classes for the `menu` list                                                    |
+
+```astro
+<Menu label="Primary navigation" items={links} direction="horizontal" surface="primary" class="hidden md:block" />
+```
+
+## Dropdown
+
+A daisyUI `dropdown` on native `<details>`/`<summary>`, so it opens and closes
+by pointer and keyboard (Enter or Space) without JavaScript, and browsers
+announce its expanded state. A small inline script, rendered with each
+dropdown, adds closing on Escape (focus returns to the toggle), on a click
+outside and after choosing a link. It is not a script file, so the 0-byte
+script budget holds.
+
+| Prop           | Type                                                      | Default   | Notes                                              |
+| -------------- | --------------------------------------------------------- | --------- | -------------------------------------------------- |
+| `label`        | `string`                                                  |           | Required. The toggle's accessible name             |
+| `hideLabel`    | `boolean`                                                 | `false`   | Keep the label for screen readers only (icon slot) |
+| `align`        | `'start' \| 'end'`                                        | `'end'`   | `dropdown-start`, `dropdown-end`                   |
+| `variant`      | `'primary' \| 'accent' \| 'neutral' \| 'ghost' \| 'link'` | `'ghost'` | Toggle button color, as for `Button`               |
+| `size`         | `'sm' \| 'md' \| 'lg'`                                    | `'md'`    | Toggle button size, as for `Button`                |
+| `class`        | `string`                                                  |           | Classes for `<details>`, such as `md:hidden`       |
+| `toggleClass`  | `string`                                                  |           | Extra classes for the `<summary>` button           |
+| `contentClass` | `string`                                                  |           | Classes for the `dropdown-content` panel           |
+
+Slots: `icon` (inside the toggle, before the label), default (the panel).
+
+Playwright has no role for `<summary>`: find the toggle with
+`locator('summary', { hasText: 'Menu' })` and check the `<details>` element's
+`open` property.
+
+```astro
+<Dropdown label="Menu" hideLabel size="sm" toggleClass="btn-square" contentClass="z-10 mt-3 w-56 rounded-box bg-primary p-2">
+  <svg slot="icon" aria-hidden="true">…</svg>
+  <Menu label="Mobile navigation" items={links} surface="primary" />
+</Dropdown>
+```
+
+## Footer
+
+The page's `<footer>` (the contentinfo landmark) on a dark band, with a
+`Container` that is a daisyUI `footer` grid. daisyUI makes each direct child a
+grid and sets `0.875rem` text; add `text-base` to keep body-size text.
+
+| Prop            | Type                     | Default     | Notes                                                          |
+| --------------- | ------------------------ | ----------- | -------------------------------------------------------------- |
+| `surface`       | `'neutral' \| 'primary'` | `'neutral'` | `bg-neutral` or `bg-primary`, both with `focus-ring-highlight` |
+| `containerSize` | `'sm' \| 'md' \| 'lg'`   | `'lg'`      | Passed to `Container`                                          |
+| `class`         | `string`                 |             | Layout of the grid (columns, gap, padding)                     |
+
+Slots: default (the columns), `bottom` (a full-width `text-sm` row, such as
+the copyright line; left out when empty).
+
+````astro
+<Footer class="gap-8 py-10 text-base md:grid-cols-[1fr_auto]">
+  <div>…brand…</div>
+  <div>…contact…</div>
+  <Fragment slot="bottom">© 2026 Ace Home Exterior Maintenance</Fragment>
+</Footer>
 ## FormField
 
 One form control with a visible label, a hint and an optional error message,
@@ -217,7 +312,7 @@ each `[data-error]` control, sets `aria-invalid` and writes the message into
   errorMessage="Enter a phone number we can call."
   required
 />
-```
+````
 
 ## Collapse
 

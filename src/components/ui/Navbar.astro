@@ -1,0 +1,35 @@
+---
+interface Props {
+  class?: string;
+  /** Layout classes for the `navbar-start` region, which is half the bar's width by default. */
+  startClass?: string;
+  /** Layout classes for the `navbar-end` region, which is half the bar's width by default. */
+  endClass?: string;
+}
+
+const { class: className, startClass, endClass } = Astro.props;
+---
+
+<div class:list={['navbar', className]}>
+  {
+    Astro.slots.has('start') && (
+      <div class:list={['navbar-start', startClass]}>
+        <slot name="start" />
+      </div>
+    )
+  }
+  {
+    Astro.slots.has('center') && (
+      <div class="navbar-center">
+        <slot name="center" />
+      </div>
+    )
+  }
+  {
+    Astro.slots.has('end') && (
+      <div class:list={['navbar-end', endClass]}>
+        <slot name="end" />
+      </div>
+    )
+  }
+</div>

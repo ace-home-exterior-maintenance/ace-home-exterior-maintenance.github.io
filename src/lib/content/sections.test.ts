@@ -24,9 +24,26 @@ const quote = {
   fallbackRetryLabel: 'open the email again',
 };
 
+const header = {
+  navigation: [{ label: 'Plans', href: '/#plans' }],
+  primaryNavigationLabel: 'Primary navigation',
+  mobileNavigationLabel: 'Mobile navigation',
+  menuLabel: 'Menu',
+};
+
+const notFound = {
+  title: 'Page not found',
+  description: 'The requested page could not be found.',
+  eyebrow: 'Page not found',
+  heading: 'That page is not here.',
+  intro: 'The address may have changed.',
+  action: { label: 'Return home', href: '/' },
+  callLabel: 'or call {phone}',
+};
+
 describe('section copy', () => {
   it('lists every landing-page section in page order', () => {
-    expect(sectionNames).toEqual(['header', 'hero', 'services', 'plans', 'areas', 'quote', 'footer']);
+    expect(sectionNames).toEqual(['header', 'hero', 'services', 'plans', 'areas', 'quote', 'footer', 'not-found']);
   });
 
   it('parses and trims a section', () => {
@@ -42,16 +59,26 @@ describe('section copy', () => {
     expect(fields.message.hint).toBe('Gate codes or pets.');
   });
 
+  it('parses the header with its navigation landmark names', () => {
+    expect(parseSection('header', header).mobileNavigationLabel).toBe('Mobile navigation');
+  });
+
+  it('parses the missing-page copy', () => {
+    expect(parseSection('not-found', notFound).action).toEqual({ label: 'Return home', href: '/' });
+  });
+
   it.each([
     ['a blank heading', 'areas', { heading: ' ', intro: 'Based in {baseCity}.' }],
     ['a missing intro', 'areas', { heading: 'Where we work' }],
-    ['no navigation links', 'header', { navigation: [], menuLabel: 'Menu' }],
-    ['a navigation link without an href', 'header', { navigation: [{ label: 'Plans' }], menuLabel: 'Menu' }],
+    ['no navigation links', 'header', { ...header, navigation: [] }],
+    ['a navigation link without an href', 'header', { ...header, navigation: [{ label: 'Plans' }] }],
     [
       'a checked quote field without an error message',
       'quote',
       { ...quote, fields: { ...quote.fields, phone: { label: 'Phone', hint: 'We call to book.' } } },
     ],
+    ['a header without a mobile navigation name', 'header', { ...header, mobileNavigationLabel: '' }],
+    ['missing-page copy without a page title', 'not-found', { ...notFound, title: undefined }],
     ['a quote field without a hint', 'quote', { ...quote, fields: { ...quote.fields, service: { label: 'Service' } } }],
   ] as const)('rejects %s', (_label, name, data) => {
     expect(() => parseSection(name, data)).toThrow();

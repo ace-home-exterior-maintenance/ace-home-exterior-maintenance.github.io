@@ -54,3 +54,8 @@ test('passes layout classes to the container and header, and renders the header 
   expect(html).toMatch(/class="container mx-auto px-4 max-w-5xl grid gap-10"/);
   expect(html).toMatch(/<div class="space-y-4">.*<a href="tel:1">Call<\/a><\/div>/s);
 });
+
+test('renders the heading as the page h1 when asked', async () => {
+  const html = await render({ id: 'not-found', heading: 'That page is not here.', headingLevel: 1 });
+  expect(html).toMatch(/<h1 id="not-found-title" class="text-4xl font-bold sm:text-5xl">That page is not here.<\/h1>/);
+});

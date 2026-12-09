@@ -1,0 +1,31 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  /** `neutral` is the dark green band, `primary` the brand green; both get `focus-ring-highlight`. */
+  surface?: 'neutral' | 'primary';
+  containerSize?: 'sm' | 'md' | 'lg';
+  /** Layout classes for the daisyUI `footer` grid, such as columns and padding. */
+  class?: string;
+}
+
+const { surface = 'neutral', containerSize = 'lg', class: className } = Astro.props;
+
+const surfaces = {
+  neutral: 'bg-neutral text-neutral-content focus-ring-highlight',
+  primary: 'bg-primary text-primary-content focus-ring-highlight',
+};
+---
+
+<footer class={surfaces[surface]}>
+  <Container size={containerSize} class:list={['footer', className]}>
+    <slot />
+    {
+      Astro.slots.has('bottom') && (
+        <div class="col-span-full text-sm">
+          <slot name="bottom" />
+        </div>
+      )
+    }
+  </Container>
+</footer>

@@ -28,14 +28,16 @@ There is no CMS, blog or client framework.
 ## Where to edit
 
 - [src/config/site.ts](src/config/site.ts): site name, home page title,
-  description, canonical URL, business phone, email, base city and footer
-  service area summary, and navigation. Components read these values; don't
-  repeat them as literals.
+  description, canonical URL, business phone and email, the hero promises and
+  navigation. It reads `src/content/areas.json` to derive the base city, region
+  and the area text in the title, description, hero and footer, so city names
+  are edited only in `areas.json`. Components read these values; don't repeat
+  them as literals.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
   quote form's submit mode. Today the only mode is `fallback`, which opens a
   pre-filled `mailto:` message.
 - [src/content.config.ts](src/content.config.ts) defines four collections.
-  Their schemas live in `src/content.config.ts` (areas) and
+  Their schemas live in `src/lib/service-areas.ts` (areas) and
   `src/lib/content/` (plans, process steps, services):
   - `services`: one YAML file per service in `src/content/services/`, including
     the turf care rounds.
@@ -87,9 +89,9 @@ Run `npm run format` and `npm run lint` for every change. Then:
 
 - `getCollection()` returns `[]` under Vitest. Keep collection reads in
   components or `src/content/`, and unit-test schemas and pure helpers instead.
-- The `file()` loader logs, rather than throws, errors from list-level checks.
-  Components call `parsePlans()` and similar helpers so duplicates fail the
-  build.
+- The `file()` and `glob()` loaders log, rather than throw, errors from
+  list-level checks. Components call `parsePlans()`, `parseServices()` and
+  similar helpers so duplicates fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
   `global.css` excludes unused ones (`collapse`, `diff`, `label`, `list`,
   `loading`, `menu`, `range`, `status`, `steps`, `toggle`). Remove a name from

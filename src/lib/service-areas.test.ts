@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { areaSchema } from '../content.config';
 import areasContent from '../content/areas.json';
-import { orderServiceAreas } from './service-areas';
+import {
+  baseCityOf,
+  nearbyAreasPhrase,
+  orderServiceAreas,
+  parseServiceAreas,
+  serviceAreaSummary,
+} from './service-areas';
 
 describe('areas content', () => {
   it('lists the served communities in order, with Roswell as the base city', () => {
-    const areas = orderServiceAreas(areasContent.map(({ id, ...data }) => ({ id, data: areaSchema.parse(data) })));
+    const areas = parseServiceAreas(areasContent);
 
     expect(areas.map((area) => area.name)).toEqual([
       'Roswell',
@@ -56,5 +61,33 @@ describe('orderServiceAreas', () => {
     expect(() => orderServiceAreas([entry('roswell', 'Roswell', 1, true), entry('milton', 'Milton', 2, true)])).toThrow(
       /exactly one base city/u,
     );
+  });
+});
+
+describe('area text', () => {
+  const areas = orderServiceAreas([
+    entry('roswell', 'Roswell', 1, true),
+    entry('alpharetta', 'Alpharetta', 2),
+    entry('milton', 'Milton', 3),
+    entry('canton', 'Canton', 4),
+  ]);
+
+  it('finds the base city', () => {
+    expect(baseCityOf(areas).name).toBe('Roswell');
+  });
+
+  it('names the first areas, then "nearby"', () => {
+    expect(nearbyAreasPhrase(areas)).toBe('Roswell, Alpharetta, Milton and nearby');
+    expect(nearbyAreasPhrase(areas, 1)).toBe('Roswell and nearby');
+  });
+
+  it('summarizes the base city and every other area', () => {
+    expect(serviceAreaSummary(areas)).toBe('Based in Roswell, serving Alpharetta, Milton and Canton.');
+    expect(serviceAreaSummary(areas.slice(0, 2))).toBe('Based in Roswell, serving Alpharetta.');
+    expect(serviceAreaSummary(areas.slice(0, 1))).toBe('Based in Roswell.');
+  });
+
+  it('rejects raw areas that do not match the schema', () => {
+    expect(() => parseServiceAreas([{ id: 'nowhere' }])).toThrow();
   });
 });

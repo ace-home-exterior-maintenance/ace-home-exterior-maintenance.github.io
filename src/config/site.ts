@@ -1,3 +1,12 @@
+import areasContent from '../content/areas.json' with { type: 'json' };
+import {
+  baseCityOf,
+  nearbyAreasPhrase,
+  parseServiceAreas,
+  serviceAreaSummary,
+  type ServiceArea,
+} from '../lib/service-areas';
+
 export interface SiteLink {
   label: string;
   href: string;
@@ -7,10 +16,6 @@ export interface BusinessDetails {
   /** Displayed phone number, for example `770-715-9157`. */
   phone: string;
   email: string;
-  baseCity: string;
-  region: string;
-  /** One-sentence summary of the service area, shown in the footer. */
-  serviceAreaSummary: string;
 }
 
 export interface SiteConfig {
@@ -21,6 +26,13 @@ export interface SiteConfig {
   /** Production canonical URL. `PUBLIC_SITE_URL` overrides it at build time. */
   url: string;
   business: BusinessDetails;
+  /**
+   * The served areas in display order, from `src/content/areas.json`. The base city, region and
+   * service area text are derived from them so they can't drift from the areas section.
+   */
+  areas: readonly ServiceArea[];
+  /** Short promises shown in the strip under the hero. */
+  promises: readonly string[];
   author: string;
   repository: string;
   language: string;
@@ -72,8 +84,12 @@ const requireHttpsUrl = (value: string): string => {
   return value;
 };
 
-const defineBusiness = (business: BusinessDetails) => {
+const requireTexts = (values: readonly string[], field: string): readonly string[] =>
+  Object.freeze(values.map((value, index) => requireText(value, `${field}[${index}]`)));
+
+const defineBusiness = (business: BusinessDetails, areas: readonly ServiceArea[]) => {
   const phone = requirePhone(business.phone);
+  const baseCity = baseCityOf(areas);
 
   return Object.freeze({
     phone,
@@ -81,9 +97,14 @@ const defineBusiness = (business: BusinessDetails) => {
     /** The phone number in international form, for structured data. */
     phoneInternational: `+1-${phoneDigits(phone).replace(/^(\d{3})(\d{3})/u, '$1-$2-')}`,
     email: requireEmail(business.email),
-    baseCity: requireText(business.baseCity, 'business.baseCity'),
-    region: requireText(business.region, 'business.region'),
-    serviceAreaSummary: requireText(business.serviceAreaSummary, 'business.serviceAreaSummary'),
+    /** The area with `baseCity: true` in `areas.json`. */
+    baseCity: baseCity.name,
+    /** The base city's state, for example `GA`. */
+    region: baseCity.state,
+    /** One sentence naming the base city and every other area, shown in the footer. */
+    serviceAreaSummary: serviceAreaSummary(areas),
+    /** The first few areas, for example `Roswell, Alpharetta, Milton and nearby`. */
+    nearbyAreas: nearbyAreasPhrase(areas),
   });
 };
 
@@ -93,7 +114,8 @@ export const defineSiteConfig = (config: SiteConfig) =>
     title: requireText(config.title, 'title'),
     description: requireText(config.description, 'description'),
     url: requireHttpsUrl(config.url),
-    business: defineBusiness(config.business),
+    business: defineBusiness(config.business, config.areas),
+    promises: requireTexts(config.promises, 'promises'),
     author: validateOptionalText(config.author, 'author'),
     repository: validateOptionalText(config.repository, 'repository'),
     language: requireText(config.language, 'language'),
@@ -101,22 +123,27 @@ export const defineSiteConfig = (config: SiteConfig) =>
     socialLinks: requireLinks(config.socialLinks, 'socialLinks'),
   });
 
+const areas = parseServiceAreas(areasContent);
+const baseCity = baseCityOf(areas);
+
 export const site = defineSiteConfig({
   name: 'Ace Home Exterior Maintenance',
-  title: 'Ace Home Exterior Maintenance | Lawn Care in Roswell, GA',
+  title: `Ace Home Exterior Maintenance | Lawn Care in ${baseCity.name}, ${baseCity.state}`,
   description:
-    'Weekly and biweekly lawn mowing, turf care and exterior cleaning for homes and businesses in Roswell, ' +
-    'Alpharetta, Milton and nearby.',
+    'Weekly and biweekly lawn mowing, turf care and exterior cleaning for homes and businesses in ' +
+    `${nearbyAreasPhrase(areas)}.`,
   url: 'https://acehomeexterior.com',
   business: {
     phone: '770-715-9157',
     // TODO: confirm the business email address; the mock-up does not list one.
     email: 'hello@acehomeexterior.com',
-    baseCity: 'Roswell',
-    region: 'GA',
-    serviceAreaSummary:
-      'Based in Roswell, serving Alpharetta, Milton, Sandy Springs, Johns Creek, Canton and Woodstock.',
   },
+  areas,
+  promises: [
+    'Fully insured, certificate on request',
+    'A regular crew that knows your yard',
+    'One flat bill every month',
+  ],
   author: 'Ace Home Exterior Maintenance',
   repository: 'ace-home-exterior-maintenance/ace-home-exterior-maintenance.github.io',
   language: 'en',

@@ -25,9 +25,12 @@ together.
 - `name`, `title` (the home page `<title>`) and `description`;
 - `url`, the production canonical URL. `PUBLIC_SITE_URL` overrides it at build
   time;
-- `business`: `phone`, `email`, `baseCity`, `region` and
-  `serviceAreaSummary` (the footer sentence). The config derives `phoneHref`
-  (`tel:` link) and `phoneInternational` (for structured data) from `phone`;
+- `business`: `phone` and `email`. The config derives `phoneHref` (`tel:`
+  link) and `phoneInternational` (for structured data) from `phone`, and
+  `baseCity`, `region`, `serviceAreaSummary` (the footer sentence) and
+  `nearbyAreas` (the hero and description phrase) from `src/content/areas.json`,
+  so the title, description, hero and footer follow the areas list;
+- `promises`: the short promises in the strip under the hero;
 - `navigation`: the header links to the page sections (`/#services`,
   `/#plans`, `/#areas`, `/#quote`).
 
@@ -45,7 +48,7 @@ validated against a Zod schema at build time, so a typo fails the build.
 | `services`     | `src/content/services/*.yaml`    | `serviceSchema` in `src/lib/content/services.ts`  | `Services`, `Quote` |
 | `plans`        | `src/content/plans.json`         | `planSchema` in `src/lib/content/plans.ts`        | `Plans`, `Quote`    |
 | `processSteps` | `src/content/process-steps.json` | `processStepSchema` in `src/lib/content/plans.ts` | `Plans`             |
-| `areas`        | `src/content/areas.json`         | `areaSchema` in `src/content.config.ts`           | `Areas`, JSON-LD    |
+| `areas`        | `src/content/areas.json`         | `areaSchema` in `src/lib/service-areas.ts`        | `Areas`, JSON-LD    |
 
 - **Services.** One YAML file per service; the file name is the entry id. Each
   has a `title`, `summary`, `order` and an `icon` from `serviceIcons`. Lawn

@@ -5,8 +5,6 @@ import logo from '../../assets/ace-logo.png';
 import { site } from '../../config/site';
 import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
-
-const promises = ['Fully insured, certificate on request', 'A regular crew that knows your yard', 'One flat bill every month'];
 ---
 
 <section id="top" aria-labelledby="hero-title" class="border-t border-primary-content/10 bg-primary py-12 text-primary-content focus-ring-highlight sm:py-20">
@@ -22,8 +20,7 @@ const promises = ['Fully insured, certificate on request', 'A regular crew that 
     <div class="space-y-6">
       <h1 id="hero-title" class="text-4xl font-bold sm:text-6xl">First impressions start at the curb.</h1>
       <p class="max-w-xl text-lg text-neutral-content sm:text-xl">
-        Lawn mowing and exterior care for homes and businesses in {site.business.baseCity}, Alpharetta, Milton and
-        nearby.
+        Lawn mowing and exterior care for homes and businesses in {site.business.nearbyAreas}.
       </p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <a href={resolveSiteHref('/#quote')} class="btn btn-lg font-bold btn-accent">Request a proposal</a>
@@ -36,7 +33,7 @@ const promises = ['Fully insured, certificate on request', 'A regular crew that 
   <Container>
     <ul class="flex flex-col gap-x-10 gap-y-2 font-semibold sm:flex-row sm:flex-wrap" role="list">
       {
-        promises.map((promise) => (
+        site.promises.map((promise) => (
           <li class="flex items-center gap-2">
             <svg aria-hidden="true" class="size-5 shrink-0 text-highlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12l4 4 10-10" />

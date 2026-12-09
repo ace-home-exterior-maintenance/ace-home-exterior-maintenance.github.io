@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { areaSchema, collections } from './content.config';
+import { collections } from './content.config';
 import plans from './content/plans.json';
 import processSteps from './content/process-steps.json';
 import { parsePlans, parseProcessSteps } from './lib/content/plans';
 import { serviceSchema } from './lib/content/services';
+import { areaSchema } from './lib/service-areas';
 
 describe('areas collection schema', () => {
   it('is registered as the areas collection', () => {
-    expect(collections.areas).toBeDefined();
+    expect(collections.areas.schema).toBe(areaSchema);
   });
 
   it('parses a valid area and defaults baseCity to false', () => {

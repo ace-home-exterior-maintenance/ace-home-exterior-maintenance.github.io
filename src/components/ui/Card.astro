@@ -1,11 +1,15 @@
 ---
+import { surfaces, type Surface } from './surfaces';
+
+type CardSurface = Exclude<Surface, 'neutral'>;
+
 interface Props {
   /** Id of the title heading; required because it names the card. */
   titleId: string;
   as?: 'article' | 'li' | 'div';
   headingLevel?: 2 | 3 | 4;
   /** `base` is cream, `sage` the alternate surface, `primary` the green featured card. */
-  surface?: 'base' | 'sage' | 'primary';
+  surface?: CardSurface;
   class?: string;
   bodyClass?: string;
   titleClass?: string;
@@ -22,15 +26,16 @@ const {
 } = Astro.props;
 
 const Heading = `h${headingLevel}` as const;
-const surfaces = {
+// Light cards need a border and their own fill to stand apart from the band behind them.
+const fills: Record<CardSurface, string> = {
   base: 'border border-base-300 bg-base-100',
-  sage: 'border border-base-300 bg-base-200',
-  primary: 'bg-primary text-primary-content focus-ring-highlight',
+  sage: `border border-base-300 ${surfaces.sage.fill}`,
+  primary: surfaces.primary.fill,
 };
 const hasBadge = Astro.slots.has('badge');
 ---
 
-<Element aria-labelledby={titleId} class:list={['card', surfaces[surface], className]}>
+<Element aria-labelledby={titleId} class:list={['card', fills[surface], className]}>
   <slot name="media" />
   <div class:list={['card-body', bodyClass]}>
     <slot name="lead" />

@@ -9,6 +9,7 @@ import Dropdown from '../ui/Dropdown.astro';
 import LinkButton from '../ui/LinkButton.astro';
 import Menu from '../ui/Menu.astro';
 import Navbar from '../ui/Navbar.astro';
+import { surfaces } from '../ui/surfaces';
 
 const business = await getBusiness();
 const header = await getSection('header');
@@ -22,7 +23,7 @@ const links = header.navigation.map((item) => ({ ...item, href: resolveSiteHref(
 >
   {header.skipLinkLabel}
 </LinkButton>
-<header class="bg-primary text-primary-content focus-ring-highlight">
+<header class={surfaces.primary.fill}>
   <Container>
     <Navbar class="gap-3 px-0 py-3 sm:gap-6" startClass="w-auto shrink-0" endClass="w-auto flex-1 gap-3 sm:gap-6">
       <a slot="start" href={resolveSiteHref('/')} class="rounded-field">

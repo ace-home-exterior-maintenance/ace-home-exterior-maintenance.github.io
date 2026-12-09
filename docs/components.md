@@ -25,6 +25,13 @@ Rules for every `ui` component:
 Corner radius, border width and depth come from the `ace` theme in
 `src/themes/site-theme.ts`, so components need no radius or shadow classes.
 
+Surface colors come from one map, `surfaces` in `src/components/ui/surfaces.ts`:
+for each surface (`base`, `sage`, `primary`, `neutral`) its `fill` (background,
+text color and, on green, `focus-ring-highlight`), `muted` text (`text-muted`
+on cream and sage, `text-neutral-content` on green) and `accent` labels
+(`text-gold` or `text-highlight`). Components and sections take their surface
+classes from it instead of repeating the strings.
+
 ## Container
 
 Centres content with the page's side padding and a maximum width.

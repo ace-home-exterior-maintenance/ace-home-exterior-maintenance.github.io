@@ -1,5 +1,6 @@
 ---
 import Container, { type ContainerSize } from './Container.astro';
+import { surfaces } from './surfaces';
 
 interface Props {
   /** `neutral` is the dark green band, `primary` the brand green; both get `focus-ring-highlight`. */
@@ -11,13 +12,9 @@ interface Props {
 
 const { surface = 'neutral', containerSize = 'lg', class: className } = Astro.props;
 
-const surfaces = {
-  neutral: 'bg-neutral text-neutral-content focus-ring-highlight',
-  primary: 'bg-primary text-primary-content focus-ring-highlight',
-};
 ---
 
-<footer class={surfaces[surface]}>
+<footer class={surfaces[surface].fill}>
   <Container size={containerSize} class:list={['footer', className]}>
     <slot />
     {

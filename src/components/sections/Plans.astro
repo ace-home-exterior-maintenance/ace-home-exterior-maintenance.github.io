@@ -7,6 +7,7 @@ import Badge from '../ui/Badge.astro';
 import Card from '../ui/Card.astro';
 import LinkButton from '../ui/LinkButton.astro';
 import Section from '../ui/Section.astro';
+import { surfaces } from '../ui/surfaces';
 
 const copy = await getSection('plans');
 const plans = await getPlans();
@@ -18,10 +19,11 @@ const steps = await getProcessSteps();
     {
       plans.map((plan) => {
         const featured = Boolean(plan.badge);
+        const surface = featured ? 'primary' : 'base';
         return (
           <Card
             titleId={`plan-${plan.id}-title`}
-            surface={featured ? 'primary' : 'base'}
+            surface={surface}
             bodyClass="gap-4 p-8 text-base"
             titleClass="text-3xl font-bold sm:text-4xl"
           >
@@ -31,7 +33,7 @@ const steps = await getProcessSteps();
                 {plan.badge}
               </Badge>
             )}
-            <p class:list={['text-lg', featured ? 'text-neutral-content' : 'text-muted']}>
+            <p class:list={['text-lg', surfaces[surface].muted]}>
               {plan.visitsSummary} {copy.pricingNote}
             </p>
             <ul class="list-disc space-y-2 ps-5 text-lg">

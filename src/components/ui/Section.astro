@@ -1,5 +1,6 @@
 ---
 import Container, { type ContainerSize } from './Container.astro';
+import { surfaces, type Surface } from './surfaces';
 
 interface Props {
   /** The section's anchor; the heading gets `{id}-title` and names the section. */
@@ -9,7 +10,7 @@ interface Props {
   eyebrow?: string;
   intro?: string;
   /** `base` is the cream page, `sage` the alternate band, `primary` the green band. */
-  surface?: 'base' | 'sage' | 'primary';
+  surface?: Exclude<Surface, 'neutral'>;
   spacing?: 'md' | 'lg';
   headingSize?: 'md' | 'lg';
   /** `1` when the section is the page's main heading, such as on the 404 page. */
@@ -37,22 +38,17 @@ const {
 
 const headingId = `${id}-title`;
 const Heading = `h${headingLevel}` as const;
-const onGreen = surface === 'primary';
-const surfaces = {
-  base: '',
-  sage: 'bg-base-200',
-  primary: 'bg-primary text-primary-content focus-ring-highlight',
-};
+const colors = surfaces[surface];
 const spacings = { md: 'py-16', lg: 'py-16 sm:py-24' };
 const headingSizes = { md: 'text-4xl font-bold', lg: 'text-4xl font-bold sm:text-5xl' };
 ---
 
-<section id={id} aria-labelledby={headingId} class:list={[surfaces[surface], spacings[spacing], className]}>
+<section id={id} aria-labelledby={headingId} class:list={[colors.fill, spacings[spacing], className]}>
   <Container size={containerSize} class={containerClass}>
     <div class={headerClass}>
-      {eyebrow && <p class:list={['font-bold', onGreen ? 'text-highlight' : 'text-gold']}>{eyebrow}</p>}
+      {eyebrow && <p class:list={['font-bold', colors.accent]}>{eyebrow}</p>}
       <Heading id={headingId} class={headingSizes[headingSize]}>{heading}</Heading>
-      {intro && <p class:list={['text-lg', onGreen ? 'text-neutral-content' : 'text-muted']}>{intro}</p>}
+      {intro && <p class:list={['text-lg', colors.muted]}>{intro}</p>}
       <slot name="header" />
     </div>
     <slot />

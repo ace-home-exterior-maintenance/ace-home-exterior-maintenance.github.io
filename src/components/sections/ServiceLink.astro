@@ -1,0 +1,16 @@
+---
+import { resolveSiteHref } from '../../lib/paths';
+import LinkButton from '../ui/LinkButton.astro';
+
+interface Props {
+  /** A service's call to action, from its content entry. */
+  link: { label: string; href: string };
+  class?: string;
+}
+
+const { link, class: className } = Astro.props;
+---
+
+<LinkButton href={resolveSiteHref(link.href)} class={['font-bold', className].filter(Boolean).join(' ')}>
+  {link.label}
+</LinkButton>

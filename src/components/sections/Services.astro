@@ -1,13 +1,12 @@
 ---
 import { getSection, getServices } from '../../content/entries';
 import { fillTemplate } from '../../lib/content/template';
-import { resolveSiteHref } from '../../lib/paths';
 import Card from '../ui/Card.astro';
 import Collapse from '../ui/Collapse.astro';
-import LinkButton from '../ui/LinkButton.astro';
 import Section from '../ui/Section.astro';
 import StepMarker from '../ui/StepMarker.astro';
 import ServiceIcon from './ServiceIcon.astro';
+import ServiceLink from './ServiceLink.astro';
 
 const copy = await getSection('services');
 const services = await getServices();
@@ -42,11 +41,7 @@ const titleIdFor = (service: { order: number }) => `service-${service.order}-tit
             ))}
           </ul>
         )}
-        {service.link && (
-          <LinkButton href={resolveSiteHref(service.link.href)} class="self-start font-bold">
-            {service.link.label}
-          </LinkButton>
-        )}
+        {service.link && <ServiceLink link={service.link} class="self-start" />}
       </Card>
     ))
   }
@@ -80,11 +75,7 @@ const titleIdFor = (service: { order: number }) => `service-${service.order}-tit
               {(service.details || service.link) && (
                 <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                   {service.details && <p class="text-muted">{service.details}</p>}
-                  {service.link && (
-                    <LinkButton href={resolveSiteHref(service.link.href)} class="font-bold">
-                      {service.link.label}
-                    </LinkButton>
-                  )}
+                  {service.link && <ServiceLink link={service.link} />}
                 </div>
               )}
               <ol class="grid gap-3 md:grid-cols-2" role="list">

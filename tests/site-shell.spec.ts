@@ -70,6 +70,37 @@ test.describe('on a desktop screen', () => {
   });
 });
 
+test.describe('on a phone screen without JavaScript', () => {
+  test.use({ viewport: { width: 375, height: 700 }, javaScriptEnabled: false });
+
+  test('the native menu still opens and its links are reachable and work', async ({ browserName, page }) => {
+    await page.goto(resolvePreviewPath('/'));
+
+    const toggle = menuToggle(page);
+    const dropdown = toggle.locator('xpath=..');
+    const menu = header(page).getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(dropdown).not.toHaveAttribute('open');
+    await expect(menu).toBeHidden();
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(dropdown).toHaveAttribute('open', '');
+    for (const [label, href] of sectionLinks) {
+      await expect(menu.getByRole('link', { name: label, exact: true })).toHaveAttribute(
+        'href',
+        resolvePreviewPath(href),
+      );
+      await expect(menu.getByRole('link', { name: label, exact: true })).toBeVisible();
+    }
+
+    // Desktop Safari only moves focus to links with Option+Tab.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(menu.getByRole('link', { name: 'Services' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#services$/u);
+  });
+});
+
 test.describe('on a phone screen', () => {
   test.use({ viewport: { width: 375, height: 700 } });
 

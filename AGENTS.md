@@ -24,7 +24,8 @@ There is no CMS, blog or client framework.
   uses Barlow 400, 600 and 700, bundled from Fontsource. Import only weights the
   site uses.
 - Client JavaScript is small inline `<script>` blocks in the component that
-  needs it (mobile menu, turf rounds disclosure, quote form). The Lighthouse
+  needs it (the `Dropdown` close-on-Escape enhancement, turf rounds disclosure,
+  quote form). The Lighthouse
   budget allows 0 bytes of script files.
 
 ## Where to edit
@@ -39,7 +40,7 @@ There is no CMS, blog or client framework.
   - `business.md`: name, phone, email, `baseCity` (an area's file name), and
     the home page title and description.
   - `sections/<name>.md`: each section's copy (`header`, `hero`, `services`,
-    `plans`, `areas`, `quote`, `footer`). Copy may use placeholders such as
+    `plans`, `areas`, `quote`, `footer`), plus `not-found` for the 404 page. Copy may use placeholders such as
     `{phone}`, `{baseCity}` or `{nearbyAreas}`; see `defineBusiness()` in
     `src/lib/content/business.ts`.
   - `services/`, `plans/`, `process-steps/`, `areas/`: one file per entry,
@@ -57,12 +58,13 @@ There is no CMS, blog or client framework.
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
 - `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
-  `Section`, `Card`, `Badge`, `Container`) that take props and slots only and
+  `Section`, `Card`, `Badge`, `Container`, `Navbar`, `Menu`, `Dropdown`,
+  `Footer`) that take props and slots only and
   never import content or config. [docs/components.md](docs/components.md)
   catalogues their props and usage; add an entry and a container test for each
   new component.
 - `src/components/navigation/`: `Header.astro` (logo, section links, tap-to-call,
-  mobile menu) and `Footer.astro`.
+  mobile `<details>` menu) and `Footer.astro`, composed from the `ui` library.
 - `src/components/seo/`: `SeoHead.astro` (meta tags) and
   `LocalBusinessJsonLd.astro` (`LandscapingBusiness` structured data).
 - `src/themes/site-theme.ts`: theme colors, radii and the browser

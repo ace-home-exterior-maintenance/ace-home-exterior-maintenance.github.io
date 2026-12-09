@@ -4,30 +4,28 @@ import { Image } from 'astro:assets';
 import logo from '../../assets/ace-logo.png';
 import { getBusiness, getSection } from '../../content/entries';
 import { fillTemplate } from '../../lib/content/template';
-import Container from '../ui/Container.astro';
+import Footer from '../ui/Footer.astro';
 
 const business = await getBusiness();
 const footer = await getSection('footer');
 const copyright = fillTemplate(footer.copyright, { ...business.placeholders, year: new Date().getFullYear() });
 ---
 
-<footer class="bg-neutral text-neutral-content focus-ring-highlight">
-  <Container class="grid gap-8 py-10 md:grid-cols-[1fr_auto] md:items-center">
-    <div class="flex items-center gap-4">
-      <Image src={logo} alt="" width={56} densities={[2]} class="size-14 shrink-0 object-contain" />
-      <div>
-        <p class="font-serif text-xl font-bold">{business.name}</p>
-        <p>{business.baseCity}, {business.region}</p>
-      </div>
+<Footer class="gap-8 py-10 text-base md:grid-cols-[1fr_auto] md:items-center">
+  <div class="flex items-center gap-4">
+    <Image src={logo} alt="" width={56} densities={[2]} class="size-14 shrink-0 object-contain" />
+    <div>
+      <p class="font-serif text-xl font-bold">{business.name}</p>
+      <p>{business.baseCity}, {business.region}</p>
     </div>
+  </div>
 
-    <div class="space-y-1 md:text-end">
-      <p>
-        <a href={business.phoneHref} class="link font-semibold link-hover">{business.phone}</a>
-      </p>
-      <p>{fillTemplate(footer.areasSummary, business.placeholders)}</p>
-    </div>
+  <div class="gap-1 md:justify-self-end md:text-end">
+    <p>
+      <a href={business.phoneHref} class="link font-semibold link-hover">{business.phone}</a>
+    </p>
+    <p>{fillTemplate(footer.areasSummary, business.placeholders)}</p>
+  </div>
 
-    <p class="text-sm md:col-span-2">{copyright}</p>
-  </Container>
-</footer>
+  <Fragment slot="bottom">{copyright}</Fragment>
+</Footer>

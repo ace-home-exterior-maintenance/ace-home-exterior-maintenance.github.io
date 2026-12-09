@@ -5,6 +5,7 @@ import Footer from '../navigation/Footer.astro';
 import Header from '../navigation/Header.astro';
 import Areas from './Areas.astro';
 import Hero from './Hero.astro';
+import NotFound from './NotFound.astro';
 import Plans from './Plans.astro';
 import Quote from './Quote.astro';
 import Services from './Services.astro';
@@ -64,7 +65,12 @@ beforeEach(() => {
     description: 'Edited description.',
   };
   content.sections = {
-    header: { navigation: [{ label: 'Edited nav', href: '/#plans' }], menuLabel: 'Edited menu' },
+    header: {
+      navigation: [{ label: 'Edited nav', href: '/#plans' }],
+      primaryNavigationLabel: 'Edited primary',
+      mobileNavigationLabel: 'Edited mobile',
+      menuLabel: 'Edited menu',
+    },
     hero: {
       heading: 'Edited heading',
       intro: 'Edited intro in {nearbyAreas}.',
@@ -109,6 +115,15 @@ beforeEach(() => {
       fallbackRetryLabel: 'edited retry',
     },
     footer: { areasSummary: 'Based in {baseCity}, also {otherAreas}.', copyright: '(c) {year} {name}' },
+    'not-found': {
+      title: 'Edited title',
+      description: 'Edited description.',
+      eyebrow: 'Edited 404 eyebrow',
+      heading: 'Edited 404 heading',
+      intro: 'Edited 404 intro.',
+      action: { label: 'Edited home', href: '/#top' },
+      callLabel: 'ring {phone}',
+    },
   };
 });
 
@@ -120,6 +135,10 @@ describe('sections render their copy from content', () => {
     const html = await render(Header);
     expect(html).toContain('Edited nav');
     expect(html).toContain('Edited menu');
+    expect(html).toContain('aria-label="Edited primary"');
+    expect(html).toContain('aria-label="Edited mobile"');
+    expect(html).toMatch(/<details class="dropdown[^"]*"/u);
+    expect(html).not.toContain('aria-expanded');
     expect(html).toContain('alt="Edited Lawn Co"');
     expect(html).toContain('href="tel:4045550199"');
   });
@@ -186,5 +205,16 @@ describe('sections render their copy from content', () => {
     const html = await render(Footer);
     expect(html).toContain('Based in Milton, also Canton.');
     expect(html).toContain(`(c) ${new Date().getFullYear()} Edited Lawn Co`);
+    expect(html).toMatch(/<footer class="bg-neutral[^"]*">/u);
+    expect(html).toContain('href="tel:4045550199"');
+  });
+
+  it('the missing-page message', async () => {
+    const html = await render(NotFound);
+    expect(html).toContain('Edited 404 eyebrow');
+    expect(html).toMatch(/<h1 id="not-found-title"[^>]*>Edited 404 heading<\/h1>/u);
+    expect(html).toContain('Edited 404 intro.');
+    expect(html).toMatch(/href="\/#top"[^>]*>Edited home</u);
+    expect(html).toContain('ring 404-555-0199');
   });
 });

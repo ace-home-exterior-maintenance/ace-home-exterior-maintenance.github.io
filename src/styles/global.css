@@ -9,7 +9,7 @@
   themes: false;
 
   /* Unused components whose names appear as words in markup (role="list", loading="lazy"). */
-  exclude: collapse, diff, label, list, loading, menu, range, status, steps, toggle;
+  exclude: collapse, diff, label, list, loading, range, status, steps, toggle;
 }
 
 @plugin '../themes/ace.daisyui.ts';

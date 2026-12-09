@@ -1,0 +1,44 @@
+---
+interface MenuItem {
+  label: string;
+  /** Already resolved for the deployment base; the component doesn't rewrite it. */
+  href: string;
+}
+
+interface Props {
+  /** Required: it names the navigation landmark. */
+  label: string;
+  items: readonly MenuItem[];
+  direction?: 'vertical' | 'horizontal';
+  size?: 'sm' | 'md' | 'lg';
+  /** `primary` keeps link text, hover and focus light on a green surface. */
+  surface?: 'base' | 'primary';
+  /** Classes for the `<nav>` landmark. */
+  class?: string;
+  /** Classes for the `menu` list. */
+  listClass?: string;
+}
+
+const { label, items, direction = 'vertical', size = 'md', surface = 'base', class: className, listClass } = Astro.props;
+
+const directions = { vertical: 'menu-vertical', horizontal: 'menu-horizontal' };
+const sizes = { sm: 'menu-sm', md: 'menu-md', lg: 'menu-lg' };
+// daisyUI tints a focused menu item with dark text, which is unreadable on green.
+const surfaces = {
+  base: '',
+  primary:
+    'text-primary-content [&_a:focus-visible]:text-primary-content [&_a:focus-visible]:bg-primary-content/10 [&_a:hover]:bg-primary-content/10',
+};
+---
+
+<nav aria-label={label} class={className}>
+  <ul class:list={['menu', directions[direction], sizes[size], surfaces[surface], listClass]} role="list">
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

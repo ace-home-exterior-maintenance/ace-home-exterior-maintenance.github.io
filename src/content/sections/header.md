@@ -8,5 +8,7 @@ navigation:
     href: /#areas
   - label: Request a proposal
     href: /#quote
+primaryNavigationLabel: Primary navigation
+mobileNavigationLabel: Mobile navigation
 menuLabel: Menu
 ---

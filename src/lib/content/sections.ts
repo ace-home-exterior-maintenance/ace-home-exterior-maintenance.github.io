@@ -12,7 +12,12 @@ const checkedQuoteField = quoteField.extend({ error: text });
  * describe a repeated item name its own, such as `{count}` or `{plan}`.
  */
 const sectionSchemas = {
-  header: z.object({ navigation: z.array(link).min(1), menuLabel: text }),
+  header: z.object({
+    navigation: z.array(link).min(1),
+    primaryNavigationLabel: text,
+    mobileNavigationLabel: text,
+    menuLabel: text,
+  }),
   hero: z.object({
     heading: text,
     intro: text,
@@ -51,12 +56,24 @@ const sectionSchemas = {
     fallbackRetryLabel: text,
   }),
   footer: z.object({ areasSummary: text, copyright: text }),
+  'not-found': z.object({
+    title: text,
+    description: text,
+    eyebrow: text,
+    heading: text,
+    intro: text,
+    action: link,
+    callLabel: text,
+  }),
 };
 
 export type SectionName = keyof typeof sectionSchemas;
 export type SectionCopy<Name extends SectionName> = z.output<(typeof sectionSchemas)[Name]>;
 
-/** The sections in page order; each has one file in `src/content/sections/`. */
+/**
+ * The sections in page order, then the missing-page copy; each has one file in
+ * `src/content/sections/`.
+ */
 export const sectionNames = Object.keys(sectionSchemas) as SectionName[];
 
 /**

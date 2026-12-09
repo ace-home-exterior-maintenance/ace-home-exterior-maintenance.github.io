@@ -36,6 +36,8 @@ export const sectionsModel = defineModel({
           items: { kind: 'object', label: 'Link', fields: linkFields },
           required: true,
         },
+        primaryNavigationLabel: copy('Navigation name', 'Read by screen readers on larger screens.'),
+        mobileNavigationLabel: copy('Phone navigation name', 'Read by screen readers on phones.'),
         menuLabel: copy('Menu button label', 'Read by screen readers on phones.'),
       },
     },
@@ -104,6 +106,18 @@ export const sectionsModel = defineModel({
       fields: {
         areasSummary: copy('Areas summary'),
         copyright: copy('Copyright', 'Use {year} for the current year.'),
+      },
+    },
+    {
+      ...file('not-found', 'Page not found (404)'),
+      fields: {
+        title: copy('Page title', 'Shown in the browser tab.'),
+        description: copy('Page description', 'For search engines.'),
+        eyebrow,
+        heading,
+        intro: copy('Intro'),
+        action: { kind: 'object', label: 'Button', fields: linkFields, required: true },
+        callLabel: copy('Call link', 'Use {phone} for the phone number.'),
       },
     },
   ],

@@ -31,7 +31,9 @@ const hasBadge = Astro.slots.has('badge');
 ---
 
 <Element aria-labelledby={titleId} class:list={['card', surfaces[surface], className]}>
+  <slot name="media" />
   <div class:list={['card-body', bodyClass]}>
+    <slot name="lead" />
     {
       hasBadge ? (
         <div class="flex flex-wrap items-center justify-between gap-3">

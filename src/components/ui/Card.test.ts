@@ -50,3 +50,13 @@ test('accepts another element, heading level and layout classes', async () => {
   expect(html).toContain('<div class="card-body gap-4 p-8">');
   expect(html).toContain('<h2 id="t" class="card-title text-3xl">T</h2>');
 });
+
+test('renders media before the body and a lead above the title', async () => {
+  const html = await render(
+    { titleId: 't' },
+    { media: '<div class="icon-panel">icon</div>', lead: '<p>Our main service</p>', title: 'Lawn mowing' },
+  );
+  expect(html).toMatch(
+    /<div class="icon-panel">icon<\/div><div class="card-body"><p>Our main service<\/p><h3 id="t" class="card-title">Lawn mowing<\/h3>/,
+  );
+});

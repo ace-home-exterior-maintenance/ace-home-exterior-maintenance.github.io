@@ -49,8 +49,10 @@ updates:
           - '@rm-industries/browser-oxfmt'
       production-dependencies:
         dependency-type: production
+        # browser-oxfmt moves with oxfmt in the group above. @sveltia/cms stays in this group:
+        # content-model's peer range (^5.0.2) accepts every 5.x minor and patch, and majors
+        # get their own pull request anyway.
         exclude-patterns:
-          - '@sveltia/cms'
           - '@rm-industries/browser-oxfmt'
         update-types:
           - minor

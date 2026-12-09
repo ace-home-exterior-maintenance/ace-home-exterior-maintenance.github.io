@@ -5,6 +5,12 @@
  *
  * The `--color-ace-*` tokens back the extra Tailwind colors `muted`, `gold` and
  * `highlight` registered in `src/styles/global.css`.
+ *
+ * The radius, border and depth variables shape every daisyUI component the `ui`
+ * library wraps. They match the launched hand-built markup: 1rem cards
+ * (`--radius-box`), 0.625rem buttons, inputs and badges (`--radius-field`,
+ * `--radius-selector`), 1px borders, and no gradient, shadow or grain
+ * (`--depth` and `--noise` at 0), so adopting a component keeps the flat look.
  */
 const aceTheme = {
   name: 'ace',

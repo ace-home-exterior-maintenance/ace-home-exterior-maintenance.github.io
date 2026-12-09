@@ -1,0 +1,22 @@
+---
+interface Props {
+  class?: string;
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'accent' | 'primary' | 'neutral' | 'outline';
+}
+
+const { class: className, size = 'md', variant = 'accent' } = Astro.props;
+const variants = {
+  accent: 'badge-accent',
+  primary: 'badge-primary',
+  neutral: 'badge-neutral',
+  outline: 'badge-outline',
+};
+const sizes = {
+  sm: 'badge-sm',
+  md: 'badge-md',
+  lg: 'badge-lg',
+};
+---
+
+<span class:list={['badge', variants[variant], sizes[size], className]}><slot /></span>

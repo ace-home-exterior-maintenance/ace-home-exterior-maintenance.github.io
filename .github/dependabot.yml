@@ -42,13 +42,25 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
+      # The browser formatter supports exactly one oxfmt version, so the CLI and the CMS move together.
+      oxfmt:
+        patterns:
+          - oxfmt
+          - '@rm-industries/browser-oxfmt'
       production-dependencies:
         dependency-type: production
+        # browser-oxfmt moves with oxfmt in the group above. @sveltia/cms stays in this group:
+        # content-model's peer range (^5.0.2) accepts every 5.x minor and patch, and majors
+        # get their own pull request anyway.
+        exclude-patterns:
+          - '@rm-industries/browser-oxfmt'
         update-types:
           - minor
           - patch
       development-dependencies:
         dependency-type: development
+        exclude-patterns:
+          - oxfmt
         update-types:
           - minor
           - patch

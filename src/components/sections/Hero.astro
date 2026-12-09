@@ -2,38 +2,47 @@
 import { Image } from 'astro:assets';
 
 import logo from '../../assets/ace-logo.png';
-import { site } from '../../config/site';
+import { getBusiness, getSection } from '../../content/entries';
+import { fillTemplate } from '../../lib/content/template';
 import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
+import HeroBanner from '../ui/HeroBanner.astro';
+import LinkButton from '../ui/LinkButton.astro';
+
+const business = await getBusiness();
+const hero = await getSection('hero');
 ---
 
-<section id="top" aria-labelledby="hero-title" class="border-t border-primary-content/10 bg-primary py-12 text-primary-content focus-ring-highlight sm:py-20">
-  <Container class="flex flex-col items-center gap-10 md:flex-row md:gap-16">
-    <Image
-      src={logo}
-      alt=""
-      widths={[240, 480]}
-      sizes="240px"
-      class="hidden h-auto w-60 shrink-0 object-contain md:block"
-      loading="lazy"
-    />
-    <div class="space-y-6">
-      <h1 id="hero-title" class="text-4xl font-bold sm:text-6xl">First impressions start at the curb.</h1>
-      <p class="max-w-xl text-lg text-neutral-content sm:text-xl">
-        Lawn mowing and exterior care for homes and businesses in {site.business.nearbyAreas}.
-      </p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href={resolveSiteHref('/#quote')} class="btn btn-lg font-bold btn-accent">Request a proposal</a>
-        <a href={site.business.phoneHref} class="link text-lg font-semibold link-hover">or call {site.business.phone}</a>
-      </div>
-    </div>
-  </Container>
-</section>
+<HeroBanner
+  id="top"
+  titleId="hero-title"
+  heading={hero.heading}
+  lead={fillTemplate(hero.intro, business.placeholders)}
+  class="border-t border-primary-content/10"
+>
+  <Image
+    slot="media"
+    src={logo}
+    alt=""
+    widths={[240, 480]}
+    sizes="240px"
+    class="hidden h-auto w-60 shrink-0 object-contain md:block"
+    loading="lazy"
+  />
+  <Fragment slot="actions">
+    <LinkButton href={resolveSiteHref(hero.action.href)} variant="accent" size="lg" class="font-bold">
+      {hero.action.label}
+    </LinkButton>
+    <a href={business.phoneHref} class="link text-lg font-semibold link-hover">
+      {fillTemplate(hero.callLabel, business.placeholders)}
+    </a>
+  </Fragment>
+</HeroBanner>
 <div class="bg-neutral py-4 text-neutral-content">
   <Container>
     <ul class="flex flex-col gap-x-10 gap-y-2 font-semibold sm:flex-row sm:flex-wrap" role="list">
       {
-        site.promises.map((promise) => (
+        hero.promises.map((promise) => (
           <li class="flex items-center gap-2">
             <svg aria-hidden="true" class="size-5 shrink-0 text-highlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12l4 4 10-10" />

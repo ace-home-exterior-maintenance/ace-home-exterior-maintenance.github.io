@@ -1,0 +1,41 @@
+---
+import Container from './Container.astro';
+import { surfaces } from './surfaces';
+
+interface Props {
+  /** The section's anchor, such as `top`. */
+  id: string;
+  /** Id of the heading; the section's `aria-labelledby`. */
+  titleId: string;
+  /** Required: it is the section's accessible name. */
+  heading: string;
+  lead?: string;
+  /** The page's top-level hero takes `1` (the default); keep one `h1` per page. */
+  headingLevel?: 1 | 2;
+  /** `primary` is the green band, `base` the cream page. */
+  surface?: 'primary' | 'base';
+  class?: string;
+}
+
+const { id, titleId, heading, lead, headingLevel = 1, surface = 'primary', class: className } = Astro.props;
+
+const Heading = `h${headingLevel}` as const;
+const colors = surfaces[surface];
+---
+
+<section id={id} aria-labelledby={titleId} class:list={['hero', colors.fill, 'py-12 sm:py-20', className]}>
+  <Container class="hero-content w-full flex-col justify-start gap-10 py-0 md:flex-row md:gap-16">
+    <slot name="media" />
+    <div class="space-y-6">
+      <Heading id={titleId} class="text-4xl font-bold sm:text-6xl">{heading}</Heading>
+      {lead && <p class:list={['max-w-xl text-lg sm:text-xl', colors.muted]}>{lead}</p>}
+      {
+        Astro.slots.has('actions') && (
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <slot name="actions" />
+          </div>
+        )
+      }
+    </div>
+  </Container>
+</section>

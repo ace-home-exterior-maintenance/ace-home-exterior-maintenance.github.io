@@ -1,0 +1,66 @@
+---
+import { buttonClasses, type ButtonShape, type ButtonSize, type ButtonVariant } from './button-classes';
+
+interface Props {
+  /** Required: the toggle's accessible name. */
+  label: string;
+  /** Show only the `icon` slot; the label stays for screen readers. */
+  hideLabel?: boolean;
+  /** Which edge of the toggle the panel lines up with. */
+  align?: 'start' | 'end';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** `square` for an icon-only toggle. */
+  shape?: ButtonShape;
+  /** Classes for the `<details>` element, such as `md:hidden`. */
+  class?: string;
+  /** Extra classes for the `<summary>` button, such as a text color. */
+  toggleClass?: string;
+  /** Classes for the `dropdown-content` panel (width, surface, shadow). */
+  contentClass?: string;
+}
+
+const {
+  label,
+  hideLabel = false,
+  align = 'end',
+  variant = 'ghost',
+  size = 'md',
+  shape = 'default',
+  class: className,
+  toggleClass,
+  contentClass,
+} = Astro.props;
+
+const alignments = { start: 'dropdown-start', end: 'dropdown-end' };
+---
+
+<details class:list={['dropdown', alignments[align], className]} data-dropdown>
+  <summary class:list={[buttonClasses(variant, size, shape), toggleClass]}>
+    <slot name="icon" /><span class:list={{ 'sr-only': hideLabel }}>{label}</span>
+  </summary>
+  <div class:list={['dropdown-content', contentClass]}>
+    <slot />
+  </div>
+</details>
+<script is:inline>
+  // Progressive enhancement: the native <details> already opens and closes by pointer and
+  // keyboard. This adds closing on Escape (focus returns to the toggle), on an outside click
+  // and after choosing a link.
+  (() => {
+    const dropdown = document.currentScript?.previousElementSibling;
+    const toggle = dropdown?.querySelector('summary');
+    if (!(dropdown instanceof HTMLDetailsElement) || !toggle) return;
+    dropdown.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) dropdown.open = false;
+    });
+    document.addEventListener('click', (event) => {
+      if (dropdown.open && event.target instanceof Node && !dropdown.contains(event.target)) dropdown.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !dropdown.open) return;
+      dropdown.open = false;
+      toggle.focus();
+    });
+  })();
+</script>

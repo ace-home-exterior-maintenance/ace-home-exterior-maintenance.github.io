@@ -26,10 +26,11 @@ export default defineConfig({
     'fontsource',
     'frontmatter',
     'GHSA',
+    'describedby',
+    'labelledby',
     'lhci',
     'lighthouseci',
     'prefersdark',
-    // Named in docs/specs as removed tooling.
     'Sveltia',
     'unreviewed',
     'vite',

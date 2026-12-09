@@ -1,0 +1,17 @@
+---
+type StepMarkerSize = 'sm' | 'md';
+
+interface Props {
+  /** The step's position, shown in the circle. */
+  number: number;
+  size?: StepMarkerSize;
+}
+
+const { number, size = 'md' } = Astro.props;
+const sizes: Record<StepMarkerSize, string> = { sm: 'size-7 text-sm', md: 'size-10' };
+---
+
+<span
+  aria-hidden="true"
+  class:list={['flex flex-none items-center justify-center rounded-full bg-primary font-bold text-highlight', sizes[size]]}
+>{number}</span>

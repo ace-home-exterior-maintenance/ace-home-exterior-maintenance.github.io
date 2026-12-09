@@ -17,6 +17,8 @@ describe('getLighthouseUrls', () => {
       'stories/index.html',
       'stories/renamed-detail/index.html',
       'stories/second-detail/index.html',
+      'admin/index.html',
+      'admin/editor/index.html',
       '404.html',
     ]) {
       const file = join(output, route);
@@ -30,7 +32,7 @@ describe('getLighthouseUrls', () => {
     const urls = getLighthouseUrls('https://example.github.io/example-project', undefined, output);
     expect(urls).toContain('http://127.0.0.1:4321/example-project/stories/renamed-detail/');
     expect(urls).not.toContain('http://127.0.0.1:4321/example-project/stories/second-detail/');
-    expect(urls.some((url) => url.includes('/404'))).toBe(false);
+    expect(urls.some((url) => url.includes('/admin/') || url.includes('/404'))).toBe(false);
   });
   it('audits only homepage, discovered listing and one detail without expanding to navigation', () => {
     const urls = getLighthouseUrls('https://example.com', undefined, output);

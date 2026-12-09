@@ -1,18 +1,16 @@
 ---
 import { resolveSiteHref } from '../../lib/paths';
+import LinkButton from '../ui/LinkButton.astro';
 
 interface Props {
-  /** A service's optional call-to-action link; renders nothing when absent. */
-  link?: { label: string; href: string } | undefined;
+  /** A service's call to action, from its content entry. */
+  link: { label: string; href: string };
+  class?: string;
 }
 
-const { link } = Astro.props;
+const { link, class: className } = Astro.props;
 ---
 
-{
-  link && (
-    <a href={resolveSiteHref(link.href)} class="btn font-bold btn-primary">
-      {link.label}
-    </a>
-  )
-}
+<LinkButton href={resolveSiteHref(link.href)} class={['font-bold', className].filter(Boolean).join(' ')}>
+  {link.label}
+</LinkButton>

@@ -1,0 +1,53 @@
+---
+import SeoHead from '../../components/seo/SeoHead.astro';
+import { site } from '../../config/site';
+import { getBusiness } from '../../content/entries';
+
+const business = await getBusiness();
+---
+
+<!doctype html>
+<html lang={site.language} data-app-title={`${business.name} Content Manager`}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <SeoHead title="Content Manager" description={`Content management for ${business.name}.`} canonicalPath="/admin/" />
+    <script>
+      import type { ResolvedOptions } from '@rm-industries/browser-oxfmt';
+      import { init, registerCustomFormat } from '@sveltia/cms';
+
+      import { createSveltiaConfig } from '../../integrations/sveltia/config';
+
+      const formatterRoot = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/admin/formatter`;
+      let importAttempt = 0;
+
+      registerCustomFormat('frontmatter', 'md', {
+        async toFile(data, { serialize }) {
+          try {
+            const source = await serialize(data);
+            const formatterUrl = `${formatterRoot}/index.js?attempt=${importAttempt}`;
+            const formatter: typeof import('@rm-industries/browser-oxfmt') = await import(
+              /* @vite-ignore */ formatterUrl
+            ).catch((error: unknown) => {
+              importAttempt += 1;
+              throw error;
+            });
+            const response = await fetch(`${formatterRoot}/policy.json`);
+            if (!response.ok) throw new Error(`Unable to load formatter policy (${response.status})`);
+            const policy: ResolvedOptions = await response.json();
+            return await formatter.format(source, 'entry.md', policy);
+          } catch (cause) {
+            throw new Error(
+              `Formatting failed: ${cause instanceof Error ? cause.message : String(cause)}. Your edits are still in the editor. Retry Save; copy your edits before reloading.`,
+              { cause },
+            );
+          }
+        },
+      });
+
+      init({ config: createSveltiaConfig(document.documentElement.dataset.appTitle ?? 'Content Manager') });
+    </script>
+  </head>
+  <body></body>
+</html>

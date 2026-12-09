@@ -21,8 +21,38 @@ test('serves every baseline page with configured canonical and social metadata',
   }
 });
 
-test('no longer serves the removed starter CMS, blog, about page or feed', async ({ request }) => {
-  for (const route of ['/admin/', '/articles/', '/about/', '/rss.xml']) {
+test('serves the content manager without allowing search indexing or listing it in the sitemap', async ({
+  page,
+  request,
+}) => {
+  await page.goto(resolvePreviewPath('/admin/'));
+
+  await expect(page.locator('meta[name="robots"][content="noindex, nofollow"]')).toHaveCount(1);
+  await expect(page).toHaveTitle(/Content Manager/u);
+  await expect(page.locator('body')).not.toBeEmpty();
+
+  const sitemap = await request.get(resolvePreviewPath('/sitemap-0.xml'));
+  expect(sitemap.ok()).toBe(true);
+  const sitemapText = await sitemap.text();
+  expect(sitemapText).toContain(`<loc>${configuredSite.href}</loc>`);
+  expect(sitemapText).not.toContain('/admin/');
+});
+
+test('loads no script files on public pages', async ({ page }) => {
+  for (const route of publicRoutes) {
+    const scripts: string[] = [];
+    page.on('request', (request) => {
+      if (request.resourceType() === 'script') scripts.push(request.url());
+    });
+    await page.goto(resolvePreviewPath(route));
+    expect(await page.locator('script[src]').count(), route).toBe(0);
+    expect(scripts, route).toEqual([]);
+    page.removeAllListeners('request');
+  }
+});
+
+test('no longer serves the removed starter blog, about page or feed', async ({ request }) => {
+  for (const route of ['/articles/', '/about/', '/rss.xml']) {
     const response = await request.get(resolvePreviewPath(route));
     expect(response.status(), route).toBe(404);
   }

@@ -5,11 +5,15 @@
 @import '@fontsource/gelasio/latin-700.css';
 @import './print.css';
 
+/* Not markup: their words (sitemap `filter`, daisyUI names in the docs) would add unused utilities. */
+@source not '../../astro.config.ts';
+@source not '../../AGENTS.md';
+
 @plugin 'daisyui' {
   themes: false;
 
-  /* Unused components whose names appear as words in markup (role="list", loading="lazy"). */
-  exclude: collapse, diff, label, list, loading, menu, range, status, steps, toggle;
+  /* Unused components whose names appear as words in source (role="list", loading="lazy", the CMS alertdialog). */
+  exclude: alert, diff, filter, list, loading, range, status, steps, toggle;
 }
 
 @plugin '../themes/ace.daisyui.ts';

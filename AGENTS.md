@@ -3,14 +3,21 @@
 This is a single-page marketing site for a lawn care and exterior maintenance
 business in Roswell, GA, built with Astro, TypeScript, Tailwind CSS v4 and
 daisyUI from a Forge scaffold. It deploys as static files to Cloudflare Pages.
-There is no CMS, blog or client framework.
+There is no blog or client framework. The owner edits content in Sveltia CMS at
+`/admin/`, and every save opens a pull request;
+[docs/editing-content.md](docs/editing-content.md) is the owner's guide to it.
 
 - Compose pages with [BaseLayout.astro](src/layouts/BaseLayout.astro). It owns
-  the document shell, header, footer, skip link and metadata; never add another
-  `main` landmark.
-- Business content lives in typed Astro content collections and config files,
-  not in component markup. Read collections with `getCollection()` in
-  components.
+  the document shell, header (which starts with the skip link), footer and
+  metadata; never add another `main` landmark.
+- Build sections from the `ui` components in `src/components/ui/` (see the
+  [component catalogue](docs/components.md)) before writing new markup or CSS.
+- All copy and business details are content: Markdown frontmatter files in
+  `src/content/`, never literals in component markup or templates. New copy
+  needs a field in a content model, so the owner can edit it in the CMS. Read content through the
+  accessors in [src/content/entries.ts](src/content/entries.ts)
+  (`getBusiness()`, `getSection()`, `getServices()` and so on), which apply the
+  stricter checks in `src/lib/`.
 - The site has one light daisyUI theme, `ace`, defined in
   [src/themes/site-theme.ts](src/themes/site-theme.ts). There is no dark mode.
   Use semantic classes (`bg-base-100`, `bg-base-200`, `bg-primary`,
@@ -22,36 +29,57 @@ There is no CMS, blog or client framework.
   uses Barlow 400, 600 and 700, bundled from Fontsource. Import only weights the
   site uses.
 - Client JavaScript is small inline `<script>` blocks in the component that
-  needs it (mobile menu, turf rounds disclosure, quote form). The Lighthouse
+  needs it (the `Dropdown` close-on-Escape enhancement, quote form). The turf
+  rounds use `Collapse`, a native `<details>`, and need no script. The Lighthouse
   budget allows 0 bytes of script files.
 
 ## Where to edit
 
-- [src/config/site.ts](src/config/site.ts): site name, home page title,
-  description, canonical URL, business phone and email, the hero promises and
-  navigation. It reads `src/content/areas.json` to derive the base city, region
-  and the area text in the title, description, hero and footer, so city names
-  are edited only in `areas.json`. Components read these values; don't repeat
-  them as literals.
+- [src/config/content-models/](src/config/content-models/): one
+  `@rm-industries/content-model` model per collection, registered in
+  `registry.ts`; [src/content.config.ts](src/content.config.ts) builds the
+  Astro collections from them. Field order in a model is the CMS form order.
+  Collection names are kebab-case.
+- `src/content/`: the content, all `.md` files with frontmatter (no JSON or
+  YAML files):
+  - `business.md`: name, phone, email, `baseCity` (an area's file name), and
+    the home page title and description.
+  - `sections/<name>.md`: each section's copy (`header`, `hero`, `services`,
+    `plans`, `areas`, `quote`, `footer`), plus `not-found` for the 404 page. Copy may use placeholders such as
+    `{phone}`, `{baseCity}` or `{nearbyAreas}`; see `defineBusiness()` in
+    `src/lib/content/business.ts`.
+  - `services/`, `plans/`, `process-steps/`, `areas/`: one file per entry,
+    ordered by an `order` field. Only one service may have turf care `rounds`.
+- [src/integrations/sveltia/config.ts](src/integrations/sveltia/config.ts): the
+  CMS configuration (GitHub token sign-in, editorial workflow: each save goes to
+  a `cms/<collection>/<slug>` branch and pull request). Its collections come
+  from the content models. [src/pages/admin/index.astro](src/pages/admin/index.astro)
+  loads it and formats Markdown saves with `@rm-industries/browser-oxfmt`, whose
+  assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
+  `oxfmt` is pinned to the exact version that package supports; Dependabot
+  updates the two together.
+- [src/config/site.ts](src/config/site.ts): settings that aren't content: the
+  canonical URL, language and repository metadata.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
   quote form's submit mode. Today the only mode is `fallback`, which opens a
-  pre-filled `mailto:` message.
-- [src/content.config.ts](src/content.config.ts) defines four collections.
-  Their schemas live in `src/lib/service-areas.ts` (areas) and
-  `src/lib/content/` (plans, process steps, services):
-  - `services`: one YAML file per service in `src/content/services/`, including
-    the turf care rounds.
-  - `plans`: `src/content/plans.json`, the weekly and biweekly mowing plans.
-  - `processSteps`: `src/content/process-steps.json`, the "How it works" steps.
-  - `areas`: `src/content/areas.json`, the cities served. Exactly one has
-    `baseCity: true`.
+  pre-filled `mailto:` message. Field behavior is `quoteFields` in
+  `src/lib/quote-form.ts`; field labels and errors are in
+  `sections/quote.md`.
 - `src/components/sections/`: one component per landing-page section, in page
   order `Hero`, `Services`, `Plans`, `Areas`, `Quote`, composed by
   [src/pages/index.astro](src/pages/index.astro). Their ids (`top`, `services`,
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
+- `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
+  `Section`, `HeroBanner`, `Card`, `Badge`, `StepMarker`, `Collapse`,
+  `Container`, `Navbar`, `Menu`, `Dropdown`, `Footer`, `FormField`) that take
+  props and slots only and never import content or config. Surface colors come
+  from the shared map in `surfaces.ts`. [docs/components.md](docs/components.md)
+  catalogues their props and usage; add an entry (props table and `astro`
+  example) and a container test for each new component.
+  `catalogue.test.ts` fails when a component has no entry.
 - `src/components/navigation/`: `Header.astro` (logo, section links, tap-to-call,
-  mobile menu) and `Footer.astro`.
+  mobile `<details>` menu) and `Footer.astro`, composed from the `ui` library.
 - `src/components/seo/`: `SeoHead.astro` (meta tags) and
   `LocalBusinessJsonLd.astro` (`LandscapingBusiness` structured data).
 - `src/themes/site-theme.ts`: theme colors, radii and the browser
@@ -60,7 +88,10 @@ There is no CMS, blog or client framework.
 - `src/assets/ace-logo.png`: the logo. The favicon, touch icon, manifest icons
   and social card are generated from it by `src/assets/brand-images.ts`.
 - Pure logic (schemas, sorting, quote-form helpers) goes in `src/lib/` with
-  unit tests; coverage there must stay at 100%.
+  unit tests; coverage there must stay at 100%. The exception is logic private
+  to the `ui` library, such as `button-classes.ts`: it stays in
+  `src/components/ui/` because `ui` components import nothing outside that
+  folder, and the same 100% coverage applies to its `.ts` files.
 
 Let `npm run build` generate `dist/` from source. Don't edit `dist/`.
 
@@ -68,7 +99,7 @@ Let `npm run build` generate `dist/` from source. Don't edit `dist/`.
 
 Run `npm run format` and `npm run lint` for every change. Then:
 
-- Business content (collections, `site.ts` values): `npm run test:unit`,
+- Content (`src/content/`) or models: `npm run test:unit`,
   `npm run build`, `npm run validate:build`, then `npm run test:e2e`. Some
   browser tests read the content files to compare with the page.
 - Schemas or other `src/lib/` and `src/config/` code: `npm run typecheck` and
@@ -78,28 +109,39 @@ Run `npm run format` and `npm run lint` for every change. Then:
   suite) and `npm run lighthouse:ci`. Review the page with `npm run dev`.
 - Colors, fonts, images or global CSS: the component checks above, plus a manual
   contrast and focus check on every surface. Watch the Lighthouse total transfer
-  budget (125,000 bytes); the page is close to it.
+  budget (150,000 bytes).
 - New routes or required output files: add them to `scripts/validate-build.ts`.
 - Docs only: `npm run format` and `npm run lint` (Markdown and spelling).
+  Changing `docs/components.md` or `docs/editing-content.md` also needs
+  `npm run test:unit`: tests check the catalogue covers every `ui` component
+  and the editing guide names every collection by its CMS label.
 
 `npm run test:e2e` and `npm run lighthouse:ci` serve the existing `dist/`; run
 `npm run build` first. `npm run quality` runs everything.
 
 ## Gotchas
 
-- `getCollection()` returns `[]` under Vitest. Keep collection reads in
-  components or `src/content/`, and unit-test schemas and pure helpers instead.
-- The `file()` and `glob()` loaders log, rather than throw, errors from
-  list-level checks. Components call `parsePlans()`, `parseServices()` and
-  similar helpers so duplicates fail the build.
+- `getCollection()` and `getEntry()` return nothing under Vitest. Keep content
+  reads in `src/content/entries.ts`; unit-test schemas and pure helpers, and
+  test sections with the Astro container by mocking `entries.ts`.
+- The content loaders check only that fields are present. The accessors in
+  `src/content/entries.ts` re-check entries with the `src/lib/` parsers, so
+  blank text, duplicate orders or an unknown base city fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
-  `global.css` excludes unused ones (`collapse`, `diff`, `label`, `list`,
-  `loading`, `menu`, `range`, `status`, `steps`, `toggle`). Remove a name from
-  `exclude` before using that component.
+  `global.css` excludes unused ones (`alert`, `diff`, `filter`, `list`,
+  `loading`, `range`, `status`, `steps`, `toggle`). To adopt one, remove its
+  name from `exclude` in the same change, run `npm run lighthouse:ci` and
+  record the transfer size it adds in the pull request; the page must stay
+  within the 150,000-byte budget and 0 bytes of script files.
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses
   4321, so make sure nothing else is listening there.
-- The business email in `site.ts` is a placeholder marked `TODO: confirm`.
+- A content model change changes the CMS form and its labels; update
+  [docs/editing-content.md](docs/editing-content.md) to match. `tests/cms.spec.ts` edits
+  entries in the built `/admin/` (Chromium only, local repository, GitHub
+  blocked) and checks each save is formatted and in model field order.
+- The business email in `src/content/business.md` is a placeholder marked
+  `TODO: confirm` (#15).
 
 See the [README](README.md) for setup, deployment and infrastructure, and
 [package.json](package.json) for dependency versions and scripts.

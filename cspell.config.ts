@@ -31,7 +31,6 @@ export default defineConfig({
     'lhci',
     'lighthouseci',
     'prefersdark',
-    // Named in docs/specs as removed tooling.
     'Sveltia',
     'unreviewed',
     'vite',

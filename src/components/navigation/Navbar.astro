@@ -15,8 +15,8 @@ const resolvedBrandHref = resolveSiteHref(brandHref);
 ---
 
 <div class="navbar rounded-box bg-base-200 shadow-sm">
-  <div class="navbar-start">
-    <a href={resolvedBrandHref} class="btn btn-ghost text-xl">{brand}</a>
+  <div class="navbar-start min-w-0">
+    <a href={resolvedBrandHref} class="btn h-auto min-w-0 py-2 text-left text-lg leading-tight whitespace-normal btn-ghost sm:text-xl">{brand}</a>
   </div>
 
   <nav class="navbar-end hidden sm:flex" aria-label="Primary navigation">

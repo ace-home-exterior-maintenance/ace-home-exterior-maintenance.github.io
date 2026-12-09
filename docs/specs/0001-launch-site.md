@@ -1,6 +1,6 @@
 # Spec 0001: Launch the Ace Home Exterior Maintenance site
 
-Status: ready-for-agent (local; file as a GitHub issue once the repository exists)
+Status: implemented on the `launch-site` branch (local; file as a GitHub issue once the repository exists)
 
 ## Problem Statement
 

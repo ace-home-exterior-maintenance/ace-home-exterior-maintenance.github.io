@@ -7,7 +7,7 @@ export default {
       true,
       {
         // These directives are parsed by Tailwind and DaisyUI during the build.
-        ignoreAtRules: ['apply', 'plugin', 'theme'],
+        ignoreAtRules: ['apply', 'plugin', 'theme', 'utility'],
       },
     ],
     'import-notation': [

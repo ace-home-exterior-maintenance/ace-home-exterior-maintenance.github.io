@@ -1,0 +1,142 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { resolvePreviewPath } from './support/site';
+
+const quoteSection = (page: Page) => page.getByRole('region', { name: 'Request a proposal' });
+const quoteForm = (page: Page) => quoteSection(page).getByRole('form', { name: 'Proposal request' });
+const serviceSelect = (page: Page) => quoteForm(page).getByLabel('Service');
+
+const expectedOptions = [
+  'Weekly mowing',
+  'Biweekly mowing',
+  'Turf care program',
+  'Pressure washing',
+  'Mulch or pine straw',
+  'Leaf removal',
+  'Window cleaning',
+  'Something else',
+];
+
+test('the form has a visibly labelled field for each detail and every service option', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/'));
+  const form = quoteForm(page);
+
+  for (const label of ['Name', 'Phone', 'Email (optional)', 'Street address', 'Service', 'Anything we should know']) {
+    await expect(form.getByLabel(label, { exact: true })).toBeVisible();
+  }
+  await expect(serviceSelect(page).getByRole('option')).toHaveText(expectedOptions);
+  await expect(serviceSelect(page)).toHaveValue('weekly-mowing');
+});
+
+test('the hero call to action lands on the form', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/'));
+
+  await page
+    .getByRole('region', { name: 'First impressions start at the curb.' })
+    .getByRole('link', { name: 'Request a proposal' })
+    .click();
+
+  await expect(page).toHaveURL(/#quote$/u);
+  await expect(quoteForm(page)).toBeInViewport();
+});
+
+for (const [button, value] of [
+  ['Request a weekly proposal', 'weekly-mowing'],
+  ['Request a biweekly proposal', 'biweekly-mowing'],
+] as const) {
+  test(`"${button}" lands on the form with its plan selected`, async ({ page }) => {
+    await page.goto(resolvePreviewPath('/'));
+
+    await page
+      .getByRole('region', { name: 'Two plans. One flat monthly bill.' })
+      .getByRole('link', { name: button })
+      .click();
+
+    await expect(page).toHaveURL(new RegExp(`\\?service=${value}#quote$`, 'u'));
+    await expect(serviceSelect(page)).toHaveValue(value);
+    await expect(quoteForm(page)).toBeInViewport();
+  });
+}
+
+test('"Add turf care to my proposal" lands on the form with turf care selected', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/'));
+  const services = page.getByRole('region', { name: 'What we take care of' });
+
+  await services.getByRole('button', { name: 'See the 9 rounds' }).click();
+  await services.getByRole('link', { name: 'Add turf care to my proposal' }).click();
+
+  await expect(serviceSelect(page)).toHaveValue('turf-care');
+});
+
+test('a direct link pre-selects its service, and an unknown one keeps the default', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/?service=window-cleaning#quote'));
+  await expect(serviceSelect(page)).toHaveValue('window-cleaning');
+
+  await page.goto(resolvePreviewPath('/?service=roof-repair#quote'));
+  await expect(serviceSelect(page)).toHaveValue('weekly-mowing');
+});
+
+test('an invalid submission shows an error on each invalid field and nothing claims it was sent', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/#quote'));
+  const form = quoteForm(page);
+
+  await form.getByLabel('Email (optional)', { exact: true }).fill('not-an-email');
+  await form.getByRole('button', { name: 'Request my proposal' }).click();
+
+  for (const [label, error] of [
+    ['Name', 'Enter your name.'],
+    ['Phone', 'Enter a phone number we can call.'],
+    ['Email (optional)', 'Enter a valid email address, or leave it blank.'],
+    ['Street address', 'Enter the property’s street address.'],
+  ] as const) {
+    const field = form.getByLabel(label, { exact: true });
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(error);
+    await expect(form.getByText(error)).toBeVisible();
+  }
+  await expect(form.getByLabel('Name', { exact: true })).toBeFocused();
+  await expect(form.getByRole('status')).toHaveText('');
+});
+
+test('a valid submission builds the pre-filled email and says it has not been sent yet', async ({ page }) => {
+  await page.goto(resolvePreviewPath('/?service=pressure-washing#quote'));
+  const form = quoteForm(page);
+
+  await form.getByLabel('Name', { exact: true }).fill('Pat Lee');
+  await form.getByLabel('Phone', { exact: true }).fill('770-555-0100');
+  await form.getByLabel('Email (optional)', { exact: true }).fill('pat@example.com');
+  await form.getByLabel('Street address', { exact: true }).fill('1 Main St, Roswell');
+  await form.getByLabel('Anything we should know', { exact: true }).fill('Driveway & walk');
+  await form.getByRole('button', { name: 'Request my proposal' }).click();
+
+  const status = form.getByRole('status');
+  await expect(status).toContainText('Your request hasn’t been sent yet.');
+  await expect(status).toContainText('Your email app should open with your details — send that email, or call us at');
+  // The page can't tell whether an email app opened, so it must not claim one did.
+  await expect(status).not.toContainText(/\bwas sent\b|\bwe opened\b/iu);
+  await expect(status.getByRole('link', { name: 'open the email again' })).toHaveAttribute(
+    'href',
+    'mailto:hello@acehomeexterior.com?subject=Proposal%20request%3A%20Pressure%20washing&body=' +
+      'Name%3A%20Pat%20Lee%0D%0APhone%3A%20770-555-0100%0D%0AEmail%3A%20pat%40example.com%0D%0A' +
+      'Street%20address%3A%201%20Main%20St%2C%20Roswell%0D%0AService%3A%20Pressure%20washing%0D%0A' +
+      'Message%3A%20Driveway%20%26%20walk',
+  );
+  await expect(status.getByRole('link', { name: '770-715-9157' })).toHaveAttribute('href', 'tel:7707159157');
+  await expect(form.getByLabel('Name', { exact: true })).not.toHaveAttribute('aria-invalid', 'true');
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the section still offers the phone number and email address', async ({ page }) => {
+    await page.goto(resolvePreviewPath('/#quote'));
+    const section = quoteSection(page);
+
+    await expect(section.getByRole('link', { name: '770-715-9157' }).first()).toHaveAttribute('href', 'tel:7707159157');
+    await expect(section.getByRole('link', { name: 'hello@acehomeexterior.com' })).toHaveAttribute(
+      'href',
+      'mailto:hello@acehomeexterior.com',
+    );
+  });
+});

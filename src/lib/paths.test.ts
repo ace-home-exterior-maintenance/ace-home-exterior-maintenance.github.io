@@ -4,17 +4,17 @@ import { resolveSiteHref } from './paths';
 
 describe('resolveSiteHref', () => {
   it('keeps root-relative URLs unchanged for root deployments', () => {
-    expect(resolveSiteHref('/articles/', '/')).toBe('/articles/');
+    expect(resolveSiteHref('/services/', '/')).toBe('/services/');
   });
 
   it('prefixes root-relative URLs for project deployments', () => {
-    expect(resolveSiteHref('/articles/', '/forge/')).toBe('/forge/articles/');
-    expect(resolveSiteHref('/articles/', 'forge')).toBe('/forge/articles/');
+    expect(resolveSiteHref('/services/', '/forge/')).toBe('/forge/services/');
+    expect(resolveSiteHref('/services/', 'forge')).toBe('/forge/services/');
   });
 
   it('mounts logical routes even when their name matches the deployment base', () => {
-    expect(resolveSiteHref('/articles/post/', '/articles/')).toBe('/articles/articles/post/');
-    expect(resolveSiteHref('/articles/?q=x#details', '/articles/')).toBe('/articles/articles/?q=x#details');
+    expect(resolveSiteHref('/services/post/', '/services/')).toBe('/services/services/post/');
+    expect(resolveSiteHref('/services/?q=x#details', '/services/')).toBe('/services/services/?q=x#details');
     expect(resolveSiteHref('/', '/preview/')).toBe('/preview/');
   });
 

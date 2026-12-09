@@ -8,17 +8,15 @@ import { validateBuild } from './validate-build';
 
 const requiredPaths = [
   '404.html',
-  'about/index.html',
-  'admin/index.html',
-  'articles/accessible-by-default/index.html',
-  'articles/content-that-travels-well/index.html',
-  'articles/designing-a-calm-starting-point/index.html',
-  'articles/index.html',
+  'apple-touch-icon.png',
+  'favicon-32x32.png',
+  'icon-192.png',
+  'icon-512.png',
   'index.html',
   'robots.txt',
-  'rss.xml',
   'site.webmanifest',
   'sitemap-index.xml',
+  'social-card.png',
 ] as const;
 
 const fixtures: string[] = [];
@@ -43,10 +41,8 @@ describe('generated build validation', () => {
     await expect(validateBuild(await createFixture())).resolves.toBeUndefined();
   });
 
-  test('accepts replaced starter routes and articles', async () => {
+  test('accepts additional routes', async () => {
     const fixture = await createFixture();
-    await rm(join(fixture, 'about'), { recursive: true });
-    await rm(join(fixture, 'articles'), { recursive: true });
     await mkdir(join(fixture, 'work'));
     await writeFile(join(fixture, 'work/index.html'), '<main>Our work</main>');
     await expect(validateBuild(fixture)).resolves.toBeUndefined();
@@ -54,8 +50,14 @@ describe('generated build validation', () => {
 
   test('reports a missing required output path', async () => {
     const fixture = await createFixture();
-    await rm(join(fixture, 'rss.xml'));
-    await expect(validateBuild(fixture)).rejects.toThrow('rss.xml');
+    await rm(join(fixture, 'site.webmanifest'));
+    await expect(validateBuild(fixture)).rejects.toThrow('site.webmanifest');
+  });
+
+  test('reports a missing social sharing image', async () => {
+    const fixture = await createFixture();
+    await rm(join(fixture, 'social-card.png'));
+    await expect(validateBuild(fixture)).rejects.toThrow('social-card.png');
   });
 
   test('rejects unresolved generator tokens', async () => {

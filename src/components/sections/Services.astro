@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+
+import { parseServices } from '../../lib/content/services';
+import Container from '../ui/Container.astro';
+import ServiceIcon from './ServiceIcon.astro';
+import ServiceLink from './ServiceLink.astro';
+
+// Re-check the collection as a whole so duplicate orders or quote values fail the build.
+const services = parseServices((await getCollection('services')).map(({ data }) => data));
+const featuredServices = services.filter((service) => service.featured);
+const cardServices = services.filter((service) => !service.featured);
+// parseServices allows only one service with rounds (the turf care program), so one panel id is enough.
+const roundsPanelId = 'turf-rounds';
+const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} the ${count} rounds`;
+---
+
+<section id="services" aria-labelledby="services-title" class="py-16 sm:py-24">
+  <Container class="space-y-8">
+    <div class="max-w-2xl space-y-3">
+      <p class="font-bold text-gold">Services</p>
+      <h2 id="services-title" class="text-4xl font-bold sm:text-5xl">What we take care of</h2>
+    </div>
+
+    {
+      featuredServices.map((service) => (
+        <article class="grid overflow-hidden rounded-box border border-base-300 bg-base-200 md:grid-cols-2">
+          <div class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
+            <ServiceIcon name={service.icon} class="size-20" />
+          </div>
+          <div class="space-y-4 p-6 sm:p-10">
+            <p class="font-bold text-gold">Our main service</p>
+            <h3 class="text-3xl font-bold sm:text-4xl">{service.title}</h3>
+            <p class="text-lg text-muted">{service.summary}</p>
+            {service.highlights && (
+              <ul class="list-disc space-y-2 ps-5 text-lg">
+                {service.highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            )}
+            <ServiceLink link={service.link} />
+          </div>
+        </article>
+      ))
+    }
+
+    <!--
+      The rounds panel is the list item right after its toggle, so Tab moves from the toggle into
+      the rounds. It spans the full row, and dense flow lets later cards fill the gap before it.
+    -->
+    <ul class="grid grid-flow-row-dense gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {
+        cardServices.map((service) => (
+          <>
+            <li
+              class:list={[
+                'flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-6',
+                service.rounds && 'border-t-4 border-t-accent',
+              ]}
+            >
+              <span class="flex size-11 items-center justify-center rounded-field bg-primary text-highlight">
+                <ServiceIcon name={service.icon} class="size-6" />
+              </span>
+              <h3 class="text-xl font-bold">{service.title}</h3>
+              <p class="text-muted">{service.summary}</p>
+              {service.rounds && (
+                <button
+                  type="button"
+                  class="mt-auto cursor-pointer self-start border-b-2 border-accent py-1 font-bold text-primary"
+                  aria-expanded="false"
+                  aria-controls={roundsPanelId}
+                  data-disclosure
+                  data-label-closed={roundsLabel(service.rounds.length, false)}
+                  data-label-open={roundsLabel(service.rounds.length, true)}
+                >
+                  {roundsLabel(service.rounds.length, false)}
+                </button>
+              )}
+            </li>
+            {service.rounds && (
+              <li
+                id={roundsPanelId}
+                class="col-span-full space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8"
+                hidden
+              >
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <div class="space-y-1">
+                    <h3 class="text-2xl font-bold sm:text-3xl">{service.title}</h3>
+                    {service.details && <p class="text-muted">{service.details}</p>}
+                  </div>
+                  <ServiceLink link={service.link} />
+                </div>
+                <ol class="grid gap-3 md:grid-cols-2" role="list">
+                  {service.rounds.map((round, roundIndex) => (
+                    <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
+                      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
+                        {roundIndex + 1}
+                      </span>
+                      <span class="space-y-0.5">
+                        <span class="block text-sm font-bold text-gold">{round.dates}</span>
+                        <span class="block">{round.treatment}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            )}
+          </>
+        ))
+      }
+    </ul>
+  </Container>
+</section>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-disclosure]')) {
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!panel) continue;
+
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = (open ? button.dataset.labelOpen : button.dataset.labelClosed) ?? button.textContent;
+      panel.hidden = !open;
+    });
+  }
+</script>

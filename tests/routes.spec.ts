@@ -9,7 +9,7 @@ test('serves every baseline page with configured canonical and social metadata',
   const { name } = await manifest.json();
   expect(name).toMatch(/\S/u);
 
-  for (const route of [...publicRoutes.filter((path) => path !== '/does-not-exist/'), '/admin/']) {
+  for (const route of publicRoutes.filter((path) => path !== '/does-not-exist/')) {
     await page.goto(resolvePreviewPath(route));
 
     const canonicalUrl = new URL(resolvePreviewPath(route), configuredSite).href;
@@ -21,12 +21,11 @@ test('serves every baseline page with configured canonical and social metadata',
   }
 });
 
-test('serves the content manager without allowing search indexing', async ({ page }) => {
-  await page.goto(resolvePreviewPath('/admin/'));
-
-  await expect(page.locator('meta[name="robots"][content="noindex, nofollow"]')).toHaveCount(1);
-  await expect(page).toHaveTitle(/Content Manager/u);
-  await expect(page.locator('body')).not.toBeEmpty();
+test('no longer serves the removed starter CMS, blog, about page or feed', async ({ request }) => {
+  for (const route of ['/admin/', '/articles/', '/about/', '/rss.xml']) {
+    const response = await request.get(resolvePreviewPath(route));
+    expect(response.status(), route).toBe(404);
+  }
 });
 
 test('resolves every internal page link', async ({ page, request }) => {
@@ -59,10 +58,7 @@ test('resolves every internal page link', async ({ page, request }) => {
   }
 });
 
-test('serves feed, crawler, manifest, and not-found metadata', async ({ request }) => {
-  const feed = await request.get(resolvePreviewPath('/rss.xml'));
-  expect(feed.ok()).toBe(true);
-
+test('serves crawler, manifest, and not-found metadata', async ({ request }) => {
   const robots = await request.get(resolvePreviewPath('/robots.txt'));
   expect(robots.ok()).toBe(true);
   expect(await robots.text()).toContain(`Sitemap: ${new URL('sitemap-index.xml', configuredSite).href}`);

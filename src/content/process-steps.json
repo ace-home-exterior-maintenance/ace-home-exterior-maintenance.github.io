@@ -1,0 +1,20 @@
+[
+  {
+    "id": "walk-through",
+    "order": 1,
+    "title": "Free walk-through",
+    "description": "We measure the property with you."
+  },
+  {
+    "id": "proposal",
+    "order": 2,
+    "title": "Written proposal",
+    "description": "Weekly or biweekly, plus any extras."
+  },
+  {
+    "id": "flat-bill",
+    "order": 3,
+    "title": "One flat bill",
+    "description": "Regular visits from our crew, one amount each month."
+  }
+]

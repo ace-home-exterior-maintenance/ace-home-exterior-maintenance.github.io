@@ -4,12 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 const requiredOutputPaths = [
   '404.html',
-  'admin/index.html',
+  'apple-touch-icon.png',
+  'favicon-32x32.png',
+  'icon-192.png',
+  'icon-512.png',
   'index.html',
   'robots.txt',
-  'rss.xml',
   'site.webmanifest',
   'sitemap-index.xml',
+  'social-card.png',
 ] as const;
 
 const forbiddenOutputPatterns = [/__FORGE_[A-Z0-9_]+__/u, /FORGE_[A-Z0-9_]+_PLACEHOLDER/u] as const;

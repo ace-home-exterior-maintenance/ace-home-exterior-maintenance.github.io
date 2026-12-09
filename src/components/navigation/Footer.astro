@@ -1,34 +1,30 @@
 ---
+import { Image } from 'astro:assets';
+
+import logo from '../../assets/ace-logo.png';
 import { site } from '../../config/site';
-import { isExternalHref } from '../../lib/navigation';
-import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
+
+const { business } = site;
 ---
 
-<footer class="bg-base-200">
-  <Container class="footer footer-horizontal py-10">
-    <aside>
-      <h2>{site.name}</h2>
-      <p>{site.description}</p>
-      <p>© {new Date().getFullYear()} {site.name}</p>
-    </aside>
+<footer class="bg-neutral text-neutral-content focus-ring-highlight">
+  <Container class="grid gap-8 py-10 md:grid-cols-[1fr_auto] md:items-center">
+    <div class="flex items-center gap-4">
+      <Image src={logo} alt="" width={56} densities={[2]} class="size-14 shrink-0 object-contain" />
+      <div>
+        <p class="font-serif text-xl font-bold">{site.name}</p>
+        <p>{business.baseCity}, {business.region}</p>
+      </div>
+    </div>
 
-    {
-      site.socialLinks.length > 0 && (
-        <nav aria-label="Social links">
-          <h2>Elsewhere</h2>
-          {site.socialLinks.map((item) => (
-            <a
-              href={resolveSiteHref(item.href)}
-              class="link link-hover"
-              target={isExternalHref(item.href) ? '_blank' : undefined}
-              rel={isExternalHref(item.href) ? 'noopener noreferrer' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      )
-    }
+    <div class="space-y-1 md:text-end">
+      <p>
+        <a href={business.phoneHref} class="link font-semibold link-hover">{business.phone}</a>
+      </p>
+      <p>{business.serviceAreaSummary}</p>
+    </div>
+
+    <p class="text-sm md:col-span-2">© {new Date().getFullYear()} {site.name}</p>
   </Container>
 </footer>

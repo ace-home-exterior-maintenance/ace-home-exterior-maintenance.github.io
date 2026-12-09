@@ -37,23 +37,17 @@
     "quality:static:ci": "npm run lint:code && npm run lint:css && npm run lint:markdown && npm run audit:unused && npm run typecheck"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
-    "@fontsource/fira-code": "^5.3.0",
-    "@fontsource/fira-sans": "^5.3.0",
-    "@rm-industries/browser-oxfmt": "^0.1.2",
-    "@rm-industries/content-model": "^1.1.15",
-    "@sveltia/cms": "^5.0.2",
-    "astro": "^7.4.0"
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/gelasio": "^5.3.1",
+    "astro": "^7.4.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
-    "@catppuccin/daisyui": "^2.1.1",
-    "@catppuccin/palette": "^1.8.0",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.64.1",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "@vitest/coverage-v8": "^5.0.5",
     "audit-ci": "^7.1.0",

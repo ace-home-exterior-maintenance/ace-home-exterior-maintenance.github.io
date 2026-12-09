@@ -1,0 +1,54 @@
+---
+interface Props {
+  /** Id of the title heading; required because it names the card. */
+  titleId: string;
+  as?: 'article' | 'li' | 'div';
+  headingLevel?: 2 | 3 | 4;
+  /** `base` is cream, `sage` the alternate surface, `primary` the green featured card. */
+  surface?: 'base' | 'sage' | 'primary';
+  class?: string;
+  bodyClass?: string;
+  titleClass?: string;
+}
+
+const {
+  titleId,
+  as: Element = 'article',
+  headingLevel = 3,
+  surface = 'base',
+  class: className,
+  bodyClass,
+  titleClass,
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as const;
+const surfaces = {
+  base: 'border border-base-300 bg-base-100',
+  sage: 'border border-base-300 bg-base-200',
+  primary: 'bg-primary text-primary-content focus-ring-highlight',
+};
+const hasBadge = Astro.slots.has('badge');
+---
+
+<Element aria-labelledby={titleId} class:list={['card', surfaces[surface], className]}>
+  <div class:list={['card-body', bodyClass]}>
+    {
+      hasBadge ? (
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <Heading id={titleId} class:list={['card-title', titleClass]}><slot name="title" /></Heading>
+          <slot name="badge" />
+        </div>
+      ) : (
+        <Heading id={titleId} class:list={['card-title', titleClass]}><slot name="title" /></Heading>
+      )
+    }
+    <slot />
+    {
+      Astro.slots.has('actions') && (
+        <div class="card-actions mt-auto">
+          <slot name="actions" />
+        </div>
+      )
+    }
+  </div>
+</Element>

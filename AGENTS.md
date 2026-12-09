@@ -56,6 +56,11 @@ There is no CMS, blog or client framework.
   [src/pages/index.astro](src/pages/index.astro). Their ids (`top`, `services`,
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
+- `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
+  `Section`, `Card`, `Badge`, `Container`) that take props and slots only and
+  never import content or config. [docs/components.md](docs/components.md)
+  catalogues their props and usage; add an entry and a container test for each
+  new component.
 - `src/components/navigation/`: `Header.astro` (logo, section links, tap-to-call,
   mobile menu) and `Footer.astro`.
 - `src/components/seo/`: `SeoHead.astro` (meta tags) and

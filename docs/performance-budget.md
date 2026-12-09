@@ -67,6 +67,7 @@ Three local Chromium runs with Lighthouse 13.6.0, each identical:
 | Before (launched page, `components-cms` tip) | 123,302 | 88,880 |  9,889 | 7,053 |  4,732 | 12,748 |
 | After the component foundation (#20)         | 123,759 | 88,880 | 10,344 | 7,055 |  4,732 | 12,748 |
 | After the header and footer (#21)            | 126,897 | 88,880 | 13,032 | 7,505 |  4,732 | 12,748 |
+| Final branch with review fixes, 2026-12-09   | 128,057 | 88,880 | 14,213 | 7,484 |  4,732 | 12,748 |
 
 Every run scored 95 performance and 100 for accessibility, best practices and
 SEO, with zero script bytes. The foundation adds 457 bytes of CSS for the
@@ -74,6 +75,21 @@ button, badge and card modifiers its components can emit. The 26,241 bytes of
 headroom are for the section tickets; each records the transfer it adds.
 The header and footer (#21), measured on top of #19, #22 and #24 (124,168
 bytes), add 2,729 bytes: 2,488 of CSS, mostly daisyUI `menu`, and 241 of HTML.
+
+The other tickets, each measured against the branch it was built on:
+
+| Ticket                                      | Transfer change                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| Hero and service areas (#22)                | +57 bytes                                                        |
+| Services and plans (#23)                    | CSS +926, HTML +33; adopts daisyUI `collapse`                    |
+| Quote form (#24)                            | CSS +114 from adopting daisyUI `label`, HTML +228                |
+| Sveltia CMS (#25)                           | No change to the public page; `alert` and `filter` stay excluded |
+| Editing guide and component catalogue (#26) | Docs only                                                        |
+
+The final branch, with the review fixes, was measured on 2026-12-09 with three
+local Chromium runs of Lighthouse 13.6.0: 128,057 bytes in every run (row
+above), with zero script bytes, 21,943 bytes under the budget. Performance
+scored 100, 95 and 95, and accessibility, best practices and SEO 100.
 
 The budget is still finite. Fonts are most of it, so avoid new font weights,
 put photos through `astro:assets`, and keep unused daisyUI components in the

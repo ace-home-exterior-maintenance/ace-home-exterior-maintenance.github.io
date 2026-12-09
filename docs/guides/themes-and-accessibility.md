@@ -68,7 +68,7 @@ Fontsource and imported by `src/styles/global.css`, Latin subset only. No
 remote font service is used. `font-sans` (Barlow) is the default, `font-serif`
 is Gelasio, and `h1` to `h3` use Gelasio automatically.
 
-Fonts are about 89 KB of the page's roughly 123 KB transfer, against a
+Fonts are about 89 KB of the page's roughly 128 KB transfer, against a
 150,000-byte budget. Import only weights the site uses, and run
 `npm run build` and `npm run lighthouse:ci` after changing fonts.
 

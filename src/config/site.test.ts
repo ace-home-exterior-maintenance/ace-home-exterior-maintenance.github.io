@@ -26,7 +26,6 @@ const validConfig = {
   promises: ['Fully insured'],
   language: 'en',
   navigation: [{ label: 'Home', href: '/' }],
-  socialLinks: [],
 } satisfies SiteConfig;
 
 test('freezes valid editorial configuration', () => {

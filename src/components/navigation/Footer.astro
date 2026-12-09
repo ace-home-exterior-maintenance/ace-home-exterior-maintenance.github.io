@@ -3,8 +3,6 @@ import { Image } from 'astro:assets';
 
 import logo from '../../assets/ace-logo.png';
 import { site } from '../../config/site';
-import { isExternalHref } from '../../lib/navigation';
-import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
 
 const { business } = site;
@@ -26,23 +24,6 @@ const { business } = site;
       </p>
       <p>{business.serviceAreaSummary}</p>
     </div>
-
-    {
-      site.socialLinks.length > 0 && (
-        <nav aria-label="Social links" class="flex flex-wrap gap-4">
-          {site.socialLinks.map((item) => (
-            <a
-              href={resolveSiteHref(item.href)}
-              class="link link-hover"
-              target={isExternalHref(item.href) ? '_blank' : undefined}
-              rel={isExternalHref(item.href) ? 'noopener noreferrer' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      )
-    }
 
     <p class="text-sm md:col-span-2">© {new Date().getFullYear()} {site.name}</p>
   </Container>

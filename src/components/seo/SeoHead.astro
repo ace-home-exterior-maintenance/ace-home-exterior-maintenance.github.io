@@ -7,19 +7,10 @@ interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
-  type?: 'article' | 'website';
-  publishedTime?: string;
   noindex?: boolean;
 }
 
-const {
-  title,
-  description = site.description,
-  canonicalPath,
-  type = 'website',
-  publishedTime,
-  noindex = false,
-} = Astro.props;
+const { title, description = site.description, canonicalPath, noindex = false } = Astro.props;
 
 const publicSite = Astro.site;
 if (!publicSite) throw new Error('Canonical metadata requires Astro site configuration.');
@@ -52,13 +43,12 @@ const socialImageUrl = new URL(resolveSiteHref(socialCard.path), publicSite);
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
-<meta property="og:type" content={type} />
+<meta property="og:type" content="website" />
 <meta property="og:image" content={socialImageUrl} />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content={String(socialCard.width)} />
 <meta property="og:image:height" content={String(socialCard.height)} />
 <meta property="og:image:alt" content={brandImageAlt} />
-{publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={pageTitle} />

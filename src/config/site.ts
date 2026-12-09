@@ -37,7 +37,6 @@ export interface SiteConfig {
   repository: string;
   language: string;
   navigation: readonly SiteLink[];
-  socialLinks: readonly SiteLink[];
 }
 
 const requireText = (value: string, field: string): string => {
@@ -120,7 +119,6 @@ export const defineSiteConfig = (config: SiteConfig) =>
     repository: validateOptionalText(config.repository, 'repository'),
     language: requireText(config.language, 'language'),
     navigation: requireLinks(config.navigation, 'navigation'),
-    socialLinks: requireLinks(config.socialLinks, 'socialLinks'),
   });
 
 const areas = parseServiceAreas(areasContent);
@@ -153,5 +151,4 @@ export const site = defineSiteConfig({
     { label: 'Areas', href: '/#areas' },
     { label: 'Request a proposal', href: '/#quote' },
   ],
-  socialLinks: [],
 });

@@ -45,6 +45,7 @@ test.describe('on a desktop screen', () => {
     await page.goto(resolvePreviewPath('/does-not-exist/'));
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'That page is not here.' })).toBeVisible();
     await expect(page.getByRole('main').getByRole('link', { name: 'Return home' })).toHaveAttribute(
       'href',
       resolvePreviewPath('/'),

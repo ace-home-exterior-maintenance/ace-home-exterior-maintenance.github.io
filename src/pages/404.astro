@@ -7,9 +7,9 @@ import { resolveSiteHref } from '../lib/paths';
 
 <BaseLayout title="Page not found" description="The requested page could not be found." canonicalPath="/404/" noindex>
   <Container size="sm" class="py-16 sm:py-24">
-    <section class="space-y-6 rounded-box border border-base-300 bg-base-200 px-6 py-12 text-center sm:px-12">
+    <section aria-labelledby="not-found-title" class="space-y-6 rounded-box border border-base-300 bg-base-200 px-6 py-12 text-center sm:px-12">
       <p class="font-bold text-gold">Page not found</p>
-      <h1 class="text-4xl font-bold sm:text-5xl">That page is not here.</h1>
+      <h1 id="not-found-title" class="text-4xl font-bold sm:text-5xl">That page is not here.</h1>
       <p class="text-lg text-muted">The address may have changed, or the page may no longer exist.</p>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <a href={resolveSiteHref('/')} class="btn btn-primary">Return home</a>

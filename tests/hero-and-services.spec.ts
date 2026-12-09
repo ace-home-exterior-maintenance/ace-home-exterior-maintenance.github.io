@@ -106,4 +106,14 @@ test.describe('the turf care rounds', () => {
     await expect(toggle).toHaveText('See the 9 rounds');
     await expect(panel).toBeHidden();
   });
+
+  test('Tab after opening moves into the rounds before the next service card', async ({ page }) => {
+    const { toggle, panel } = await findToggle(page);
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+
+    await expect(panel.getByRole('link', { name: 'Add turf care to my proposal' })).toBeFocused();
+  });
 });

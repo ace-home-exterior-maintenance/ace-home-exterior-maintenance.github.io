@@ -10,8 +10,7 @@ import ServiceLink from './ServiceLink.astro';
 const services = parseServices((await getCollection('services')).map(({ data }) => data));
 const featuredServices = services.filter((service) => service.featured);
 const cardServices = services.filter((service) => !service.featured);
-// parseServices allows one program with rounds: the turf care program.
-const turfProgram = cardServices.find((service) => service.rounds);
+// parseServices allows only one service with rounds (the turf care program), so one panel id is enough.
 const roundsPanelId = 'turf-rounds';
 const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} the ${count} rounds`;
 ---
@@ -46,9 +45,14 @@ const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} 
       ))
     }
 
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+    <!--
+      The rounds panel is the list item right after its toggle, so Tab moves from the toggle into
+      the rounds. It spans the full row, and dense flow lets later cards fill the gap before it.
+    -->
+    <ul class="grid grid-flow-row-dense gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
       {
         cardServices.map((service) => (
+          <>
             <li
               class:list={[
                 'flex flex-col gap-3 rounded-box border border-base-300 bg-base-200 p-6',
@@ -74,36 +78,38 @@ const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} 
                 </button>
               )}
             </li>
+            {service.rounds && (
+              <li
+                id={roundsPanelId}
+                class="col-span-full space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8"
+                hidden
+              >
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <div class="space-y-1">
+                    <h3 class="text-2xl font-bold sm:text-3xl">{service.title}</h3>
+                    {service.details && <p class="text-muted">{service.details}</p>}
+                  </div>
+                  <ServiceLink link={service.link} />
+                </div>
+                <ol class="grid gap-3 md:grid-cols-2" role="list">
+                  {service.rounds.map((round, roundIndex) => (
+                    <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
+                      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
+                        {roundIndex + 1}
+                      </span>
+                      <span class="space-y-0.5">
+                        <span class="block text-sm font-bold text-gold">{round.dates}</span>
+                        <span class="block">{round.treatment}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            )}
+          </>
         ))
       }
     </ul>
-
-    {
-      turfProgram?.rounds && (
-        <div id={roundsPanelId} class="space-y-5 rounded-box border border-base-300 bg-base-200 p-6 sm:p-8" hidden>
-          <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div class="space-y-1">
-              <h3 class="text-2xl font-bold sm:text-3xl">{turfProgram.title}</h3>
-              {turfProgram.details && <p class="text-muted">{turfProgram.details}</p>}
-            </div>
-            <ServiceLink link={turfProgram.link} />
-          </div>
-          <ol class="grid gap-3 md:grid-cols-2" role="list">
-            {turfProgram.rounds.map((round, roundIndex) => (
-              <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
-                  {roundIndex + 1}
-                </span>
-                <span class="space-y-0.5">
-                  <span class="block text-sm font-bold text-gold">{round.dates}</span>
-                  <span class="block">{round.treatment}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
-    }
   </Container>
 </section>
 

@@ -267,3 +267,4 @@ test-results/
 
 ### Local working folder ###
 .scratch/
+.claude/worktrees/

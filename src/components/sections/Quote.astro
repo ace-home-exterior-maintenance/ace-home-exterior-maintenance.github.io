@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+
+import { quoteFormMode } from '../../config/quote-form';
+import { site } from '../../config/site';
+import { quoteServiceOptions } from '../../lib/quote-form';
+import Container from '../ui/Container.astro';
+
+const { email, phone, phoneHref } = site.business;
+const options = quoteServiceOptions(
+  (await getCollection('plans')).map(({ data }) => data),
+  (await getCollection('services')).map(({ data }) => data),
+);
+const nonBlank = '.*\\S.*';
+const fields = [
+  { id: 'name', label: 'Name', autocomplete: 'name', pattern: nonBlank, error: 'Enter your name.' },
+  {
+    id: 'phone',
+    label: 'Phone',
+    type: 'tel' as const,
+    autocomplete: 'tel',
+    pattern: '\\D*(\\d\\D*){10,}',
+    error: 'Enter a phone number we can call.',
+  },
+  {
+    id: 'email',
+    label: 'Email (optional)',
+    type: 'email' as const,
+    autocomplete: 'email',
+    optional: true,
+    error: 'Enter a valid email address, or leave it blank.',
+  },
+  {
+    id: 'address',
+    label: 'Street address',
+    autocomplete: 'street-address',
+    pattern: nonBlank,
+    error: 'Enter the property’s street address.',
+  },
+];
+---
+
+<section id="quote" aria-labelledby="quote-title" class="bg-base-200 py-16 sm:py-24">
+  <Container class="grid gap-10 md:grid-cols-[2fr_3fr] md:gap-16">
+    <div class="space-y-4">
+      <p class="font-bold text-gold">Contact</p>
+      <h2 id="quote-title" class="text-4xl font-bold sm:text-5xl">Request a proposal</h2>
+      <p class="text-lg text-muted">We’ll walk the property and send you a written proposal.</p>
+      <p class="text-lg">Prefer to call or email?</p>
+      <a href={phoneHref} class="block font-serif text-3xl font-bold">{phone}</a>
+      <a href={`mailto:${email}`} class="link text-lg">{email}</a>
+    </div>
+
+    <form
+      id="quote-form"
+      aria-label="Proposal request"
+      action={`mailto:${email}`}
+      method="post"
+      enctype="text/plain"
+      data-mode={quoteFormMode}
+      data-email={email}
+      class="grid gap-4 rounded-box border border-base-300 bg-base-100 p-6 sm:grid-cols-2 sm:p-8"
+    >
+      {
+        fields.map((field) => (
+          <div class="grid content-start gap-1">
+            <label for={`quote-${field.id}`} class="font-semibold">
+              {field.label}
+            </label>
+            <input
+              id={`quote-${field.id}`}
+              name={field.id}
+              type={field.type ?? 'text'}
+              autocomplete={field.autocomplete}
+              required={!field.optional}
+              pattern={field.pattern}
+              aria-describedby={`quote-${field.id}-error`}
+              data-error={field.error}
+              class="input w-full"
+            />
+            <p id={`quote-${field.id}-error`} class="text-sm text-error" />
+          </div>
+        ))
+      }
+      <div class="grid gap-1 sm:col-span-2">
+        <label for="quote-service" class="font-semibold">Service</label>
+        <select id="quote-service" name="service" class="select w-full">
+          {options.map((option) => <option value={option.value}>{option.label}</option>)}
+        </select>
+      </div>
+      <div class="grid gap-1 sm:col-span-2">
+        <label for="quote-message" class="font-semibold">Anything we should know</label>
+        <textarea id="quote-message" name="message" rows="3" class="textarea w-full"></textarea>
+      </div>
+      <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">Request my proposal</button>
+      <p role="status" class="sm:col-span-2"></p>
+    </form>
+    <template id="quote-fallback">
+      <span class="block rounded-field bg-base-200 p-4 font-semibold">
+        Your request has not been sent yet. We opened an email with your details: press send in your email app, or
+        <a class="link" data-mailto>open the email again</a>. You can also call <a href={phoneHref} class="link"
+          >{phone}</a
+        >.
+      </span>
+    </template>
+  </Container>
+</section>
+
+<script>
+  import type { QuoteFormMode } from '../../config/quote-form';
+  import { buildQuoteMailto } from '../../lib/quote-form';
+
+  const form = document.querySelector<HTMLFormElement>('#quote-form');
+  if (form) {
+    const status = form.querySelector('[role=status]')!;
+    const select = form.elements.namedItem('service') as HTMLSelectElement;
+    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+    const wanted = new URLSearchParams(location.search).get('service');
+    if ([...select.options].some((option) => option.value === wanted)) select.value = wanted!;
+
+    // Each mode is one submit handler; add `pages-function` here when its backend exists.
+    const submit: Record<QuoteFormMode, () => void> = {
+      fallback: () => {
+        const href = buildQuoteMailto(form.dataset.email!, {
+          name: value('name'),
+          phone: value('phone'),
+          email: value('email'),
+          address: value('address'),
+          service: select.selectedOptions[0]!.text,
+          message: value('message'),
+        });
+        const message = document.querySelector<HTMLTemplateElement>('#quote-fallback')!.content.cloneNode(true);
+        (message as DocumentFragment).querySelector('[data-mailto]')!.setAttribute('href', href);
+        status.replaceChildren(message);
+        location.href = href;
+      },
+    };
+
+    form.noValidate = true;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      let firstInvalid: HTMLInputElement | undefined;
+      for (const field of form.querySelectorAll<HTMLInputElement>('[data-error]')) {
+        const valid = field.checkValidity();
+        field.setAttribute('aria-invalid', String(!valid));
+        document.getElementById(`${field.id}-error`)!.textContent = valid ? '' : field.dataset.error!;
+        firstInvalid ??= valid ? undefined : field;
+      }
+      status.replaceChildren();
+      if (firstInvalid) firstInvalid.focus();
+      else submit[form.dataset.mode as QuoteFormMode]();
+    });
+  }
+</script>

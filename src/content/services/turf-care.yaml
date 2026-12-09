@@ -8,7 +8,7 @@ quoteService:
 details: Applied by a licensed applicator. Built for warm-season lawns like Bermuda and zoysia. Add it to any mowing plan.
 link:
   label: Add turf care to my proposal
-  href: /#quote
+  href: /?service=turf-care#quote
 rounds:
   - dates: Jan 1 to Feb 10
     treatment: Pre-emergent weed control.

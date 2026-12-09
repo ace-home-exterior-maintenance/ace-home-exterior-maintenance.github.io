@@ -34,7 +34,7 @@ npm run lighthouse:ci
 
 ## Fonts
 
-Gelasio (headings, 500 to 700) and Barlow (body, 400 to 700) are installed
+Gelasio (headings, 700) and Barlow (body, 400, 600 and 700) are installed
 through Fontsource and imported by `src/styles/global.css` (Latin subset only);
 no remote font service is used. Import only weights the site uses. Run
 `npm run build` after changing fonts. Missing weights fail at build time;

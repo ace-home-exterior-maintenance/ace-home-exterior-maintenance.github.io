@@ -286,7 +286,7 @@ hard-code hex colors in components. Global styles live in
 
 ### Fonts
 
-Headings use Gelasio (500 to 700) and body text uses Barlow (400 to 700). Both
+Headings use Gelasio 700 and body text uses Barlow 400, 600 and 700. Both
 are bundled through Fontsource (Latin subset only), so the site makes no
 requests to a remote font service. Use `font-serif` for Gelasio and `font-sans`
 (the default) for Barlow; `h1` to `h3` use Gelasio automatically.

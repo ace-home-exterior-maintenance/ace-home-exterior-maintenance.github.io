@@ -1,15 +1,15 @@
 @import 'tailwindcss';
 @import '@fontsource/barlow/latin-400.css';
-@import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-600.css';
 @import '@fontsource/barlow/latin-700.css';
-@import '@fontsource/gelasio/latin-500.css';
-@import '@fontsource/gelasio/latin-600.css';
 @import '@fontsource/gelasio/latin-700.css';
 @import './print.css';
 
 @plugin 'daisyui' {
   themes: false;
+
+  /* Unused components whose names appear as words in markup (role="list", loading="lazy"). */
+  exclude: collapse, diff, label, list, loading, menu, range, status, steps, toggle;
 }
 
 @plugin '@tailwindcss/typography';

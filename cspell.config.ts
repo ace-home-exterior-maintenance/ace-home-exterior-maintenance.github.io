@@ -2,7 +2,7 @@ import { defineConfig } from 'cspell';
 
 export default defineConfig({
   // Ignore only installed dependencies and generated tool output.
-  ignorePaths: ['node_modules', 'dist', 'coverage', 'playwright-report', 'test-results', '.lighthouseci'],
+  ignorePaths: ['node_modules', 'dist', 'coverage', 'playwright-report', 'test-results', '.lighthouseci', '.scratch'],
   words: [
     'acehomeexterior',
     'Alpharetta',

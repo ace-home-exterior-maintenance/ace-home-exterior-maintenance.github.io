@@ -264,3 +264,6 @@ $RECYCLE.BIN/
 .lighthouseci/
 playwright-report/
 test-results/
+
+### Local working folder ###
+.scratch/

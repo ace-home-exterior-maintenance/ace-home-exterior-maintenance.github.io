@@ -107,12 +107,15 @@ test.describe('the turf care rounds', () => {
     await expect(panel).toBeHidden();
   });
 
-  test('Tab after opening moves into the rounds before the next service card', async ({ page }) => {
+  test('the rounds come right after their toggle in reading and Tab order', async ({ page, browserName }) => {
     const { toggle, panel } = await findToggle(page);
+    const nextItem = toggle.locator('xpath=ancestor::li[1]/following-sibling::li[1]');
+    await expect(nextItem).toHaveAttribute('id', (await toggle.getAttribute('aria-controls')) ?? '');
 
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
+    // WebKit only tabs to links with Option held, as Safari does by default.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 
     await expect(panel.getByRole('link', { name: 'Add turf care to my proposal' })).toBeFocused();
   });

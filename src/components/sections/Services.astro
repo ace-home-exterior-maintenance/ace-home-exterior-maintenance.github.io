@@ -1,25 +1,25 @@
 ---
-import { getCollection } from 'astro:content';
-
-import { parseServices } from '../../lib/content/services';
+import { getSection, getServices } from '../../content/entries';
+import { fillTemplate } from '../../lib/content/template';
 import Container from '../ui/Container.astro';
 import ServiceIcon from './ServiceIcon.astro';
 import ServiceLink from './ServiceLink.astro';
 
-// Re-check the collection as a whole so duplicate orders or quote values fail the build.
-const services = parseServices((await getCollection('services')).map(({ data }) => data));
+const copy = await getSection('services');
+const services = await getServices();
 const featuredServices = services.filter((service) => service.featured);
 const cardServices = services.filter((service) => !service.featured);
 // parseServices allows only one service with rounds (the turf care program), so one panel id is enough.
 const roundsPanelId = 'turf-rounds';
-const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} the ${count} rounds`;
+const roundsLabel = (count: number, open: boolean) =>
+  fillTemplate(open ? copy.hideRoundsLabel : copy.showRoundsLabel, { count });
 ---
 
 <section id="services" aria-labelledby="services-title" class="py-16 sm:py-24">
   <Container class="space-y-8">
     <div class="max-w-2xl space-y-3">
-      <p class="font-bold text-gold">Services</p>
-      <h2 id="services-title" class="text-4xl font-bold sm:text-5xl">What we take care of</h2>
+      <p class="font-bold text-gold">{copy.eyebrow}</p>
+      <h2 id="services-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
     </div>
 
     {
@@ -29,7 +29,7 @@ const roundsLabel = (count: number, open: boolean) => `${open ? 'Hide' : 'See'} 
             <ServiceIcon name={service.icon} class="size-20" />
           </div>
           <div class="space-y-4 p-6 sm:p-10">
-            <p class="font-bold text-gold">Our main service</p>
+            <p class="font-bold text-gold">{copy.featuredEyebrow}</p>
             <h3 class="text-3xl font-bold sm:text-4xl">{service.title}</h3>
             <p class="text-lg text-muted">{service.summary}</p>
             {service.highlights && (

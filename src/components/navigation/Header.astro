@@ -2,17 +2,19 @@
 import { Image } from 'astro:assets';
 
 import logo from '../../assets/ace-logo.png';
-import { site } from '../../config/site';
+import { getBusiness, getSection } from '../../content/entries';
 import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
 
-const links = site.navigation.map((item) => ({ ...item, href: resolveSiteHref(item.href) }));
+const business = await getBusiness();
+const header = await getSection('header');
+const links = header.navigation.map((item) => ({ ...item, href: resolveSiteHref(item.href) }));
 ---
 
 <header class="bg-primary text-primary-content focus-ring-highlight">
   <Container class="flex items-center gap-3 py-3 sm:gap-6">
     <a href={resolveSiteHref('/')} class="shrink-0 rounded-field">
-      <Image src={logo} alt={site.name} width={56} densities={[2]} class="size-12 object-contain sm:size-14" loading="eager" />
+      <Image src={logo} alt={business.name} width={56} densities={[2]} class="size-12 object-contain sm:size-14" loading="eager" />
     </a>
 
     <nav class="ms-auto hidden md:block" aria-label="Primary navigation">
@@ -29,11 +31,11 @@ const links = site.navigation.map((item) => ({ ...item, href: resolveSiteHref(it
       </ul>
     </nav>
 
-    <a href={site.business.phoneHref} class="btn ms-auto font-bold whitespace-nowrap btn-sm btn-accent sm:btn-md md:ms-0">
+    <a href={business.phoneHref} class="btn ms-auto font-bold whitespace-nowrap btn-sm btn-accent sm:btn-md md:ms-0">
       <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"></path>
       </svg>
-      {site.business.phone}
+      {business.phone}
     </a>
 
     <button
@@ -46,7 +48,7 @@ const links = site.navigation.map((item) => ({ ...item, href: resolveSiteHref(it
       <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
         <path d="M4 6h16M4 12h16M4 18h16"></path>
       </svg>
-      <span class="sr-only">Menu</span>
+      <span class="sr-only">{header.menuLabel}</span>
     </button>
   </Container>
 

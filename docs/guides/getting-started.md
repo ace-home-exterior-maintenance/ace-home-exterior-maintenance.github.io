@@ -18,54 +18,59 @@ server with `Control+C`. Use `npm install <package>` only when deliberately
 changing dependencies, and commit `package.json` and `package-lock.json`
 together.
 
-## Business details and navigation
+## Content
 
-`src/config/site.ts` exports `site`, validated by `defineSiteConfig()`:
+All copy and business details are content: Markdown files with YAML
+frontmatter under `src/content/`. Each collection is defined once, as a model
+in `src/config/content-models/` built with `@rm-industries/content-model`;
+`src/content.config.ts` turns the models into Astro collections, so a missing
+file or field fails the build. The models list fields only; stricter rules
+(trimmed, non-blank text, slugs, the phone number's 10 digits) and list-level
+rules live in `src/lib/content/` and `src/lib/service-areas.ts`, and the
+accessors in `src/content/entries.ts` (`getBusiness()`, `getSection()`,
+`getServices()`, `getPlans()`, `getProcessSteps()`, `getServiceAreas()`)
+apply them when a component reads content.
 
-- `name`, `title` (the home page `<title>`) and `description`;
-- `url`, the production canonical URL. `PUBLIC_SITE_URL` overrides it at build
-  time;
-- `business`: `phone` and `email`. The config derives `phoneHref` (`tel:`
-  link) and `phoneInternational` (for structured data) from `phone`, and
-  `baseCity`, `region`, `serviceAreaSummary` (the footer sentence) and
-  `nearbyAreas` (the hero and description phrase) from `src/content/areas.json`,
-  so the title, description, hero and footer follow the areas list;
-- `promises`: the short promises in the strip under the hero;
-- `navigation`: the header links to the page sections (`/#services`,
-  `/#plans`, `/#areas`, `/#quote`).
+| Collection      | Files                                | Used by                                        |
+| --------------- | ------------------------------------ | ---------------------------------------------- |
+| `business`      | `src/content/business.md` (one file) | Header, footer, hero, quote form, SEO, JSON-LD |
+| `sections`      | `src/content/sections/<section>.md`  | The section with that name                     |
+| `services`      | `src/content/services/*.md`          | `Services`, `Quote`                            |
+| `plans`         | `src/content/plans/*.md`             | `Plans`, `Quote`                               |
+| `process-steps` | `src/content/process-steps/*.md`     | `Plans`                                        |
+| `areas`         | `src/content/areas/*.md`             | `Areas`, the footer, SEO, JSON-LD              |
 
-Components read these values instead of repeating them. Pass internal links
-through `resolveSiteHref()` from `src/lib/paths.ts`. The email address is a
-placeholder marked `TODO: confirm` until the business confirms it.
-
-## Content collections
-
-`src/content.config.ts` defines four Astro content collections. Each entry is
-validated against a Zod schema at build time, so a typo fails the build.
-
-| Collection     | Data                             | Schema                                            | Used by             |
-| -------------- | -------------------------------- | ------------------------------------------------- | ------------------- |
-| `services`     | `src/content/services/*.yaml`    | `serviceSchema` in `src/lib/content/services.ts`  | `Services`, `Quote` |
-| `plans`        | `src/content/plans.json`         | `planSchema` in `src/lib/content/plans.ts`        | `Plans`, `Quote`    |
-| `processSteps` | `src/content/process-steps.json` | `processStepSchema` in `src/lib/content/plans.ts` | `Plans`             |
-| `areas`        | `src/content/areas.json`         | `areaSchema` in `src/lib/service-areas.ts`        | `Areas`, JSON-LD    |
-
-- **Services.** One YAML file per service; the file name is the entry id. Each
-  has a `title`, `summary`, `order` and an `icon` from `serviceIcons`. Lawn
-  mowing is `featured`. A service with `quoteService` (`value` and `label`)
-  appears in the quote form's service list. `turf-care.yaml` also holds
-  `details` and the dated treatment `rounds` shown in the turf care panel.
+- **Business.** `name`, `phone`, `email`, `baseCity` (the file name of an
+  area, for example `roswell`) and the home page `title` and `description`.
+  `defineBusiness()` derives `phoneHref`, `phoneInternational`, the base city's
+  name and `region`, `nearbyAreas` (for example `Roswell, Alpharetta, Milton
+  and nearby`) and `otherAreas` (every other area as an English list). The
+  email address is a placeholder marked `TODO: confirm` in `business.md`;
+  confirming it (#15) is a content edit.
+- **Sections.** One named file per section: `header` (navigation links and
+  the menu button label), `hero`, `services`, `plans`, `areas`, `quote` (also
+  the form's field labels and error messages) and `footer`. Copy may use
+  placeholders: `{name}`, `{phone}`, `{email}`, `{baseCity}`, `{region}`,
+  `{nearbyAreas}` and `{otherAreas}` everywhere, and `{count}` (rounds),
+  `{plan}` (plan name) or `{year}` where a field's help says so. An unknown
+  placeholder fails the build.
+- **Services.** One file per service; the file name is the entry id. Each has
+  a `title`, `summary`, `order` and an `icon` from `serviceIcons`. Lawn mowing
+  is `featured`. A service with `quoteService` (`value` and `label`) appears in
+  the quote form's service list. `turf-care.md` also holds `details` and the
+  dated treatment `rounds` shown in the turf care panel. At most one service
+  has rounds.
 - **Plans.** Weekly and biweekly mowing plans with `name`, optional `badge`
   (the featured card), `visitsSummary`, `inclusions`, `service` (the quote form
   value) and `order`. Plan buttons link to `/?service=<service>#quote`.
 - **Process steps.** The "How it works" list under the plans.
-- **Areas.** The cities served, in `order`. Exactly one area has
-  `baseCity: true`; `getServiceAreas()` in `src/content/areas.ts` enforces it
-  and returns the sorted list.
+- **Areas.** The cities served, with `name`, `state` and `order`.
 
-Components check list-level rules (unique `order`, unique quote values) with
-helpers such as `parsePlans()`, `parseServices()` and `quoteServiceOptions()`,
-because the content loaders only log errors thrown inside them.
+Every folder collection is ordered by its `order` field; services, plans and
+process steps need unique orders. Settings that aren't content (the canonical
+`url`, language and repository metadata) stay in `src/config/site.ts`, and
+`PUBLIC_SITE_URL` overrides `url` at build time. Pass internal links through
+`resolveSiteHref()` from `src/lib/paths.ts`.
 
 ## Landing-page sections
 

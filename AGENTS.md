@@ -8,9 +8,11 @@ There is no CMS, blog or client framework.
 - Compose pages with [BaseLayout.astro](src/layouts/BaseLayout.astro). It owns
   the document shell, header, footer, skip link and metadata; never add another
   `main` landmark.
-- Business content lives in typed Astro content collections and config files,
-  not in component markup. Read collections with `getCollection()` in
-  components.
+- All copy and business details are content: Markdown frontmatter files in
+  `src/content/`, never literals in component markup. Read content through the
+  accessors in [src/content/entries.ts](src/content/entries.ts)
+  (`getBusiness()`, `getSection()`, `getServices()` and so on), which apply the
+  stricter checks in `src/lib/`.
 - The site has one light daisyUI theme, `ace`, defined in
   [src/themes/site-theme.ts](src/themes/site-theme.ts). There is no dark mode.
   Use semantic classes (`bg-base-100`, `bg-base-200`, `bg-primary`,
@@ -27,24 +29,28 @@ There is no CMS, blog or client framework.
 
 ## Where to edit
 
-- [src/config/site.ts](src/config/site.ts): site name, home page title,
-  description, canonical URL, business phone and email, the hero promises and
-  navigation. It reads `src/content/areas.json` to derive the base city, region
-  and the area text in the title, description, hero and footer, so city names
-  are edited only in `areas.json`. Components read these values; don't repeat
-  them as literals.
+- [src/config/content-models/](src/config/content-models/): one
+  `@rm-industries/content-model` model per collection, registered in
+  `registry.ts`; [src/content.config.ts](src/content.config.ts) builds the
+  Astro collections from them. Field order in a model is the CMS form order.
+  Collection names are kebab-case.
+- `src/content/`: the content, all `.md` files with frontmatter (no JSON or
+  YAML files):
+  - `business.md`: name, phone, email, `baseCity` (an area's file name), and
+    the home page title and description.
+  - `sections/<name>.md`: each section's copy (`header`, `hero`, `services`,
+    `plans`, `areas`, `quote`, `footer`). Copy may use placeholders such as
+    `{phone}`, `{baseCity}` or `{nearbyAreas}`; see `defineBusiness()` in
+    `src/lib/content/business.ts`.
+  - `services/`, `plans/`, `process-steps/`, `areas/`: one file per entry,
+    ordered by an `order` field. Only one service may have turf care `rounds`.
+- [src/config/site.ts](src/config/site.ts): settings that aren't content: the
+  canonical URL, language and repository metadata.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
   quote form's submit mode. Today the only mode is `fallback`, which opens a
-  pre-filled `mailto:` message.
-- [src/content.config.ts](src/content.config.ts) defines four collections.
-  Their schemas live in `src/lib/service-areas.ts` (areas) and
-  `src/lib/content/` (plans, process steps, services):
-  - `services`: one YAML file per service in `src/content/services/`, including
-    the turf care rounds.
-  - `plans`: `src/content/plans.json`, the weekly and biweekly mowing plans.
-  - `processSteps`: `src/content/process-steps.json`, the "How it works" steps.
-  - `areas`: `src/content/areas.json`, the cities served. Exactly one has
-    `baseCity: true`.
+  pre-filled `mailto:` message. Field behavior is `quoteFields` in
+  `src/lib/quote-form.ts`; field labels and errors are in
+  `sections/quote.md`.
 - `src/components/sections/`: one component per landing-page section, in page
   order `Hero`, `Services`, `Plans`, `Areas`, `Quote`, composed by
   [src/pages/index.astro](src/pages/index.astro). Their ids (`top`, `services`,
@@ -68,7 +74,7 @@ Let `npm run build` generate `dist/` from source. Don't edit `dist/`.
 
 Run `npm run format` and `npm run lint` for every change. Then:
 
-- Business content (collections, `site.ts` values): `npm run test:unit`,
+- Content (`src/content/`) or models: `npm run test:unit`,
   `npm run build`, `npm run validate:build`, then `npm run test:e2e`. Some
   browser tests read the content files to compare with the page.
 - Schemas or other `src/lib/` and `src/config/` code: `npm run typecheck` and
@@ -87,11 +93,12 @@ Run `npm run format` and `npm run lint` for every change. Then:
 
 ## Gotchas
 
-- `getCollection()` returns `[]` under Vitest. Keep collection reads in
-  components or `src/content/`, and unit-test schemas and pure helpers instead.
-- The `file()` and `glob()` loaders log, rather than throw, errors from
-  list-level checks. Components call `parsePlans()`, `parseServices()` and
-  similar helpers so duplicates fail the build.
+- `getCollection()` and `getEntry()` return nothing under Vitest. Keep content
+  reads in `src/content/entries.ts`; unit-test schemas and pure helpers, and
+  test sections with the Astro container by mocking `entries.ts`.
+- The content loaders check only that fields are present. The accessors in
+  `src/content/entries.ts` re-check entries with the `src/lib/` parsers, so
+  blank text, duplicate orders or an unknown base city fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
   `global.css` excludes unused ones (`collapse`, `diff`, `label`, `list`,
   `loading`, `menu`, `range`, `status`, `steps`, `toggle`). Remove a name from
@@ -99,7 +106,8 @@ Run `npm run format` and `npm run lint` for every change. Then:
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses
   4321, so make sure nothing else is listening there.
-- The business email in `site.ts` is a placeholder marked `TODO: confirm`.
+- The business email in `src/content/business.md` is a placeholder marked
+  `TODO: confirm` (#15).
 
 See the [README](README.md) for setup, deployment and infrastructure, and
 [package.json](package.json) for dependency versions and scripts.

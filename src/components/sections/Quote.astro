@@ -1,35 +1,39 @@
 ---
-import { getCollection } from 'astro:content';
-
 import { quoteFormMode } from '../../config/quote-form';
-import { site } from '../../config/site';
-import { parsePlans } from '../../lib/content/plans';
-import { parseServices } from '../../lib/content/services';
+import { getBusiness, getPlans, getSection, getServices } from '../../content/entries';
+import { templateParts } from '../../lib/content/template';
 import { quoteFields, quoteServiceOptions, type QuoteField } from '../../lib/quote-form';
 import Container from '../ui/Container.astro';
 
-const { email, phone, phoneHref } = site.business;
-const options = quoteServiceOptions(
-  parsePlans((await getCollection('plans')).map(({ data }) => data)),
-  parseServices((await getCollection('services')).map(({ data }) => data)),
-);
-const fields: readonly QuoteField[] = quoteFields;
+const business = await getBusiness();
+const { email, phone, phoneHref } = business;
+const copy = await getSection('quote');
+const options = quoteServiceOptions(await getPlans(), await getServices(), {
+  planOption: copy.planOptionLabel,
+  otherOption: copy.otherOptionLabel,
+});
+// Each field's behavior comes from `quoteFields`; its visible label and error message are content.
+const fields = (quoteFields as readonly QuoteField[]).map((field) => {
+  const fieldCopy: { label: string; error?: string } = copy.fields[field.name as keyof typeof copy.fields];
+  return { ...field, label: fieldCopy.label, error: field.checked && fieldCopy.error };
+});
+const fallbackMessage = templateParts(copy.fallbackMessage, business.placeholders);
 ---
 
 <section id="quote" aria-labelledby="quote-title" class="bg-base-200 py-16 sm:py-24">
   <Container class="grid gap-10 md:grid-cols-[2fr_3fr] md:gap-16">
     <div class="space-y-4">
-      <p class="font-bold text-gold">Contact</p>
-      <h2 id="quote-title" class="text-4xl font-bold sm:text-5xl">Request a proposal</h2>
-      <p class="text-lg text-muted">We’ll walk the property and send you a written proposal.</p>
-      <p class="text-lg">Prefer to call or email?</p>
+      <p class="font-bold text-gold">{copy.eyebrow}</p>
+      <h2 id="quote-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
+      <p class="text-lg text-muted">{copy.intro}</p>
+      <p class="text-lg">{copy.contactPrompt}</p>
       <a href={phoneHref} class="block font-serif text-3xl font-bold">{phone}</a>
       <a href={`mailto:${email}`} class="link text-lg">{email}</a>
     </div>
 
     <form
       id="quote-form"
-      aria-label="Proposal request"
+      aria-label={copy.formLabel}
       action={`mailto:${email}`}
       method="post"
       enctype="text/plain"
@@ -72,14 +76,26 @@ const fields: readonly QuoteField[] = quoteFields;
           );
         })
       }
-      <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">Request my proposal</button>
+      <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">{copy.submitLabel}</button>
       <p role="status" class="sm:col-span-2"></p>
     </form>
     <template id="quote-fallback">
       <span class="block rounded-field bg-base-200 p-4 font-semibold">
-        Your request hasn’t been sent yet. Your email app should open with your details — send that email, or call us
-        at <a href={phoneHref} class="link">{phone}</a>. If it didn’t open,
-        <a class="link" data-mailto>open the email again</a>.
+        {
+          fallbackMessage.map((part) =>
+            typeof part === 'string' ? (
+              part
+            ) : part.name === 'phone' ? (
+              <a href={phoneHref} class="link">
+                {part.value}
+              </a>
+            ) : (
+              part.value
+            ),
+          )
+        }{' '}
+        {copy.fallbackRetryPrompt}
+        <a class="link" data-mailto>{copy.fallbackRetryLabel}</a>.
       </span>
     </template>
   </Container>

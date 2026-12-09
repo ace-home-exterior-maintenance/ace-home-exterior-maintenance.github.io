@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-import areasContent from '../src/content/areas.json' with { type: 'json' };
+import { readContentFolder } from './support/content';
 import { resolvePreviewPath } from './support/site';
+
+const areasContent = readContentFolder<{ name: string; order: number }>('src/content/areas');
 
 const areaNamesInContentOrder = areasContent.toSorted((a, b) => a.order - b.order).map((area) => area.name);
 

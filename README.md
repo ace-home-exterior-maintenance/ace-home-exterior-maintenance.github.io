@@ -35,10 +35,10 @@ tools are needed.
 
 | Path                           | What it holds                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| `src/config/site.ts`           | Site name, title, description, canonical URL, business details, navigation.    |
+| `src/config/site.ts`           | Canonical URL, language and repository metadata (settings, not content).       |
 | `src/config/quote-form.ts`     | `quoteFormMode`, the quote form's submit mode.                                 |
-| `src/content.config.ts`        | The `services`, `plans`, `processSteps` and `areas` content collections.       |
-| `src/content/`                 | Collection data: `services/*.yaml`, `plans.json`, `process-steps.json`, etc.   |
+| `src/config/content-models/`   | One content-model definition per collection; `content.config.ts` uses them.    |
+| `src/content/`                 | All copy and business details, as Markdown frontmatter, one file per entry.    |
 | `src/lib/`                     | Schemas and pure helpers, unit-tested at 100% coverage.                        |
 | `src/components/sections/`     | Landing-page sections: `Hero`, `Services`, `Plans`, `Areas`, `Quote`.          |
 | `src/components/navigation/`   | `Header.astro` and `Footer.astro`.                                             |
@@ -168,7 +168,7 @@ Not needed for launch. When the quote form moves from the `fallback` mode to a
 | Provider secret        | The provider's API key, stored as a Cloudflare Pages secret for the Function.             |
 | Turnstile site key     | A Cloudflare Turnstile widget for `acehomeexterior.com`; the public key goes in the page. |
 | Turnstile secret key   | The widget's secret, stored as a Cloudflare Pages secret for server-side checks.          |
-| Business email         | The confirmed recipient address. `site.ts` still has a `TODO: confirm` placeholder.       |
+| Business email         | The confirmed recipient address. `business.md` still has a `TODO: confirm` placeholder.   |
 
 The code side of that change also has to:
 

@@ -1,7 +1,6 @@
 ---
 import { brandImages } from '../../assets/brand-images';
-import { site } from '../../config/site';
-import { getServiceAreas } from '../../content/areas';
+import { getBusiness, getServiceAreas } from '../../content/entries';
 import { resolveSiteHref } from '../../lib/paths';
 
 const publicSite = Astro.site;
@@ -9,22 +8,23 @@ if (!publicSite) throw new Error('Structured data requires Astro site configurat
 
 const absoluteUrl = (path: string) => new URL(resolveSiteHref(path), publicSite).href;
 const homeUrl = absoluteUrl('/');
+const details = await getBusiness();
 
 const business = {
   '@context': 'https://schema.org',
   '@type': 'LandscapingBusiness',
   '@id': `${homeUrl}#business`,
-  name: site.name,
-  description: site.description,
+  name: details.name,
+  description: details.description,
   url: homeUrl,
-  telephone: site.business.phoneInternational,
-  email: site.business.email,
+  telephone: details.phoneInternational,
+  email: details.email,
   image: absoluteUrl(brandImages.socialCard.path),
   logo: absoluteUrl(brandImages.manifestIcon512.path),
   address: {
     '@type': 'PostalAddress',
-    addressLocality: site.business.baseCity,
-    addressRegion: site.business.region,
+    addressLocality: details.baseCity,
+    addressRegion: details.region,
     addressCountry: 'US',
   },
   areaServed: (await getServiceAreas()).map((area) => ({ '@type': 'City', name: `${area.name}, ${area.state}` })),

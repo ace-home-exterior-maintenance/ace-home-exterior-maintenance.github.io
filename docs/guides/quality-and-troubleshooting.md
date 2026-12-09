@@ -64,8 +64,9 @@ its schema fails `npm run build`.
 ### A unit test sees no content
 
 `getCollection()` returns an empty list under Vitest because there is no
-content layer. Unit-test schemas and pure helpers in `src/lib/`, and test data
-files by importing the JSON or YAML directly. Coverage for `src/lib/`,
+content layer. Unit-test schemas and pure helpers in `src/lib/`, read content
+files with `parseFrontmatter()` from `astro/markdown`, and render sections with
+the Astro container after mocking `src/content/entries.ts`. Coverage for `src/lib/`,
 `src/config/` and `src/content.config.ts` must stay at 100%.
 
 ### A browser test fails

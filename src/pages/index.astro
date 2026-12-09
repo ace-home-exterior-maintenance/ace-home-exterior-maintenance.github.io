@@ -1,5 +1,6 @@
 ---
 import Areas from '../components/sections/Areas.astro';
+import Plans from '../components/sections/Plans.astro';
 import LocalBusinessJsonLd from '../components/seo/LocalBusinessJsonLd.astro';
 import Container from '../components/ui/Container.astro';
 import { site } from '../config/site';
@@ -13,5 +14,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h1 class="text-4xl font-bold sm:text-5xl">{site.name}</h1>
     <p class="text-lg text-muted">{site.description}</p>
   </Container>
+  <Plans />
   <Areas />
 </BaseLayout>

@@ -2,6 +2,8 @@ import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { defineCollection } from 'astro:content';
 
+import { planSchema, processStepSchema } from './lib/content/plans';
+
 /** A community the business serves, listed in the "Where we work" section. */
 export const areaSchema = z.object({
   name: z.string().trim().min(1),
@@ -18,4 +20,14 @@ const areas = defineCollection({
   schema: areaSchema,
 });
 
-export const collections = { areas };
+const plans = defineCollection({
+  loader: file('src/content/plans.json'),
+  schema: planSchema,
+});
+
+const processSteps = defineCollection({
+  loader: file('src/content/process-steps.json'),
+  schema: processStepSchema,
+});
+
+export const collections = { areas, plans, processSteps };

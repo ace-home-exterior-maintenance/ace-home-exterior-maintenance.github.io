@@ -4,6 +4,7 @@ import { getBusiness, getPlans, getSection, getServices } from '../../content/en
 import { templateParts } from '../../lib/content/template';
 import { quoteFields, quoteServiceOptions, type QuoteField } from '../../lib/quote-form';
 import Container from '../ui/Container.astro';
+import FormField from '../ui/FormField.astro';
 
 const business = await getBusiness();
 const { email, phone, phoneHref } = business;
@@ -12,10 +13,11 @@ const options = quoteServiceOptions(await getPlans(), await getServices(), {
   planOption: copy.planOptionLabel,
   otherOption: copy.otherOptionLabel,
 });
-// Each field's behavior comes from `quoteFields`; its visible label and error message are content.
+// Each field's behavior comes from `quoteFields`; its visible label, hint and error message are content.
 const fields = (quoteFields as readonly QuoteField[]).map((field) => {
-  const fieldCopy: { label: string; error?: string } = copy.fields[field.name as keyof typeof copy.fields];
-  return { ...field, label: fieldCopy.label, error: field.checked && fieldCopy.error };
+  const fieldCopy: { label: string; hint: string; error?: string } =
+    copy.fields[field.name as keyof typeof copy.fields];
+  return { ...field, label: fieldCopy.label, hint: fieldCopy.hint, error: field.checked && fieldCopy.error };
 });
 const fallbackMessage = templateParts(copy.fallbackMessage, business.placeholders);
 ---
@@ -42,39 +44,22 @@ const fallbackMessage = templateParts(copy.fallbackMessage, business.placeholder
       class="grid gap-4 rounded-box border border-base-300 bg-base-100 p-6 sm:grid-cols-2 sm:p-8"
     >
       {
-        fields.map((field) => {
-          const id = `quote-${field.name}`;
-          const errorId = `${id}-error`;
-          return (
-            <div class:list={['grid content-start gap-1', field.control !== 'input' && 'sm:col-span-2']}>
-              <label for={id} class="font-semibold">
-                {field.label}
-              </label>
-              {field.control === 'select' ? (
-                <select id={id} name={field.name} class="select w-full">
-                  {options.map((option) => (
-                    <option value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-              ) : field.control === 'textarea' ? (
-                <textarea id={id} name={field.name} rows="3" class="textarea w-full"></textarea>
-              ) : (
-                <input
-                  id={id}
-                  name={field.name}
-                  type={field.type ?? 'text'}
-                  autocomplete={field.autocomplete}
-                  required={field.required}
-                  pattern={field.pattern}
-                  aria-describedby={field.error && errorId}
-                  data-error={field.error}
-                  class="input w-full"
-                />
-              )}
-              {field.error && <p id={errorId} class="text-sm text-error" />}
-            </div>
-          );
-        })
+        fields.map((field) => (
+          <FormField
+            id={`quote-${field.name}`}
+            name={field.name}
+            label={field.label}
+            hint={field.hint}
+            control={field.control}
+            type={field.type}
+            options={options}
+            autocomplete={field.autocomplete}
+            required={field.required}
+            pattern={field.pattern}
+            errorMessage={field.error || undefined}
+            class={field.control === 'input' ? undefined : 'sm:col-span-2'}
+          />
+        ))
       }
       <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">{copy.submitLabel}</button>
       <p role="status" class="sm:col-span-2"></p>

@@ -28,11 +28,11 @@ editorial metadata and navigation. Astro owns deployment settings.
 ```ts
 export const site = defineSiteConfig({
   name: 'Example Studio',
+  title: 'Example Studio | Product design notes',
   description: 'Notes about thoughtful product design.',
   author: 'Example Team',
   repository: 'example/example-site',
   language: 'en',
-  socialImage: '/social-card.svg',
   navigation: [{ label: 'Home', href: '/' }],
   socialLinks: [{ label: 'GitHub', href: 'https://github.com/example' }],
 });
@@ -49,11 +49,9 @@ repository does not exist.
 
 ## Replace identity assets
 
-- Replace `public/favicon.svg` with the browser icon.
-- Replace `public/social-card.svg` with the default sharing image.
-- Change `site.socialImage` when the sharing image has a different path. An authored
-  string is a logical public path. For an Astro-imported asset, pass the native imported
-  value, not its `src` string; Astro already mounts that compiled asset URL.
+- Replace `src/assets/ace-logo.png` with the logo. The build generates the favicon,
+  Apple touch icon, web manifest icons and the 1200x630 social card from it; sizes are
+  defined in `src/assets/brand-images.ts`.
 - Edit the homepage copy in `src/pages/index.astro` to describe the project.
 
 Files under `public/` are copied to the production build without processing.

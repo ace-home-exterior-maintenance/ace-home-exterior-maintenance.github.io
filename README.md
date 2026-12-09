@@ -316,11 +316,11 @@ alternative text where it is rendered.
 
 Editorial configuration supplies titles and descriptions; Astro configuration
 supplies public deployment identity for canonicals, social metadata, the
-manifest, and sitemap references. Replace `public/favicon.svg` and
-`public/social-card.svg` when establishing a project identity, and update
-`socialImage` in `src/config/site.ts` if the sharing image path changes.
-An authored string is a logical public path; an Astro-imported asset uses its
-native value so its already-mounted `src` is not prefixed again.
+manifest, and sitemap references. The favicon, Apple touch icon, manifest
+icons and 1200x630 social card are generated at build time from
+`src/assets/ace-logo.png` (see `src/assets/brand-images.ts`). The home page
+also carries `LandscapingBusiness` JSON-LD whose `areaServed` comes from the
+areas collection.
 A subpath robots file does not control the origin’s root robots policy; shared
 hosting must expose applicable crawler directives at the origin root.
 

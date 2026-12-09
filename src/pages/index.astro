@@ -1,11 +1,13 @@
 ---
 import Areas from '../components/sections/Areas.astro';
+import LocalBusinessJsonLd from '../components/seo/LocalBusinessJsonLd.astro';
 import Container from '../components/ui/Container.astro';
 import { site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout>
+  <LocalBusinessJsonLd slot="head" />
   <!-- Placeholder until the hero and page sections (#services, #plans, #areas, #quote) land. -->
   <Container class="space-y-4 py-16">
     <h1 class="text-4xl font-bold sm:text-5xl">{site.name}</h1>

@@ -3,8 +3,11 @@ import { z } from 'astro/zod';
 import { byOrder } from '../order';
 import { isUnique, slug, text } from './shared';
 
-/** One mowing plan card. `service` is the quote form's service value for this plan. */
-export const planSchema = z.object({
+/**
+ * One mowing plan card. `id` is the entry's file name, used in the card's heading id. `service`
+ * is the quote form's service value for this plan.
+ */
+const planSchema = z.object({
   id: text,
   name: text,
   badge: text.optional(),
@@ -15,8 +18,7 @@ export const planSchema = z.object({
 });
 
 /** One step of the "what happens next" process under the plans. */
-export const processStepSchema = z.object({
-  id: text,
+const processStepSchema = z.object({
   order: z.number().int().positive(),
   title: text,
   description: text,

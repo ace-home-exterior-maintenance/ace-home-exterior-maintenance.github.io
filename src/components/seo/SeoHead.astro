@@ -1,6 +1,6 @@
 ---
 import { brandImageAlt, brandImages } from '../../assets/brand-images';
-import { site } from '../../config/site';
+import { getBusiness } from '../../content/entries';
 import { resolveSiteHref } from '../../lib/paths';
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.description, canonicalPath, noindex = false } = Astro.props;
+const business = await getBusiness();
+const { title, description = business.description, canonicalPath, noindex = false } = Astro.props;
 
 const publicSite = Astro.site;
 if (!publicSite) throw new Error('Canonical metadata requires Astro site configuration.');
@@ -24,7 +25,7 @@ const canonicalUrl = new URL(
 if (canonicalPath !== undefined) {
   canonicalUrl.pathname = `${canonicalUrl.pathname.replace(/\/{2,}/g, '/').replace(/\/$/, '')}/`;
 }
-const pageTitle = title ? `${title} | ${site.name}` : site.title;
+const pageTitle = title ? `${title} | ${business.name}` : business.title;
 const { socialCard, favicon, appleTouchIcon } = brandImages;
 const socialImageUrl = new URL(resolveSiteHref(socialCard.path), publicSite);
 ---
@@ -39,7 +40,7 @@ const socialImageUrl = new URL(resolveSiteHref(socialCard.path), publicSite);
 <link rel="apple-touch-icon" href={resolveSiteHref(appleTouchIcon.path)} />
 <link rel="manifest" href={resolveSiteHref('/site.webmanifest')} />
 
-<meta property="og:site_name" content={site.name} />
+<meta property="og:site_name" content={business.name} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />

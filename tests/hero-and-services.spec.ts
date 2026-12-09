@@ -16,7 +16,7 @@ const services = [
   ['Debris cleanup', 'Storm branches and yard waste hauled off.'],
 ] as const;
 
-const serviceEntries = readdirSync(resolve('src/content/services')).filter((file) => file.endsWith('.yaml'));
+const serviceEntries = readdirSync(resolve('src/content/services')).filter((file) => file.endsWith('.md'));
 
 const servicesSection = (page: Page) => page.getByRole('region', { name: 'What we take care of' });
 

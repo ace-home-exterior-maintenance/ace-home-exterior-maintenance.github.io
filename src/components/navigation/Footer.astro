@@ -2,10 +2,13 @@
 import { Image } from 'astro:assets';
 
 import logo from '../../assets/ace-logo.png';
-import { site } from '../../config/site';
+import { getBusiness, getSection } from '../../content/entries';
+import { fillTemplate } from '../../lib/content/template';
 import Container from '../ui/Container.astro';
 
-const { business } = site;
+const business = await getBusiness();
+const footer = await getSection('footer');
+const copyright = fillTemplate(footer.copyright, { ...business.placeholders, year: new Date().getFullYear() });
 ---
 
 <footer class="bg-neutral text-neutral-content focus-ring-highlight">
@@ -13,7 +16,7 @@ const { business } = site;
     <div class="flex items-center gap-4">
       <Image src={logo} alt="" width={56} densities={[2]} class="size-14 shrink-0 object-contain" />
       <div>
-        <p class="font-serif text-xl font-bold">{site.name}</p>
+        <p class="font-serif text-xl font-bold">{business.name}</p>
         <p>{business.baseCity}, {business.region}</p>
       </div>
     </div>
@@ -22,9 +25,9 @@ const { business } = site;
       <p>
         <a href={business.phoneHref} class="link font-semibold link-hover">{business.phone}</a>
       </p>
-      <p>{business.serviceAreaSummary}</p>
+      <p>{fillTemplate(footer.areasSummary, business.placeholders)}</p>
     </div>
 
-    <p class="text-sm md:col-span-2">© {new Date().getFullYear()} {site.name}</p>
+    <p class="text-sm md:col-span-2">{copyright}</p>
   </Container>
 </footer>

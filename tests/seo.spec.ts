@@ -1,9 +1,11 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 
-import { site } from '../src/config/site';
-import areasContent from '../src/content/areas.json' with { type: 'json' };
 import { themeColor } from '../src/themes/site-theme';
+import { readContentEntry, readContentFolder } from './support/content';
 import { configuredSite, resolvePreviewPath } from './support/site';
+
+const business = readContentEntry<{ name: string; phone: string }>('src/content/business.md');
+const areasContent = readContentFolder<{ name: string; state: string; order: number }>('src/content/areas');
 
 const homeTitle = 'Ace Home Exterior Maintenance | Lawn Care in Roswell, GA';
 const homeDescription =
@@ -79,7 +81,7 @@ test('the web manifest uses the site name, theme color and logo icons', async ({
     .evaluate((element) => (element as HTMLLinkElement).href);
 
   const manifest = await (await request.get(new URL(manifestUrl).pathname)).json();
-  expect(manifest.name).toBe(site.name);
+  expect(manifest.name).toBe(business.name);
   expect(manifest.theme_color).toBe(themeColor);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', manifest.theme_color);
 
@@ -97,23 +99,23 @@ test('the home page describes the business as a LandscapingBusiness in structure
 
   const scripts = page.locator('script[type="application/ld+json"]');
   await expect(scripts).toHaveCount(1);
-  const business = JSON.parse((await scripts.textContent()) ?? '');
+  const structuredData = JSON.parse((await scripts.textContent()) ?? '');
 
-  expect(business['@context']).toBe('https://schema.org');
-  expect(business['@type']).toBe('LandscapingBusiness');
-  expect(business.name).toBe(site.name);
-  expect(business.url).toBe(configuredSite.href);
-  expect(business.telephone.replace(/\D/gu, '')).toBe(`1${site.business.phone.replace(/\D/gu, '')}`);
-  expect(business.address).toMatchObject({
+  expect(structuredData['@context']).toBe('https://schema.org');
+  expect(structuredData['@type']).toBe('LandscapingBusiness');
+  expect(structuredData.name).toBe(business.name);
+  expect(structuredData.url).toBe(configuredSite.href);
+  expect(structuredData.telephone.replace(/\D/gu, '')).toBe(`1${business.phone.replace(/\D/gu, '')}`);
+  expect(structuredData.address).toMatchObject({
     '@type': 'PostalAddress',
     addressLocality: 'Roswell',
     addressRegion: 'GA',
     addressCountry: 'US',
   });
-  expect(business.image).toMatch(/^https?:\/\/.+\.png$/u);
+  expect(structuredData.image).toMatch(/^https?:\/\/.+\.png$/u);
 
   const areaNames = areasContent.toSorted((a, b) => a.order - b.order).map((area) => `${area.name}, ${area.state}`);
-  expect(business.areaServed).toEqual(areaNames.map((name) => ({ '@type': 'City', name })));
+  expect(structuredData.areaServed).toEqual(areaNames.map((name) => ({ '@type': 'City', name })));
 });
 
 test('only the home page carries the business structured data', async ({ page }) => {

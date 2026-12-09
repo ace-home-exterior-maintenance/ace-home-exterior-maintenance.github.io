@@ -51,13 +51,11 @@ describe('mowing plans content', () => {
 
 describe('process steps content', () => {
   const walkThrough = {
-    id: 'walk-through',
     order: 1,
     title: 'Free walk-through',
     description: 'We measure the property with you.',
   };
   const proposal = {
-    id: 'proposal',
     order: 2,
     title: 'Written proposal',
     description: 'Weekly or biweekly, plus any extras.',

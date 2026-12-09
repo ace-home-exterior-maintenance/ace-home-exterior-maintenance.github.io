@@ -1,3 +1,4 @@
+import { fillTemplate } from './content/template';
 import { byOrder } from './order';
 
 interface QuoteServiceOption {
@@ -16,15 +17,28 @@ interface ServiceLike {
   quoteService?: QuoteServiceOption | undefined;
 }
 
+interface QuoteOptionLabels {
+  /** A plan's option label, with `{plan}` for the plan name, for example `{plan} mowing`. */
+  planOption: string;
+  /** The last, catch-all option, for example `Something else`. */
+  otherOption: string;
+}
+
 /**
  * The quote form's service options, from the same values the plans and services content use:
- * plans first ("Weekly mowing"), then services with a `quoteService`, then "Something else".
+ * plans first ("Weekly mowing"), then services with a `quoteService`, then the catch-all option.
  */
-export const quoteServiceOptions = (plans: readonly PlanLike[], services: readonly ServiceLike[]) => {
+export const quoteServiceOptions = (
+  plans: readonly PlanLike[],
+  services: readonly ServiceLike[],
+  labels: QuoteOptionLabels,
+) => {
   const options: QuoteServiceOption[] = [
-    ...plans.toSorted(byOrder).map((plan) => ({ value: plan.service, label: `${plan.name} mowing` })),
+    ...plans
+      .toSorted(byOrder)
+      .map((plan) => ({ value: plan.service, label: fillTemplate(labels.planOption, { plan: plan.name }) })),
     ...services.toSorted(byOrder).flatMap((service) => (service.quoteService ? [{ ...service.quoteService }] : [])),
-    { value: 'something-else', label: 'Something else' },
+    { value: 'something-else', label: labels.otherOption },
   ];
   const values = options.map((option) => option.value);
   const duplicate = values.find((value, index) => values.indexOf(value) !== index);
@@ -32,13 +46,15 @@ export const quoteServiceOptions = (plans: readonly PlanLike[], services: readon
   return options;
 };
 
+/**
+ * A quote form field's behavior. Its visible label and error message are content, in the quote
+ * section (`src/content/sections/quote.md`), under `fields.<name>`.
+ */
 export interface QuoteField {
   /** The control's `name`, and the key in a `QuoteRequest`. */
   name: string;
-  /** The visible label. */
-  label: string;
-  /** The label in the emailed request, when it differs from `label`. */
-  mailLabel?: string;
+  /** The label in the emailed request. */
+  mailLabel: string;
   control: 'input' | 'select' | 'textarea';
   /** The input `type`; text when left out. */
   type?: 'email' | 'tel';
@@ -46,8 +62,8 @@ export interface QuoteField {
   required: boolean;
   /** A regular expression the whole value must match. */
   pattern?: string;
-  /** The message shown when the value is invalid. Fields with one are checked on submit. */
-  error?: string;
+  /** Checked on submit; the quote section gives these fields an error message. */
+  checked?: true;
 }
 
 const nonBlank = '.*\\S.*';
@@ -59,44 +75,43 @@ const nonBlank = '.*\\S.*';
 export const quoteFields = [
   {
     name: 'name',
-    label: 'Name',
+    mailLabel: 'Name',
     control: 'input',
     autocomplete: 'name',
     required: true,
     pattern: nonBlank,
-    error: 'Enter your name.',
+    checked: true,
   },
   {
     name: 'phone',
-    label: 'Phone',
+    mailLabel: 'Phone',
     control: 'input',
     type: 'tel',
     autocomplete: 'tel',
     required: true,
     pattern: '\\D*(\\d\\D*){10,}',
-    error: 'Enter a phone number we can call.',
+    checked: true,
   },
   {
     name: 'email',
-    label: 'Email (optional)',
     mailLabel: 'Email',
     control: 'input',
     type: 'email',
     autocomplete: 'email',
     required: false,
-    error: 'Enter a valid email address, or leave it blank.',
+    checked: true,
   },
   {
     name: 'address',
-    label: 'Street address',
+    mailLabel: 'Street address',
     control: 'input',
     autocomplete: 'street-address',
     required: true,
     pattern: nonBlank,
-    error: 'Enter the property’s street address.',
+    checked: true,
   },
-  { name: 'service', label: 'Service', control: 'select', required: false },
-  { name: 'message', label: 'Anything we should know', mailLabel: 'Message', control: 'textarea', required: false },
+  { name: 'service', mailLabel: 'Service', control: 'select', required: false },
+  { name: 'message', mailLabel: 'Message', control: 'textarea', required: false },
 ] as const satisfies readonly QuoteField[];
 
 /** A filled-in request, keyed by field name. `service` holds the chosen option's visible label. */
@@ -109,7 +124,7 @@ export const collectQuoteRequest = (read: (field: QuoteField) => string) =>
 /** A `mailto:` link to the business with the request as the subject and body (CRLF line breaks). */
 export const buildQuoteMailto = (to: string, request: QuoteRequest) => {
   const body = quoteFields
-    .map((field) => `${'mailLabel' in field ? field.mailLabel : field.label}: ${request[field.name]}`)
+    .map((field) => `${field.mailLabel}: ${request[field.name]}`)
     .join('\n')
     .replace(/\r?\n/gu, '\r\n');
   const subject = `Proposal request: ${request.service}`;

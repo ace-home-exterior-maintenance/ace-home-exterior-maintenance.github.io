@@ -1,16 +1,17 @@
 import type { APIRoute } from 'astro';
 
 import { brandImages } from '../assets/brand-images';
-import { site } from '../config/site';
+import { getBusiness } from '../content/entries';
 import { resolveSiteHref } from '../lib/paths';
 import { themeColor } from '../themes/site-theme';
 
-export const GET: APIRoute = () =>
-  new Response(
+export const GET: APIRoute = async () => {
+  const business = await getBusiness();
+  return new Response(
     JSON.stringify({
-      name: site.name,
-      short_name: site.name,
-      description: site.description,
+      name: business.name,
+      short_name: business.name,
+      description: business.description,
       start_url: resolveSiteHref('/'),
       display: 'standalone',
       background_color: themeColor,
@@ -23,3 +24,4 @@ export const GET: APIRoute = () =>
     }),
     { headers: { 'Content-Type': 'application/manifest+json' } },
   );
+};

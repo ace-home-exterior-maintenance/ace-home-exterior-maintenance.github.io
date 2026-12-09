@@ -40,6 +40,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/gelasio": "^5.3.1",
+    "@rm-industries/content-model": "file:../vendor/rm-industries-content-model-1.2.0.tgz",
     "astro": "^7.4.0",
     "sharp": "^0.35.6"
   },

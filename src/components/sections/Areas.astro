@@ -1,17 +1,19 @@
 ---
-import { getServiceAreas } from '../../content/areas';
-import { site } from '../../config/site';
+import { getBusiness, getSection, getServiceAreas } from '../../content/entries';
+import { fillTemplate } from '../../lib/content/template';
 import Container from '../ui/Container.astro';
 
+const business = await getBusiness();
+const copy = await getSection('areas');
 const areas = await getServiceAreas();
 ---
 
 <section id="areas" aria-labelledby="areas-title" class="focus-ring-highlight bg-primary py-16 text-primary-content">
   <Container class="flex flex-wrap items-center gap-x-12 gap-y-6">
     <div class="min-w-0 flex-[1_1_18rem] space-y-2">
-      <h2 id="areas-title" class="text-4xl font-bold">Where we work</h2>
+      <h2 id="areas-title" class="text-4xl font-bold">{copy.heading}</h2>
       <p class="text-lg text-neutral-content">
-        Based in {site.business.baseCity}, serving the communities around it.
+        {fillTemplate(copy.intro, business.placeholders)}
       </p>
     </div>
     <ul class="flex min-w-0 flex-[1_1_28rem] flex-wrap gap-2.5">

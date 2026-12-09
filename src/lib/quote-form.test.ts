@@ -10,6 +10,8 @@ describe('quote form mode setting', () => {
 });
 
 describe('quote service options', () => {
+  const labels = { planOption: '{plan} mowing', otherOption: 'Something else' };
+
   it('lists plans first, then quotable services in order, then "Something else"', () => {
     const options = quoteServiceOptions(
       [
@@ -21,6 +23,7 @@ describe('quote service options', () => {
         { order: 1 },
         { order: 2, quoteService: { value: 'turf-care', label: 'Turf care program' } },
       ],
+      labels,
     );
 
     expect(options).toEqual([
@@ -32,11 +35,21 @@ describe('quote service options', () => {
     ]);
   });
 
+  it('labels plan options and the catch-all option from section copy', () => {
+    const options = quoteServiceOptions([{ name: 'Weekly', service: 'weekly-mowing', order: 1 }], [], {
+      planOption: '{plan} plan',
+      otherOption: 'Other',
+    });
+
+    expect(options.map((option) => option.label)).toEqual(['Weekly plan', 'Other']);
+  });
+
   it('rejects two options with the same value', () => {
     expect(() =>
       quoteServiceOptions(
         [{ name: 'Weekly', service: 'turf-care', order: 1 }],
         [{ order: 1, quoteService: { value: 'turf-care', label: 'Turf care program' } }],
+        labels,
       ),
     ).toThrow('turf-care');
   });
@@ -48,9 +61,9 @@ describe('quote fields', () => {
     expect(names).toEqual(['name', 'phone', 'email', 'address', 'service', 'message']);
   });
 
-  it('gives every required field a validation message', () => {
+  it('checks every required field on submit', () => {
     for (const field of quoteFields.filter((candidate) => candidate.required)) {
-      expect(field).toHaveProperty('error');
+      expect(field).toHaveProperty('checked', true);
     }
   });
 

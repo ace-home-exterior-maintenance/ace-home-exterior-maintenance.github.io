@@ -1,20 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
-
-import { parsePlans, parseProcessSteps, quoteHrefFor } from '../../lib/content/plans';
+import { getPlans, getProcessSteps, getSection } from '../../content/entries';
+import { quoteHrefFor } from '../../lib/content/plans';
+import { fillTemplate } from '../../lib/content/template';
 import { resolveSiteHref } from '../../lib/paths';
 import Container from '../ui/Container.astro';
 
-// Re-check the collections as a whole so duplicate orders or services fail the build.
-const plans = parsePlans((await getCollection('plans')).map(({ data }) => data));
-const steps = parseProcessSteps((await getCollection('processSteps')).map(({ data }) => data));
+const copy = await getSection('plans');
+const plans = await getPlans();
+const steps = await getProcessSteps();
 ---
 
 <section id="plans" aria-labelledby="plans-title" class="bg-base-200 py-16 sm:py-24">
   <Container class="space-y-10">
     <div class="max-w-2xl space-y-3">
-      <p class="font-bold text-gold">Mowing plans</p>
-      <h2 id="plans-title" class="text-4xl font-bold sm:text-5xl">Two plans. One flat monthly bill.</h2>
+      <p class="font-bold text-gold">{copy.eyebrow}</p>
+      <h2 id="plans-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
     </div>
 
     <div class="grid gap-6 md:grid-cols-2">
@@ -40,7 +40,7 @@ const steps = parseProcessSteps((await getCollection('processSteps')).map(({ dat
                   {plan.badge && <span class="badge font-bold badge-accent">{plan.badge}</span>}
                 </div>
                 <p class:list={['text-lg', featured ? 'text-neutral-content' : 'text-muted']}>
-                  {plan.visitsSummary} Priced by property.
+                  {plan.visitsSummary} {copy.pricingNote}
                 </p>
                 <ul class="list-disc space-y-2 ps-5 text-lg">
                   {plan.inclusions.map((inclusion) => (
@@ -51,7 +51,7 @@ const steps = parseProcessSteps((await getCollection('processSteps')).map(({ dat
                   href={resolveSiteHref(quoteHrefFor(plan.service))}
                   class:list={['btn mt-auto btn-lg', featured ? 'btn-accent' : 'btn-primary']}
                 >
-                  Request a {plan.name.toLowerCase()} proposal
+                  {fillTemplate(copy.actionLabel, { plan: plan.name.toLowerCase() })}
                 </a>
               </div>
             </article>
@@ -60,7 +60,7 @@ const steps = parseProcessSteps((await getCollection('processSteps')).map(({ dat
       }
     </div>
 
-    <ol aria-label="How it works" class="grid gap-6 sm:grid-cols-3">
+    <ol aria-label={copy.stepsLabel} class="grid gap-6 sm:grid-cols-3">
       {
         steps.map((step, index) => (
           <li class="flex items-start gap-4">

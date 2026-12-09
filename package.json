@@ -41,7 +41,7 @@
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/gelasio": "^5.3.1",
     "@rm-industries/browser-oxfmt": "0.1.4",
-    "@rm-industries/content-model": "file:../vendor/rm-industries-content-model-1.2.0.tgz",
+    "@rm-industries/content-model": "^1.2.0",
     "@sveltia/cms": "^5.6.8",
     "astro": "^7.4.0",
     "sharp": "^0.35.6"

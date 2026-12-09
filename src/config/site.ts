@@ -1,5 +1,3 @@
-import type { ImageMetadata } from 'astro';
-
 export interface SiteLink {
   label: string;
   href: string;
@@ -17,6 +15,8 @@ export interface BusinessDetails {
 
 export interface SiteConfig {
   name: string;
+  /** Home page title, shown in search results and when the site is shared. */
+  title: string;
   description: string;
   /** Production canonical URL. `PUBLIC_SITE_URL` overrides it at build time. */
   url: string;
@@ -24,7 +24,6 @@ export interface SiteConfig {
   author: string;
   repository: string;
   language: string;
-  socialImage: string | Pick<ImageMetadata, 'src'>;
   navigation: readonly SiteLink[];
   socialLinks: readonly SiteLink[];
 }
@@ -76,6 +75,8 @@ const defineBusiness = (business: BusinessDetails) => {
   return Object.freeze({
     phone,
     phoneHref: `tel:${phone.replace(/\D/gu, '')}`,
+    /** The phone number in international form, for structured data. */
+    phoneInternational: `+1-${phone.replace(/\D/gu, '').replace(/^(\d{3})(\d{3})/u, '$1-$2-')}`,
     email: requireEmail(business.email),
     baseCity: requireText(business.baseCity, 'business.baseCity'),
     region: requireText(business.region, 'business.region'),
@@ -86,21 +87,23 @@ const defineBusiness = (business: BusinessDetails) => {
 export const defineSiteConfig = (config: SiteConfig) =>
   Object.freeze({
     name: requireText(config.name, 'name'),
+    title: requireText(config.title, 'title'),
     description: requireText(config.description, 'description'),
     url: requireHttpsUrl(config.url),
     business: defineBusiness(config.business),
     author: validateOptionalText(config.author, 'author'),
     repository: validateOptionalText(config.repository, 'repository'),
     language: requireText(config.language, 'language'),
-    socialImage:
-      typeof config.socialImage === 'string' ? requireText(config.socialImage, 'socialImage') : config.socialImage,
     navigation: requireLinks(config.navigation, 'navigation'),
     socialLinks: requireLinks(config.socialLinks, 'socialLinks'),
   });
 
 export const site = defineSiteConfig({
   name: 'Ace Home Exterior Maintenance',
-  description: 'Lawn care and exterior maintenance in Roswell, GA and surrounding communities.',
+  title: 'Ace Home Exterior Maintenance | Lawn Care in Roswell, GA',
+  description:
+    'Weekly and biweekly lawn mowing, turf care and exterior cleaning for homes and businesses in Roswell, ' +
+    'Alpharetta, Milton and nearby.',
   url: 'https://acehomeexterior.com',
   business: {
     phone: '770-715-9157',
@@ -114,7 +117,6 @@ export const site = defineSiteConfig({
   author: 'Ace Home Exterior Maintenance',
   repository: 'ace-home-exterior-maintenance/ace-home-exterior-maintenance.github.io',
   language: 'en',
-  socialImage: '/social-card.svg',
   navigation: [
     { label: 'Services', href: '/#services' },
     { label: 'Plans', href: '/#plans' },

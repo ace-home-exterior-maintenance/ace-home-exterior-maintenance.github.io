@@ -4,10 +4,12 @@ import Hero from '../components/sections/Hero.astro';
 import Plans from '../components/sections/Plans.astro';
 import Quote from '../components/sections/Quote.astro';
 import Services from '../components/sections/Services.astro';
+import LocalBusinessJsonLd from '../components/seo/LocalBusinessJsonLd.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout>
+  <LocalBusinessJsonLd slot="head" />
   <Hero />
   <Services />
   <Plans />

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 
+import { brandImages } from '../assets/brand-images';
 import { site } from '../config/site';
 import { resolveSiteHref } from '../lib/paths';
 import { themeColor } from '../themes/site-theme';
@@ -14,7 +15,11 @@ export const GET: APIRoute = () =>
       display: 'standalone',
       background_color: themeColor,
       theme_color: themeColor,
-      icons: [{ src: resolveSiteHref('/favicon.svg'), sizes: 'any', type: 'image/svg+xml' }],
+      icons: [brandImages.manifestIcon192, brandImages.manifestIcon512].map((icon) => ({
+        src: resolveSiteHref(icon.path),
+        sizes: `${icon.width}x${icon.height}`,
+        type: 'image/png',
+      })),
     }),
     { headers: { 'Content-Type': 'application/manifest+json' } },
   );

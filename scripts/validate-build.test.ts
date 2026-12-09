@@ -6,7 +6,18 @@ import { afterEach, describe, expect, test } from 'vitest';
 
 import { validateBuild } from './validate-build';
 
-const requiredPaths = ['404.html', 'index.html', 'robots.txt', 'site.webmanifest', 'sitemap-index.xml'] as const;
+const requiredPaths = [
+  '404.html',
+  'apple-touch-icon.png',
+  'favicon-32x32.png',
+  'icon-192.png',
+  'icon-512.png',
+  'index.html',
+  'robots.txt',
+  'site.webmanifest',
+  'sitemap-index.xml',
+  'social-card.png',
+] as const;
 
 const fixtures: string[] = [];
 
@@ -41,6 +52,12 @@ describe('generated build validation', () => {
     const fixture = await createFixture();
     await rm(join(fixture, 'site.webmanifest'));
     await expect(validateBuild(fixture)).rejects.toThrow('site.webmanifest');
+  });
+
+  test('reports a missing social sharing image', async () => {
+    const fixture = await createFixture();
+    await rm(join(fixture, 'social-card.png'));
+    await expect(validateBuild(fixture)).rejects.toThrow('social-card.png');
   });
 
   test('rejects unresolved generator tokens', async () => {

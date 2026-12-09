@@ -12,9 +12,11 @@ interface Props {
   canonicalPath?: string;
   type?: 'article' | 'website';
   publishedTime?: string;
+  /** Ask search engines not to index the page, for example the 404 page. */
+  noindex?: boolean;
 }
 
-const { title, description, canonicalPath, type, publishedTime } = Astro.props;
+const { title, description, canonicalPath, type, publishedTime, noindex } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,8 +24,9 @@ const { title, description, canonicalPath, type, publishedTime } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <SeoHead {title} {description} {canonicalPath} {type} {publishedTime} />
+    <SeoHead {title} {description} {canonicalPath} {type} {publishedTime} {noindex} />
     <ThemeHead />
+    <slot name="head" />
   </head>
   <body class="flex flex-col">
     <a

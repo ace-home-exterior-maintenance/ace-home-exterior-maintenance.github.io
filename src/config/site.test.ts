@@ -4,6 +4,7 @@ import { defineSiteConfig, type SiteConfig } from './site.ts';
 
 const validConfig = {
   name: 'Example site',
+  title: 'Example site | Lawn care in Roswell, GA',
   description: 'An example site description.',
   author: 'Example Author',
   repository: 'example/site',
@@ -16,7 +17,6 @@ const validConfig = {
     serviceAreaSummary: 'Serving Roswell and nearby communities.',
   },
   language: 'en',
-  socialImage: '/social-card.svg',
   navigation: [{ label: 'Home', href: '/' }],
   socialLinks: [],
 } satisfies SiteConfig;
@@ -39,16 +39,12 @@ test('rejects control characters in optional text and invalid links', () => {
   );
 });
 
-test('preserves an Astro-imported social image instead of treating it as an authored path', () => {
-  const image = { src: '/project/_astro/social-card.hash.svg' };
-  expect(defineSiteConfig({ ...validConfig, socialImage: image }).socialImage).toBe(image);
-});
-
 test('derives a tap-to-call link from the displayed phone number', () => {
   const config = defineSiteConfig(validConfig);
 
   expect(config.business.phone).toBe('770-555-0100');
   expect(config.business.phoneHref).toBe('tel:7705550100');
+  expect(config.business.phoneInternational).toBe('+1-770-555-0100');
   expect(Object.isFrozen(config.business)).toBe(true);
 });
 

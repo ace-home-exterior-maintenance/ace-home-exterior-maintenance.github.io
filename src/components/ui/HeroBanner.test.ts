@@ -1,11 +1,11 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
 
-import Hero from './Hero.astro';
+import HeroBanner from './HeroBanner.astro';
 
 const render = async (props: Record<string, unknown>, slots: Record<string, string> = {}) => {
   const container = await AstroContainer.create();
-  return container.renderToString(Hero, { props, slots });
+  return container.renderToString(HeroBanner, { props, slots });
 };
 
 test('is a daisyUI hero section named by its top-level heading', async () => {

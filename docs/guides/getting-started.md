@@ -90,7 +90,7 @@ inside `BaseLayout`, in this order:
 
 The header and footer come from `src/components/navigation/`. The section ids
 are linked from the navigation, plan buttons and the turf care panel, so keep
-them stable. Sections are built from the `ui` library (`Section`, `Hero`,
+them stable. Sections are built from the `ui` library (`Section`, `HeroBanner`,
 `Card`, `Badge`, `Collapse`, `FormField` and others; see the
 [component catalogue](../components.md)) and take every word from content. To
 add a section:

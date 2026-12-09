@@ -71,7 +71,7 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
 - `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
-  `Section`, `Hero`, `Card`, `Badge`, `Collapse`, `Container`, `Navbar`, `Menu`,
+  `Section`, `HeroBanner`, `Card`, `Badge`, `Collapse`, `Container`, `Navbar`, `Menu`,
   `Dropdown`, `Footer`, `FormField`) that take props and slots only and
   never import content or config. [docs/components.md](docs/components.md)
   catalogues their props and usage; add an entry (props table and `astro`

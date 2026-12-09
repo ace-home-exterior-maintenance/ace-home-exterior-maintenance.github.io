@@ -110,7 +110,7 @@ inside the header block).
 </Section>
 ```
 
-## Hero
+## HeroBanner
 
 A daisyUI `hero` band for the top of a page, named by its heading. It wraps
 its content in a `Container`-width `hero-content` row: the optional media
@@ -131,10 +131,10 @@ classes), `actions` (call-to-action links in a wrapping row; left out when
 empty).
 
 ```astro
-<Hero id="top" titleId="hero-title" heading="First impressions start at the curb." lead="Lawn mowing in Roswell.">
+<HeroBanner id="top" titleId="hero-title" heading="First impressions start at the curb." lead="Lawn mowing in Roswell.">
   <Image slot="media" src={logo} alt="" class="hidden w-60 md:block" />
   <LinkButton slot="actions" href={resolveSiteHref('/#quote')} variant="accent" size="lg">Request a proposal</LinkButton>
-</Hero>
+</HeroBanner>
 ```
 
 ## Card

@@ -1,0 +1,9 @@
+[
+  { "id": "roswell", "name": "Roswell", "state": "GA", "order": 1, "baseCity": true },
+  { "id": "alpharetta", "name": "Alpharetta", "state": "GA", "order": 2 },
+  { "id": "milton", "name": "Milton", "state": "GA", "order": 3 },
+  { "id": "sandy-springs", "name": "Sandy Springs", "state": "GA", "order": 4 },
+  { "id": "johns-creek", "name": "Johns Creek", "state": "GA", "order": 5 },
+  { "id": "canton", "name": "Canton", "state": "GA", "order": 6 },
+  { "id": "woodstock", "name": "Woodstock", "state": "GA", "order": 7 }
+]

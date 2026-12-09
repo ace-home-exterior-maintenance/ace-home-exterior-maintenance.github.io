@@ -11,16 +11,11 @@ their production-relative locations.
 ## Enforced routes
 
 - `/` represents the landing-page layout and card content.
-- `/articles/` represents a content collection and repeated cards.
-- `/articles/designing-a-calm-starting-point/` represents rendered Markdown,
-  typography, tags, and article pagination.
 
-The about and custom 404 pages reuse the same public layout with smaller or
-equivalent resource profiles and remain covered by browser and accessibility
-tests. The `/admin/` route is intentionally excluded: it loads the pinned
-third-party Sveltia editor application and is not representative of public
-visitor performance. Reassess that editor separately before deploying it for a
-specific team.
+The runner also audits one listing page and one of its detail pages when the
+build contains such a pair. The custom 404 page reuses the same public layout
+with a smaller resource profile and remains covered by browser and
+accessibility tests.
 
 ## Category thresholds
 

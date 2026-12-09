@@ -15,36 +15,6 @@ The template's `.editorconfig` shares UTF-8, LF, final-newline, two-space, and
 120-column settings with supported editors and Oxfmt. `oxfmt.config.ts` contains
 only formatter-specific behavior such as quote and import ordering.
 
-## CMS save formatting
-
-The admin editor first uses Sveltia's native Markdown serialization, then formats
-that output with the published browser formatter in a lazy, self-hosted worker.
-The first save downloads the worker and WebAssembly; opening the editor does not.
-Builds derive its policy from this project's Oxfmt configuration and
-`.editorconfig`, requiring one uniform Markdown policy. Rebuild and redeploy after
-changing that policy. Unsupported settings or incompatible engine versions fail
-the build rather than silently changing the formatting policy.
-
-Formatting failures display an error, preserve the stored article and keep edits
-in the editor. Retry Save after resolving the error; copy edits before reloading.
-The generated site needs no Rust toolchain, formatting service, Git hook or
-post-save formatting commit. Browser formatting preserves Tailwind class order;
-repository Oxfmt can still reorder classes. Native CSS formatting remains enabled.
-Field-order rules, Astro semantic validation and Markdown linting remain separate
-checks; formatting does not replace them.
-
-Deploy the complete `dist/admin/formatter/` directory, including its relative
-worker and generated WASM assets. Serve JavaScript as JavaScript and `.wasm` as
-`application/wasm`. A custom Content Security Policy must allow same-origin module
-scripts, workers and fetches, and `script-src 'wasm-unsafe-eval'` for WebAssembly.
-Broad JavaScript `unsafe-eval` is unnecessary. The asset URLs respect the site's
-configured project base path. Preserve the CMS's other style, image and font
-permissions when adding a CSP.
-
-To roll back this integration, remove the `registerCustomFormat` call in
-`src/pages/admin/index.astro` and `sveltiaFormatter()` from `astro.config.ts`;
-Sveltia will then save using its native serialization without browser formatting.
-
 ## Start here
 
 The generated documentation is organized by task:
@@ -52,9 +22,6 @@ The generated documentation is organized by task:
 - [Getting started and site configuration](docs/guides/getting-started.md)
   covers installation, local development, branding, identity assets, pages, and
   the first verification pass.
-- [Content and CMS editing](docs/guides/content-and-cms.md) covers Markdown
-  articles, drafts, Sveltia local mode, deployed editing, shared model changes,
-  media, and recovery.
 - [Themes and accessibility](docs/guides/themes-and-accessibility.md) covers
   themes, fonts, layout semantics, automated checks, and manual review.
 - [Quality checks, dependency updates, and troubleshooting](docs/guides/quality-and-troubleshooting.md)
@@ -62,8 +29,6 @@ The generated documentation is organized by task:
   support requests.
 - [Deployment setup](#deployment-setup) records the selected environments, primary
   CI, hosting prerequisites, credential scope, and how to edit deployment behavior.
-- [GitHub Pages details](docs/github-pages.md) covers project sites, custom domains,
-  environment protection, and deployment diagnosis for GitHub Pages users.
 - [Accessibility review](docs/accessibility-checklist.md) and the
   [Lighthouse performance budget](docs/performance-budget.md) record the
   generated baseline and the manual checks projects must maintain.
@@ -201,8 +166,7 @@ browser tests, and Lighthouse download and test that same artifact. Deployment
 depends directly on every applicable check and publishes the Pages artifact
 packaged by the build job. A live Chromium smoke test then verifies the deployed
 URL, assets, and mobile layout. There is no aggregate/no-op project job.
-Deployment setup, project-site URLs, custom domains, and environment protections
-are documented in [`docs/github-pages.md`](docs/github-pages.md).
+Deployment setup is documented in [Deployment setup](#deployment-setup).
 
 The workflow installs dependencies with `npm ci`, caches npm downloads using the
 lockfile, cancels superseded pull-request runs, serializes deployment runs, and
@@ -226,11 +190,7 @@ automation change causes them to appear.
 Dependabot checks npm and GitHub Actions weekly. Minor and patch npm updates are
 grouped by production or development scope, while major updates remain separate
 for deliberate review. Updates use cooldown periods to avoid adopting newly
-released versions immediately. Because pre-1.0 Sveltia minor releases may be
-breaking, `@sveltia/cms` updates are kept separate from generic production
-dependency groups. Its pull requests must satisfy the compatibility line
-declared by `@rm-industries/content-model`; moving to a later minor requires a
-tested content-model release first. No version is ignored, security updates
+released versions immediately. No version is ignored, security updates
 remain enabled, and every update must pass the complete project and security
 workflows before merging.
 
@@ -256,9 +216,8 @@ while preventing every Forge project from starting scheduled work simultaneously
 
 Playwright builds the site and runs Chromium against Astro's production preview,
 not the development server. Its browser coverage exercises desktop and mobile
-navigation, article listing/detail flows, article pagination, light and dark
-themes, keyboard use, missing-page recovery, metadata, supporting site files,
-and content-manager startup. Each test receives a fresh browser context, and
+navigation, light and dark themes, keyboard use, missing-page recovery,
+metadata, and supporting site files. Each test receives a fresh browser context, and
 tests use accessible roles and names where the rendered interface provides
 them. On failure, Playwright retains screenshots and traces in `test-results/`;
 the HTML report is written to `playwright-report/`. CI retains both directories
@@ -270,8 +229,8 @@ navigation, themes, components, or interactive behavior; automated axe checks
 cannot judge every aspect of reading order, language, focus order, contrast, or
 alternative-text quality.
 
-Lighthouse CI runs three times each against the production home, article
-listing, and article detail pages, then enforces median category scores and
+Lighthouse CI runs three times each against the production home page (plus one
+listing and detail page when the build has them), then enforces median category scores and
 transfer budgets. Its typed runner prefixes those routes with a configured
 project path, so local checks exercise GitHub Pages project sites with the same
 asset URLs used in production. The measured baseline, headroom, exclusions, and
@@ -285,9 +244,8 @@ directives used by `src/styles/global.css`; they do not suppress ordinary CSS
 rules. Knip uses its Astro integration without an ignore list, and Oxlint uses
 its recommended defaults without project-specific rule suppression.
 
-Vitest coverage includes configuration, shared content-model registration,
-Astro and Sveltia integration code, content utilities, URL helpers, theme
-configuration, and preview registration. Statements, branches, functions, and
+Vitest coverage includes configuration, integration code, URL helpers, and
+theme configuration. Statements, branches, functions, and
 lines must remain at 100%. Add direct positive and negative tests when this
 source grows; do not lower thresholds or exclude source merely to make a change
 pass. HTML details are written to `coverage/`, which is generated and ignored.
@@ -295,7 +253,7 @@ CI enforces the same thresholds and retains the HTML report for seven days,
 including when the coverage job fails.
 
 Edit `src/config/site.ts` to change the site name, description, author,
-repository, language, navigation, social links, and derived CMS branding.
+repository, language, navigation, and social links.
 The shared layout consumes this validated editorial source. Set the canonical
 default in `astro.config.ts`; `PUBLIC_SITE_URL` overrides it for an environment.
 Application metadata consumes Astro’s resolved site and base. New pages should use `src/layouts/BaseLayout.astro` to inherit
@@ -378,7 +336,6 @@ Reusable components are organized by responsibility:
 - `navigation/Header.astro` owns the semantic header and outer content boundary;
 - `navigation/Navbar.astro` composes branding, responsive menus, configured links, and current-page state;
 - `navigation/Footer.astro` renders site identity and optional social links;
-- `navigation/Pagination.astro` provides typed previous and next navigation;
 - `ui/Container.astro` provides consistent responsive content widths; and
 - `ui/Card.astro` provides linked and non-linked DaisyUI card surfaces with typed sizing.
 
@@ -387,30 +344,16 @@ include a theme control. This keeps the default experience functional without
 client-side JavaScript; a future control can select any documented `data-theme`
 value if a project chooses to persist a visitor preference.
 
-`Pagination.astro` is intentionally not rendered on the starter homepage: the
-template does not yet have a paginated collection, and fragment links would be
-a misleading demonstration. The content-listing work will compose it with real
-previous and next destinations.
-
 ## Routes and metadata
 
-The starter includes home, about, article index, article detail, content
-manager, and custom 404 pages. The shared article model lives in
-`src/config/content-models/articles.ts`; `src/content.config.ts` converts the
-model into Astro validation, while the Sveltia configuration converts the same
-model into CMS fields. Generic Markdown fixtures live in
-`src/content/articles/`. Draft entries are available during local development
-but are excluded from production routes and the RSS feed.
-
-The seed articles intentionally include no article images or other binary
-media. This keeps generated projects and repository checkouts small and avoids
-shipping decorative assets that most projects would immediately replace. Add
-purposeful media only when the site needs it, and pair each meaningful image
-with context-appropriate alternative text where it is rendered.
+The site includes a home page and a custom 404 page. The build also writes the
+sitemap, `robots.txt`, and the web manifest. Add purposeful media only when the
+site needs it, and pair each meaningful image with context-appropriate
+alternative text where it is rendered.
 
 Editorial configuration supplies titles and descriptions; Astro configuration
-supplies public deployment identity for canonicals, social metadata, feeds,
-the manifest, and sitemap references. Replace `public/favicon.svg` and
+supplies public deployment identity for canonicals, social metadata, the
+manifest, and sitemap references. Replace `public/favicon.svg` and
 `public/social-card.svg` when establishing a project identity, and update
 `socialImage` in `src/config/site.ts` if the sharing image path changes.
 An authored string is a logical public path; an Astro-imported asset uses its
@@ -418,31 +361,12 @@ native value so its already-mounted `src` is not prefixed again.
 A subpath robots file does not control the origin’s root robots policy; shared
 hosting must expose applicable crawler directives at the origin root.
 
-Every HTML page, including `/admin/`, also includes the nonvisual, standard
+Every HTML page also includes the nonvisual, standard
 `generator` metadata value `Forge by RM Industries`. It makes Forge-generated
 sites identifiable in page source without adding telemetry, network requests,
 client-side JavaScript, accessibility-tree content, or visible branding. This
 generated project is owned source: remove or change the element in
 `src/components/seo/SeoHead.astro` if you do not want to retain the attribution.
-
-## Content manager
-
-Run the development server and open `/admin/` to use Sveltia CMS. Sveltia
-automatically offers its local repository workflow in a supported browser;
-select the project root to write content directly to `src/content/articles/`.
-Review and commit those file changes normally.
-
-Before deploying the content manager, replace
-`your-github-user/your-repository` in
-`src/integrations/sveltia/config.ts` with the generated site's GitHub
-repository. The default configuration offers Sveltia's token authentication
-method but never stores a token in source: each editor supplies a token through
-the CMS interface, and Sveltia stores it in that browser. A production project
-can replace this with its own supported OAuth configuration.
-
-The generated CMS configuration lives in code rather than a duplicated YAML
-file. Change content fields in the shared model, then run `npm run typecheck`
-and `npm test` to verify that Astro and Sveltia still derive the same contract.
 
 ## CI ownership
 
@@ -464,19 +388,15 @@ with a reviewed published plugin version and a regenerated registry-only lockfil
 ## Adapting tests
 
 Your tests and scripts are owned source. Browser accessibility checks discover
-public pages from the production build, so replace example articles, About routes
-and theme colors freely. Run `npm test`, `npm run build`, `npm run validate:build`
+public pages from the production build, so add routes and change theme colors
+freely. Run `npm test`, `npm run build`, `npm run validate:build`
 and `npm run test:e2e` after editing. Install Playwright browsers first when needed.
 Lighthouse audits the current internal links in `site.navigation`; include routes
 that represent your important page types and keep performance/accessibility budgets
 appropriate to your product.
 
-Keep CMS configuration/model tests, draft filtering, URL validation, unresolved-token
-checks, accessibility and deployment smoke protection. Adapt capability checks when
-intentionally removing RSS, relocating the CMS or replacing the content/theme system.
-Add keyboard/focus tests for your own interactive components. Starter navigation,
-article names and exact palette assertions are tested within Forge instead of being
-requirements for your site; Forge's starter test fixtures can serve as examples.
+Keep URL validation, unresolved-token checks, accessibility and deployment smoke
+protection. Add keyboard/focus tests for your own interactive components.
 
 ### Check execution
 

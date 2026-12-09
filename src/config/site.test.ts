@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { cmsBranding, defineSiteConfig, site, type SiteConfig } from './site.ts';
+import { defineSiteConfig, type SiteConfig } from './site.ts';
 
 const validConfig = {
   name: 'Example site',
@@ -31,11 +31,7 @@ test('rejects control characters in optional text and invalid links', () => {
   );
 });
 
-test('derives CMS branding from the site name', () => {
-  expect(cmsBranding.appTitle).toBe(`${site.name} Content Manager`);
-});
-
 test('preserves an Astro-imported social image instead of treating it as an authored path', () => {
-  const image = { src: '/articles/_astro/social-card.hash.svg' };
+  const image = { src: '/project/_astro/social-card.hash.svg' };
   expect(defineSiteConfig({ ...validConfig, socialImage: image }).socialImage).toBe(image);
 });

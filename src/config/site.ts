@@ -60,14 +60,6 @@ export const site = defineSiteConfig({
   repository: 'ace-home-exterior-maintenance/ace-home-exterior-maintenance.github.io',
   language: 'en',
   socialImage: '/social-card.svg',
-  navigation: [
-    { label: 'Home', href: '/' },
-    { label: 'Articles', href: '/articles/' },
-    { label: 'About', href: '/about/' },
-  ],
+  navigation: [{ label: 'Home', href: '/' }],
   socialLinks: [],
-});
-
-export const cmsBranding = Object.freeze({
-  appTitle: `${site.name} Content Manager`,
 });

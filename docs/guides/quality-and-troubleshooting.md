@@ -81,12 +81,11 @@ Run `npm run validate:build`. It verifies the required pages and supporting
 files and scans generated text for unresolved starter values. Add an output to
 the validator when introducing a route that is part of the public contract.
 
-### GitHub Pages does not deploy
+### The site does not deploy
 
 Open the `Project Continuous Integration` workflow first. Deployment depends
 directly on every applicable source and artifact check. If they pass, inspect
-the `github-pages` environment, Pages source, branch restrictions, URL
-configuration, and deploy job. Follow the [GitHub Pages guide](../github-pages.md)
+the deployment environment, its credentials, URL configuration, and deploy job
 rather than bypassing a failed dependency.
 
 ## Review dependency updates
@@ -96,20 +95,14 @@ Dependabot proposes npm and GitHub Actions updates. Before merging one:
 1. read the upstream release notes and security advisory;
 2. confirm the supported Node.js range and licenses remain acceptable;
 3. review changes to `package.json` and `package-lock.json` together;
-4. keep Sveltia updates within the exact content-model compatibility range;
-5. run `npm run audit`, `npm run quality`, and any affected manual check; and
-6. review the project checks and all security findings before merging.
+4. run `npm run audit`, `npm run quality`, and any affected manual check; and
+5. review the project checks and all security findings before merging.
 
 CodeQL and dependency findings report through GitHub code scanning and
 Dependabot alerts rather than blocking ordinary pull requests. Actionlint and
 Zizmor block workflow changes with syntax or security defects. `npm run audit`
 remains an explicit release gate and must pass—or use a reviewed, justified,
 time-bounded exception—before publishing a release.
-
-Do not widen `@rm-industries/content-model` peer compatibility inside a
-generated project. Forge publishes tested content-model compatibility first,
-then template dependency automation can adopt it. Existing generated projects
-remain owner-maintained source and do not receive template files automatically.
 
 High-severity audit exceptions are documented narrowly in `audit-ci.jsonc` and
 `docs/performance-budget.md`. Review their expiry and exposure; do not copy an

@@ -2,15 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const requiredOutputPaths = [
-  '404.html',
-  'admin/index.html',
-  'index.html',
-  'robots.txt',
-  'rss.xml',
-  'site.webmanifest',
-  'sitemap-index.xml',
-] as const;
+const requiredOutputPaths = ['404.html', 'index.html', 'robots.txt', 'site.webmanifest', 'sitemap-index.xml'] as const;
 
 const forbiddenOutputPatterns = [/__FORGE_[A-Z0-9_]+__/u, /FORGE_[A-Z0-9_]+_PLACEHOLDER/u] as const;
 

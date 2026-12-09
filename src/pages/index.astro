@@ -15,8 +15,7 @@ import { resolveSiteHref } from '../lib/paths';
           <h1 class="text-5xl font-bold tracking-tight sm:text-6xl">Build something worth publishing.</h1>
           <p class="text-lg">{site.description} Start with accessible components, typed configuration, and a theme system that works without client JavaScript.</p>
           <div class="flex flex-wrap justify-center gap-3">
-            <a href={resolveSiteHref('/articles/')} class="btn btn-primary">Read the examples</a>
-            <a href={resolveSiteHref('/about/')} class="btn btn-ghost">About this starter</a>
+            <a href={resolveSiteHref('/#features')} class="btn btn-primary">See what is included</a>
           </div>
         </div>
       </div>
@@ -33,7 +32,7 @@ import { resolveSiteHref } from '../lib/paths';
         <Card size="lg">
           <div class="badge">Content</div>
           <h3 class="card-title">Content-first structure</h3>
-          <p>Use reusable layouts and components for articles, notes, documentation, or a personal site.</p>
+          <p>Use reusable layouts and components for every page the site needs.</p>
         </Card>
 
         <Card size="lg">
@@ -56,9 +55,6 @@ import { resolveSiteHref } from '../lib/paths';
         <div class="badge badge-outline">Make it yours</div>
         <h2 id="start-title" class="card-title text-3xl">Replace the examples with your own story.</h2>
         <p>Update the typed site configuration, choose your content model, and grow the template one reusable piece at a time.</p>
-        <div class="card-actions">
-          <a href={resolveSiteHref('/articles/')} class="btn">Browse the articles</a>
-        </div>
       </div>
     </section>
   </Container>

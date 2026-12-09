@@ -21,6 +21,7 @@ export default defineConfig({
     'lighthouseci',
     'Macchiato',
     'prefersdark',
+    // Named in docs/specs as removed tooling.
     'Sveltia',
     'unreviewed',
     'vite',

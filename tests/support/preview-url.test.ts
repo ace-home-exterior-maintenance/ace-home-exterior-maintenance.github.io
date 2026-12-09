@@ -6,8 +6,8 @@ test('targets an alternate local port at the configured mount and preserves quer
   const target = createPreviewTarget(new URL('https://public.example/preview/'), '5432');
 
   expect(target.origin).toBe('http://127.0.0.1:5432');
-  expect(target.resolveUrl('/articles/?q=x#details')).toBe('http://127.0.0.1:5432/preview/articles/?q=x#details');
-  expect(target.resolvePath('/articles/?q=x#details')).toBe('/preview/articles/?q=x#details');
+  expect(target.resolveUrl('/services/?q=x#details')).toBe('http://127.0.0.1:5432/preview/services/?q=x#details');
+  expect(target.resolvePath('/services/?q=x#details')).toBe('/preview/services/?q=x#details');
 });
 
 test('rejects invalid or non-canonical local ports instead of starting another target', () => {
@@ -40,11 +40,11 @@ test('reports missing or unexpected Astro definitions clearly', () => {
 });
 
 test('keeps the root default and treats route-name collisions as logical routes', () => {
-  expect(createPreviewTarget(new URL('https://public.example/')).resolveUrl('/articles/post/')).toBe(
-    'http://127.0.0.1:4321/articles/post/',
+  expect(createPreviewTarget(new URL('https://public.example/')).resolveUrl('/services/post/')).toBe(
+    'http://127.0.0.1:4321/services/post/',
   );
-  expect(createPreviewTarget(new URL('https://public.example/articles/')).resolvePath('/articles/post/')).toBe(
-    '/articles/articles/post/',
+  expect(createPreviewTarget(new URL('https://public.example/services/')).resolvePath('/services/post/')).toBe(
+    '/services/services/post/',
   );
 });
 
@@ -52,5 +52,5 @@ test('keeps paths intact when the requested port is the standard HTTP port', () 
   const target = createPreviewTarget(new URL('https://public.example/preview/'), '80');
 
   expect(target.origin).toBe('http://127.0.0.1');
-  expect(target.resolvePath('/articles/')).toBe('/preview/articles/');
+  expect(target.resolvePath('/services/')).toBe('/preview/services/');
 });

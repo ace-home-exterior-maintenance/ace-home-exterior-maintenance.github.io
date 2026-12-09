@@ -62,7 +62,6 @@ unexpected transfer growth fails the Lighthouse budget.
 - Use real links and buttons rather than clickable generic elements.
 - Preserve the skip link, visible focus states, current-page indication, and
   named navigation.
-- Use `navigation/Pagination.astro` only with real previous and next routes.
 - Use the shared container and card primitives before creating a new variant.
 
 ## Review accessibility
@@ -77,9 +76,6 @@ navigation, themes, components, or interaction:
 3. test keyboard-only use at desktop and mobile widths;
 4. inspect light, dark, reduced-motion, and print behavior; and
 5. record unresolved failures as issues rather than checking an unverified item.
-
-The CMS interface is supplied by Sveltia and is outside the template's public
-site audit. Evaluate that interface with the people who will edit the site.
 
 See the [accessibility review checklist](../accessibility-checklist.md) and
 [performance budget](../performance-budget.md) for the enforced baseline.

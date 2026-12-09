@@ -30,11 +30,11 @@ describe('Astro public deployment settings', () => {
   });
 
   it('resolves the selected public override with its normalized mount', () => {
-    const result = resolve('https://deployment.example/articles');
+    const result = resolve('https://deployment.example/services');
     expect(result.status).toBe(0);
     expect(JSON.parse(result.stdout.trim().split('\n').at(-1) ?? 'null')).toEqual({
-      site: 'https://deployment.example/articles/',
-      base: '/articles/',
+      site: 'https://deployment.example/services/',
+      base: '/services/',
     });
   });
 

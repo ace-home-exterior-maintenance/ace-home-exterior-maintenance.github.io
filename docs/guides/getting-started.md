@@ -23,7 +23,7 @@ commit both `package.json` and `package-lock.json` afterward.
 ## Change the site identity
 
 Edit `src/config/site.ts`. The exported `site` object is the single source for
-editorial metadata, navigation, and CMS branding. Astro owns deployment settings.
+editorial metadata and navigation. Astro owns deployment settings.
 
 ```ts
 export const site = defineSiteConfig({
@@ -33,11 +33,7 @@ export const site = defineSiteConfig({
   repository: 'example/example-site',
   language: 'en',
   socialImage: '/social-card.svg',
-  navigation: [
-    { label: 'Home', href: '/' },
-    { label: 'Articles', href: '/articles/' },
-    { label: 'About', href: '/about/' },
-  ],
+  navigation: [{ label: 'Home', href: '/' }],
   socialLinks: [{ label: 'GitHub', href: 'https://github.com/example' }],
 });
 ```
@@ -46,11 +42,10 @@ Set the canonical default in `astro.config.ts`, keeping its existing validation 
 `PUBLIC_SITE_URL` overrides that default for environment-specific builds; application code
 reads Astro’s resolved settings. Use the complete public URL. A GitHub Pages project site includes
 its repository path, for example `https://example.github.io/example-site`.
-Root-hosted and custom-domain sites use only their origin. The
-[GitHub Pages guide](../github-pages.md) explains each form.
+Root-hosted and custom-domain sites use only their origin.
 
 Keep `repository` in `owner/repository` form. An empty value is valid while a
-repository does not exist, but configure it before using the deployed CMS.
+repository does not exist.
 
 ## Replace identity assets
 
@@ -59,8 +54,7 @@ repository does not exist, but configure it before using the deployed CMS.
 - Change `site.socialImage` when the sharing image has a different path. An authored
   string is a logical public path. For an Astro-imported asset, pass the native imported
   value, not its `src` string; Astro already mounts that compiled asset URL.
-- Edit `src/pages/about.astro` and the homepage copy in
-  `src/pages/index.astro` to describe the project.
+- Edit the homepage copy in `src/pages/index.astro` to describe the project.
 
 Files under `public/` are copied to the production build without processing.
 Reference them with site-relative paths and use the path helpers already used
@@ -93,8 +87,7 @@ npm run quality:core
 npm run dev
 ```
 
-Inspect the homepage, the changed page, `/articles/`, and `/admin/` in the
-browser. Run the complete `npm run quality` gate before opening a pull request.
+Inspect the homepage and the changed page in the browser. Run the complete
+`npm run quality` gate before opening a pull request.
 
-Continue with [content and CMS editing](content-and-cms.md), then review
-[themes and accessibility](themes-and-accessibility.md).
+Continue with [themes and accessibility](themes-and-accessibility.md).

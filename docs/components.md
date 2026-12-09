@@ -106,6 +106,33 @@ inside the header block).
 </Section>
 ```
 
+## Hero
+
+A daisyUI `hero` band for the top of a page, named by its heading. It wraps
+its content in a `Container`-width `hero-content` row: the optional media
+first, then the heading, lead text and actions.
+
+| Prop           | Type                  | Default     | Notes                                                                                                |
+| -------------- | --------------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `id`           | `string`              |             | Required. The anchor (`top` on the home page); keep it stable.                                       |
+| `titleId`      | `string`              |             | Required. Id of the heading; the section's `aria-labelledby`.                                        |
+| `heading`      | `string`              |             | Required. The heading text and the section's accessible name.                                        |
+| `lead`         | `string`              |             | Paragraph under the heading                                                                          |
+| `headingLevel` | `1 \| 2`              | `1`         | Keep one `h1` per page                                                                               |
+| `surface`      | `'primary' \| 'base'` | `'primary'` | Green with `focus-ring-highlight` and `text-neutral-content` lead, or cream with a `text-muted` lead |
+| `class`        | `string`              |             | Extra classes on the `<section>`                                                                     |
+
+Slots: `media` (an image beside the text; hide it on small screens with
+classes), `actions` (call-to-action links in a wrapping row; left out when
+empty).
+
+```astro
+<Hero id="top" titleId="hero-title" heading="First impressions start at the curb." lead="Lawn mowing in Roswell.">
+  <Image slot="media" src={logo} alt="" class="hidden w-60 md:block" />
+  <LinkButton slot="actions" href={resolveSiteHref('/#quote')} variant="accent" size="lg">Request a proposal</LinkButton>
+</Hero>
+```
+
 ## Card
 
 A daisyUI `card` with `card-body`, named by its title heading.

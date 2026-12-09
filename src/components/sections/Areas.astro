@@ -1,0 +1,25 @@
+---
+import { getServiceAreas } from '../../content/areas';
+import { site } from '../../config/site';
+import Container from '../ui/Container.astro';
+
+const areas = await getServiceAreas();
+---
+
+<section id="areas" aria-labelledby="areas-title" class="focus-ring-highlight bg-primary py-16 text-primary-content">
+  <Container class="flex flex-wrap items-center gap-x-12 gap-y-6">
+    <div class="min-w-0 flex-[1_1_18rem] space-y-2">
+      <h2 id="areas-title" class="text-4xl font-bold">Where we work</h2>
+      <p class="text-lg text-neutral-content">
+        Based in {site.business.baseCity}, serving the communities around it.
+      </p>
+    </div>
+    <ul class="flex min-w-0 flex-[1_1_28rem] flex-wrap gap-2.5">
+      {
+        areas.map((area) => (
+          <li class="rounded-full border border-primary-content/40 px-4 py-2.5 font-semibold">{area.name}</li>
+        ))
+      }
+    </ul>
+  </Container>
+</section>

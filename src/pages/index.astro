@@ -1,4 +1,5 @@
 ---
+import Areas from '../components/sections/Areas.astro';
 import Plans from '../components/sections/Plans.astro';
 import Container from '../components/ui/Container.astro';
 import { site } from '../config/site';
@@ -12,4 +13,5 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="text-lg text-muted">{site.description}</p>
   </Container>
   <Plans />
+  <Areas />
 </BaseLayout>

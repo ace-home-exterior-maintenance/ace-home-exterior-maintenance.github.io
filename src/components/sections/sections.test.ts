@@ -52,7 +52,7 @@ vi.mock('../../content/entries', async () => {
   };
 });
 
-const field = (label: string, error?: string) => ({ label, ...(error && { error }) });
+const field = (label: string, error?: string) => ({ label, hint: `${label} hint`, ...(error && { error }) });
 
 beforeEach(() => {
   content.business = {
@@ -168,6 +168,7 @@ describe('sections render their copy from content', () => {
       'Edited prompt',
       'aria-label="Edited form"',
       'Edited name',
+      'Edited message hint',
       'data-error="Edited phone error"',
       'Weekly plan',
       'Edited other',

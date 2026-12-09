@@ -1,27 +1,28 @@
 ---
 import { getBusiness, getSection, getServiceAreas } from '../../content/entries';
 import { fillTemplate } from '../../lib/content/template';
-import Container from '../ui/Container.astro';
+import Section from '../ui/Section.astro';
 
 const business = await getBusiness();
 const copy = await getSection('areas');
 const areas = await getServiceAreas();
 ---
 
-<section id="areas" aria-labelledby="areas-title" class="focus-ring-highlight bg-primary py-16 text-primary-content">
-  <Container class="flex flex-wrap items-center gap-x-12 gap-y-6">
-    <div class="min-w-0 flex-[1_1_18rem] space-y-2">
-      <h2 id="areas-title" class="text-4xl font-bold">{copy.heading}</h2>
-      <p class="text-lg text-neutral-content">
-        {fillTemplate(copy.intro, business.placeholders)}
-      </p>
-    </div>
-    <ul class="flex min-w-0 flex-[1_1_28rem] flex-wrap gap-2.5">
-      {
-        areas.map((area) => (
-          <li class="rounded-full border border-primary-content/40 px-4 py-2.5 font-semibold">{area.name}</li>
-        ))
-      }
-    </ul>
-  </Container>
-</section>
+<Section
+  id="areas"
+  heading={copy.heading}
+  intro={fillTemplate(copy.intro, business.placeholders)}
+  surface="primary"
+  spacing="md"
+  headingSize="md"
+  containerClass="flex flex-wrap items-center gap-x-12 gap-y-6"
+  headerClass="min-w-0 flex-[1_1_18rem] space-y-2"
+>
+  <ul class="flex min-w-0 flex-[1_1_28rem] flex-wrap gap-2.5">
+    {
+      areas.map((area) => (
+        <li class="rounded-full border border-primary-content/40 px-4 py-2.5 font-semibold">{area.name}</li>
+      ))
+    }
+  </ul>
+</Section>

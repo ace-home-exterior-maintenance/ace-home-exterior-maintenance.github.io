@@ -26,6 +26,7 @@ export default defineConfig({
     'fontsource',
     'frontmatter',
     'GHSA',
+    'describedby',
     'labelledby',
     'lhci',
     'lighthouseci',

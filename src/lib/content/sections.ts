@@ -3,7 +3,7 @@ import { z } from 'astro/zod';
 import { text } from './shared';
 
 const link = z.object({ label: text, href: text });
-const quoteField = z.object({ label: text });
+const quoteField = z.object({ label: text, hint: text });
 const checkedQuoteField = quoteField.extend({ error: text });
 
 /**

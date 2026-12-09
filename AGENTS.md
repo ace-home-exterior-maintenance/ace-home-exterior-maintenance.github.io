@@ -58,7 +58,7 @@ There is no CMS, blog or client framework.
   `plans`, `areas`, `quote`) are linked from the navigation and other sections;
   keep them stable.
 - `src/components/ui/`: generic daisyUI components (`Button`, `LinkButton`,
-  `Section`, `Card`, `Badge`, `Collapse`, `Container`) that take props and slots only and
+  `Section`, `Hero`, `Card`, `Badge`, `Collapse`, `Container`) that take props and slots only and
   never import content or config. [docs/components.md](docs/components.md)
   catalogues their props and usage; add an entry and a container test for each
   new component.

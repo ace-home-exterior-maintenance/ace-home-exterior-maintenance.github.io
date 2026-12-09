@@ -106,6 +106,33 @@ inside the header block).
 </Section>
 ```
 
+## Hero
+
+A daisyUI `hero` band for the top of a page, named by its heading. It wraps
+its content in a `Container`-width `hero-content` row: the optional media
+first, then the heading, lead text and actions.
+
+| Prop           | Type                  | Default     | Notes                                                                                                |
+| -------------- | --------------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| `id`           | `string`              |             | Required. The anchor (`top` on the home page); keep it stable.                                       |
+| `titleId`      | `string`              |             | Required. Id of the heading; the section's `aria-labelledby`.                                        |
+| `heading`      | `string`              |             | Required. The heading text and the section's accessible name.                                        |
+| `lead`         | `string`              |             | Paragraph under the heading                                                                          |
+| `headingLevel` | `1 \| 2`              | `1`         | Keep one `h1` per page                                                                               |
+| `surface`      | `'primary' \| 'base'` | `'primary'` | Green with `focus-ring-highlight` and `text-neutral-content` lead, or cream with a `text-muted` lead |
+| `class`        | `string`              |             | Extra classes on the `<section>`                                                                     |
+
+Slots: `media` (an image beside the text; hide it on small screens with
+classes), `actions` (call-to-action links in a wrapping row; left out when
+empty).
+
+```astro
+<Hero id="top" titleId="hero-title" heading="First impressions start at the curb." lead="Lawn mowing in Roswell.">
+  <Image slot="media" src={logo} alt="" class="hidden w-60 md:block" />
+  <LinkButton slot="actions" href={resolveSiteHref('/#quote')} variant="accent" size="lg">Request a proposal</LinkButton>
+</Hero>
+```
+
 ## Card
 
 A daisyUI `card` with `card-body`, named by its title heading.
@@ -153,6 +180,43 @@ Slot: default (the label).
 
 ```astro
 <Badge class="font-bold">Most popular</Badge>
+```
+
+## FormField
+
+One form control with a visible label, a hint and an optional error message,
+on a daisyUI `fieldset` wrapper (a `<div>`, so a single control isn't an
+unnamed group). The label is a real `<label for>`, styled with daisyUI
+`label`. The control is described by `{id}-hint`, then `{id}-error` when it
+has an error message.
+
+| Prop           | Type                                 | Default   | Notes                                                                 |
+| -------------- | ------------------------------------ | --------- | --------------------------------------------------------------------- |
+| `id`           | `string`                             |           | Required. The control's id; hint and error ids derive from it.        |
+| `name`         | `string`                             |           | Required. The control's `name`                                        |
+| `label`        | `string`                             |           | Required. The visible label and accessible name                       |
+| `hint`         | `string`                             |           | Required. Help under the control, linked by `aria-describedby`        |
+| `control`      | `'input' \| 'select' \| 'textarea'`  | `'input'` | `input`, `select` or a three-row `textarea`, each `w-full`            |
+| `type`         | `'text' \| 'email' \| 'tel'`         | `'text'`  | Inputs only                                                           |
+| `options`      | `{ value: string; label: string }[]` | `[]`      | Selects only                                                          |
+| `errorMessage` | `string`                             |           | Kept in `data-error`; adds an empty `{id}-error` element for a script |
+| `class`        | `string`                             |           | Layout classes for the wrapper, such as `sm:col-span-2`               |
+
+Other input attributes (`required`, `pattern`, `autocomplete`, …) pass through
+to an input. The component shows no error by itself: a submit script checks
+each `[data-error]` control, sets `aria-invalid` and writes the message into
+`{id}-error`, as the quote form does.
+
+```astro
+<FormField
+  id="quote-phone"
+  name="phone"
+  type="tel"
+  label="Phone"
+  hint="We’ll call or text to set up a time."
+  errorMessage="Enter a phone number we can call."
+  required
+/>
 ```
 
 ## Collapse

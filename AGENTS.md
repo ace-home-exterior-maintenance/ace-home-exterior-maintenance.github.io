@@ -116,8 +116,8 @@ Run `npm run format` and `npm run lint` for every change. Then:
   `src/content/entries.ts` re-check entries with the `src/lib/` parsers, so
   blank text, duplicate orders or an unknown base city fail the build.
 - daisyUI emits CSS for component names that appear as plain words in markup.
-  `global.css` excludes unused ones (`collapse`, `diff`, `label`, `list`,
-  `loading`, `menu`, `range`, `status`, `steps`, `toggle`). Remove a name from
+  `global.css` excludes unused ones (`alert`, `diff`, `filter`, `list`,
+  `loading`, `range`, `status`, `steps`, `toggle`). Remove a name from
   `exclude` before using that component.
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses

@@ -167,7 +167,8 @@ test('the content manager saves formatted, valid entries in model field order', 
     });
   }
 
-  expect(githubRequests).toEqual([]);
+  // Sveltia may check the GitHub status page (blocked too); the saves never reach the GitHub API.
+  expect(githubRequests.filter((url) => new URL(url).hostname === 'api.github.com')).toEqual([]);
 });
 
 test('a formatting failure keeps the edit and the file, and Save can be retried', async ({ page, browserName }) => {

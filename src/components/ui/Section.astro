@@ -1,5 +1,5 @@
 ---
-import Container from './Container.astro';
+import Container, { type ContainerSize } from './Container.astro';
 
 interface Props {
   /** The section's anchor; the heading gets `{id}-title` and names the section. */
@@ -14,7 +14,7 @@ interface Props {
   headingSize?: 'md' | 'lg';
   /** `1` when the section is the page's main heading, such as on the 404 page. */
   headingLevel?: 1 | 2;
-  containerSize?: 'sm' | 'md' | 'lg';
+  containerSize?: ContainerSize;
   class?: string;
   containerClass?: string;
   headerClass?: string;

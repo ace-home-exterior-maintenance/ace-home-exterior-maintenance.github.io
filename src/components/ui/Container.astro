@@ -1,11 +1,13 @@
 ---
+export type ContainerSize = 'sm' | 'md' | 'lg';
+
 interface Props {
   class?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: ContainerSize;
 }
 
 const { class: className, size = 'lg' } = Astro.props;
-const widths = {
+const widths: Record<ContainerSize, string> = {
   sm: 'max-w-2xl',
   md: 'max-w-4xl',
   lg: 'max-w-5xl',

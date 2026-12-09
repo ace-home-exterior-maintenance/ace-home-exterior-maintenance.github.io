@@ -1,18 +1,21 @@
 ---
+type BadgeSize = 'sm' | 'md' | 'lg';
+type BadgeVariant = 'accent' | 'primary' | 'neutral' | 'outline';
+
 interface Props {
   class?: string;
-  size?: 'sm' | 'md' | 'lg';
-  variant?: 'accent' | 'primary' | 'neutral' | 'outline';
+  size?: BadgeSize;
+  variant?: BadgeVariant;
 }
 
 const { class: className, size = 'md', variant = 'accent' } = Astro.props;
-const variants = {
+const variants: Record<BadgeVariant, string> = {
   accent: 'badge-accent',
   primary: 'badge-primary',
   neutral: 'badge-neutral',
   outline: 'badge-outline',
 };
-const sizes = {
+const sizes: Record<BadgeSize, string> = {
   sm: 'badge-sm',
   md: 'badge-md',
   lg: 'badge-lg',

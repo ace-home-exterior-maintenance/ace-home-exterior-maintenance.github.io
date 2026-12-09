@@ -5,14 +5,18 @@ interface MenuItem {
   href: string;
 }
 
+type MenuDirection = 'vertical' | 'horizontal';
+type MenuSize = 'sm' | 'md' | 'lg';
+type MenuSurface = 'base' | 'primary';
+
 interface Props {
   /** Required: it names the navigation landmark. */
   label: string;
   items: readonly MenuItem[];
-  direction?: 'vertical' | 'horizontal';
-  size?: 'sm' | 'md' | 'lg';
+  direction?: MenuDirection;
+  size?: MenuSize;
   /** `primary` keeps link text, hover and focus light on a green surface. */
-  surface?: 'base' | 'primary';
+  surface?: MenuSurface;
   /** Classes for the `<nav>` landmark. */
   class?: string;
   /** Classes for the `menu` list. */
@@ -21,10 +25,10 @@ interface Props {
 
 const { label, items, direction = 'vertical', size = 'md', surface = 'base', class: className, listClass } = Astro.props;
 
-const directions = { vertical: 'menu-vertical', horizontal: 'menu-horizontal' };
-const sizes = { sm: 'menu-sm', md: 'menu-md', lg: 'menu-lg' };
+const directions: Record<MenuDirection, string> = { vertical: 'menu-vertical', horizontal: 'menu-horizontal' };
+const sizes: Record<MenuSize, string> = { sm: 'menu-sm', md: 'menu-md', lg: 'menu-lg' };
 // daisyUI tints a focused menu item with dark text, which is unreadable on green.
-const surfaces = {
+const surfaces: Record<MenuSurface, string> = {
   base: '',
   primary:
     'text-primary-content [&_a:focus-visible]:text-primary-content [&_a:focus-visible]:bg-primary-content/10 [&_a:hover]:bg-primary-content/10',

@@ -193,6 +193,24 @@ Slot: default (the label).
 <Badge class="font-bold">Most popular</Badge>
 ```
 
+## StepMarker
+
+A numbered green circle for a step in an ordered list, such as the "How it
+works" steps or the turf care rounds. It is `aria-hidden`: put it inside an
+`<ol>` item, which already announces the position.
+
+| Prop     | Type           | Default | Notes                         |
+| -------- | -------------- | ------- | ----------------------------- |
+| `number` | `number`       |         | Required. The step's position |
+| `size`   | `'sm' \| 'md'` | `'md'`  | `size-7 text-sm` or `size-10` |
+
+```astro
+<li class="flex items-start gap-4">
+  <StepMarker number={1} />
+  <p>We walk the property.</p>
+</li>
+```
+
 ## Navbar
 
 A daisyUI `navbar` with `navbar-start`, `navbar-center` and `navbar-end`

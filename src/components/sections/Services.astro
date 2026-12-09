@@ -6,6 +6,7 @@ import Card from '../ui/Card.astro';
 import Collapse from '../ui/Collapse.astro';
 import LinkButton from '../ui/LinkButton.astro';
 import Section from '../ui/Section.astro';
+import StepMarker from '../ui/StepMarker.astro';
 import ServiceIcon from './ServiceIcon.astro';
 
 const copy = await getSection('services');
@@ -89,9 +90,7 @@ const titleIdFor = (service: { order: number }) => `service-${service.order}-tit
               <ol class="grid gap-3 md:grid-cols-2" role="list">
                 {service.rounds.map((round, roundIndex) => (
                   <li class="flex items-start gap-3 rounded-field bg-base-100 px-4 py-3">
-                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-highlight">
-                      {roundIndex + 1}
-                    </span>
+                    <StepMarker number={roundIndex + 1} size="sm" />
                     <span class="space-y-0.5">
                       <span class="block text-sm font-bold text-gold">{round.dates}</span>
                       <span class="block">{round.treatment}</span>

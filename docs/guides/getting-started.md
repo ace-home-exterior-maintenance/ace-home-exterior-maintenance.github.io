@@ -90,10 +90,16 @@ with an `h2` that labels its `<section>`, then add one import and one tag to
 form submits. The form gets it as `data-mode`, and the inline script in
 `Quote.astro` calls the matching handler.
 
+The fields are defined once, in `quoteFields` in `src/lib/quote-form.ts`
+(name, label, control, type, autocomplete, whether it is required, and its
+validation pattern and message). `Quote.astro` renders the form from that list,
+and the `QuoteRequest` type, `collectQuoteRequest()` and the email body follow
+it, so adding a field means adding one entry.
+
 The only mode today is `fallback`. After client-side validation it builds a
-`mailto:` link with `buildQuoteMailto()` from `src/lib/quote-form.ts`, shows a
-status message saying nothing was sent automatically (with links to reopen the
-email and to call), and opens the email. Without JavaScript the form posts
+`mailto:` link with `buildQuoteMailto()`, shows a status message saying the
+request hasn't been sent yet and that the email app should open with the
+details (with links to call and to reopen the email), and opens the email. Without JavaScript the form posts
 plain text to the business email address.
 
 The service select lists the plans first, then services that have

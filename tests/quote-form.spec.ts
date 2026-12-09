@@ -111,8 +111,10 @@ test('a valid submission builds the pre-filled email and says it has not been se
   await form.getByRole('button', { name: 'Request my proposal' }).click();
 
   const status = form.getByRole('status');
-  await expect(status).toContainText('Your request has not been sent yet.');
-  await expect(status).not.toContainText(/\bwas sent\b/u);
+  await expect(status).toContainText('Your request hasn’t been sent yet.');
+  await expect(status).toContainText('Your email app should open with your details — send that email, or call us at');
+  // The page can't tell whether an email app opened, so it must not claim one did.
+  await expect(status).not.toContainText(/\bwas sent\b|\bwe opened\b/iu);
   await expect(status.getByRole('link', { name: 'open the email again' })).toHaveAttribute(
     'href',
     'mailto:hello@acehomeexterior.com?subject=Proposal%20request%3A%20Pressure%20washing&body=' +

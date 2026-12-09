@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { quoteFormMode } from '../config/quote-form';
-import { buildQuoteMailto, quoteServiceOptions } from './quote-form';
+import { buildQuoteMailto, collectQuoteRequest, quoteFields, quoteServiceOptions } from './quote-form';
 
 describe('quote form mode setting', () => {
   it('is the fallback mode until the Pages Function backend exists', () => {
@@ -39,6 +39,32 @@ describe('quote service options', () => {
         [{ order: 1, quoteService: { value: 'turf-care', label: 'Turf care program' } }],
       ),
     ).toThrow('turf-care');
+  });
+});
+
+describe('quote fields', () => {
+  it('lists the form fields in order with unique names', () => {
+    const names = quoteFields.map((field) => field.name);
+    expect(names).toEqual(['name', 'phone', 'email', 'address', 'service', 'message']);
+  });
+
+  it('gives every required field a validation message', () => {
+    for (const field of quoteFields.filter((candidate) => candidate.required)) {
+      expect(field).toHaveProperty('error');
+    }
+  });
+
+  it('collects a trimmed request with one value per field', () => {
+    const request = collectQuoteRequest((field) => `  ${field.name} value \n`);
+
+    expect(request).toEqual({
+      name: 'name value',
+      phone: 'phone value',
+      email: 'email value',
+      address: 'address value',
+      service: 'service value',
+      message: 'message value',
+    });
   });
 });
 

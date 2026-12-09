@@ -5,7 +5,7 @@ import { quoteFormMode } from '../../config/quote-form';
 import { site } from '../../config/site';
 import { parsePlans } from '../../lib/content/plans';
 import { parseServices } from '../../lib/content/services';
-import { quoteServiceOptions } from '../../lib/quote-form';
+import { quoteFields, quoteServiceOptions, type QuoteField } from '../../lib/quote-form';
 import Container from '../ui/Container.astro';
 
 const { email, phone, phoneHref } = site.business;
@@ -13,33 +13,7 @@ const options = quoteServiceOptions(
   parsePlans((await getCollection('plans')).map(({ data }) => data)),
   parseServices((await getCollection('services')).map(({ data }) => data)),
 );
-const nonBlank = '.*\\S.*';
-const fields = [
-  { id: 'name', label: 'Name', autocomplete: 'name', pattern: nonBlank, error: 'Enter your name.' },
-  {
-    id: 'phone',
-    label: 'Phone',
-    type: 'tel' as const,
-    autocomplete: 'tel',
-    pattern: '\\D*(\\d\\D*){10,}',
-    error: 'Enter a phone number we can call.',
-  },
-  {
-    id: 'email',
-    label: 'Email (optional)',
-    type: 'email' as const,
-    autocomplete: 'email',
-    optional: true,
-    error: 'Enter a valid email address, or leave it blank.',
-  },
-  {
-    id: 'address',
-    label: 'Street address',
-    autocomplete: 'street-address',
-    pattern: nonBlank,
-    error: 'Enter the property’s street address.',
-  },
-];
+const fields: readonly QuoteField[] = quoteFields;
 ---
 
 <section id="quote" aria-labelledby="quote-title" class="bg-base-200 py-16 sm:py-24">
@@ -64,45 +38,48 @@ const fields = [
       class="grid gap-4 rounded-box border border-base-300 bg-base-100 p-6 sm:grid-cols-2 sm:p-8"
     >
       {
-        fields.map((field) => (
-          <div class="grid content-start gap-1">
-            <label for={`quote-${field.id}`} class="font-semibold">
-              {field.label}
-            </label>
-            <input
-              id={`quote-${field.id}`}
-              name={field.id}
-              type={field.type ?? 'text'}
-              autocomplete={field.autocomplete}
-              required={!field.optional}
-              pattern={field.pattern}
-              aria-describedby={`quote-${field.id}-error`}
-              data-error={field.error}
-              class="input w-full"
-            />
-            <p id={`quote-${field.id}-error`} class="text-sm text-error" />
-          </div>
-        ))
+        fields.map((field) => {
+          const id = `quote-${field.name}`;
+          const errorId = `${id}-error`;
+          return (
+            <div class:list={['grid content-start gap-1', field.control !== 'input' && 'sm:col-span-2']}>
+              <label for={id} class="font-semibold">
+                {field.label}
+              </label>
+              {field.control === 'select' ? (
+                <select id={id} name={field.name} class="select w-full">
+                  {options.map((option) => (
+                    <option value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              ) : field.control === 'textarea' ? (
+                <textarea id={id} name={field.name} rows="3" class="textarea w-full"></textarea>
+              ) : (
+                <input
+                  id={id}
+                  name={field.name}
+                  type={field.type ?? 'text'}
+                  autocomplete={field.autocomplete}
+                  required={field.required}
+                  pattern={field.pattern}
+                  aria-describedby={field.error && errorId}
+                  data-error={field.error}
+                  class="input w-full"
+                />
+              )}
+              {field.error && <p id={errorId} class="text-sm text-error" />}
+            </div>
+          );
+        })
       }
-      <div class="grid gap-1 sm:col-span-2">
-        <label for="quote-service" class="font-semibold">Service</label>
-        <select id="quote-service" name="service" class="select w-full">
-          {options.map((option) => <option value={option.value}>{option.label}</option>)}
-        </select>
-      </div>
-      <div class="grid gap-1 sm:col-span-2">
-        <label for="quote-message" class="font-semibold">Anything we should know</label>
-        <textarea id="quote-message" name="message" rows="3" class="textarea w-full"></textarea>
-      </div>
       <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">Request my proposal</button>
       <p role="status" class="sm:col-span-2"></p>
     </form>
     <template id="quote-fallback">
       <span class="block rounded-field bg-base-200 p-4 font-semibold">
-        Your request has not been sent yet. We opened an email with your details: press send in your email app, or
-        <a class="link" data-mailto>open the email again</a>. You can also call <a href={phoneHref} class="link"
-          >{phone}</a
-        >.
+        Your request hasn’t been sent yet. Your email app should open with your details — send that email, or call us
+        at <a href={phoneHref} class="link">{phone}</a>. If it didn’t open,
+        <a class="link" data-mailto>open the email again</a>.
       </span>
     </template>
   </Container>
@@ -110,27 +87,25 @@ const fields = [
 
 <script>
   import type { QuoteFormMode } from '../../config/quote-form';
-  import { buildQuoteMailto } from '../../lib/quote-form';
+  import { buildQuoteMailto, collectQuoteRequest } from '../../lib/quote-form';
 
   const form = document.querySelector<HTMLFormElement>('#quote-form');
   if (form) {
     const status = form.querySelector('[role=status]')!;
     const select = form.elements.namedItem('service') as HTMLSelectElement;
-    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
     const wanted = new URLSearchParams(location.search).get('service');
     if ([...select.options].some((option) => option.value === wanted)) select.value = wanted!;
+
+    // Selects send the chosen option's visible label; other controls send their text.
+    const readField = ({ name }: { name: string }) => {
+      const control = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      return control instanceof HTMLSelectElement ? control.selectedOptions[0]!.text : control.value;
+    };
 
     // Each mode is one submit handler; add `pages-function` here when its backend exists.
     const submit: Record<QuoteFormMode, () => void> = {
       fallback: () => {
-        const href = buildQuoteMailto(form.dataset.email!, {
-          name: value('name'),
-          phone: value('phone'),
-          email: value('email'),
-          address: value('address'),
-          service: select.selectedOptions[0]!.text,
-          message: value('message'),
-        });
+        const href = buildQuoteMailto(form.dataset.email!, collectQuoteRequest(readField));
         const message = document.querySelector<HTMLTemplateElement>('#quote-fallback')!.content.cloneNode(true);
         (message as DocumentFragment).querySelector('[data-mailto]')!.setAttribute('href', href);
         status.replaceChildren(message);

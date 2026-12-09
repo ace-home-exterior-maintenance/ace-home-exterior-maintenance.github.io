@@ -77,9 +77,11 @@ Fonts are about 89 KB of the page's roughly 123 KB transfer, against a
 daisyUI is configured in `src/styles/global.css` with `themes: false` and an
 `exclude` list. daisyUI emits CSS for any component whose name appears as a
 plain word in markup (for example `role="list"` or `loading="lazy"`), so unused
-components are excluded: `collapse`, `diff`, `label`, `list`, `loading`,
-`menu`, `range`, `status`, `steps` and `toggle`. Remove a name from the list
-before using that component.
+components are excluded: `alert`, `diff`, `filter`, `list`, `loading`,
+`range`, `status`, `steps` and `toggle`. To adopt one, remove its name from the
+list, wrap it in a `ui` component with an entry in the
+[component catalogue](../components.md), and record the transfer size it adds
+against the [performance budget](../performance-budget.md).
 
 ## Layout semantics
 
@@ -89,8 +91,11 @@ before using that component.
 - Do not add a second `main` landmark inside the layout.
 - Use real links and buttons rather than clickable generic elements.
 - Keep the skip link, visible focus states and named navigation.
-- Use `src/components/ui/Container.astro` for content width before creating a
-  variant.
+- Build sections from the `ui` components, which carry these semantics: an
+  accessible name a component needs is a required prop. Use `Container` for
+  content width before creating a variant.
+- Keep disclosures on native `<details>` (`Dropdown`, `Collapse`), so they work
+  by keyboard and without JavaScript.
 
 ## Review accessibility
 

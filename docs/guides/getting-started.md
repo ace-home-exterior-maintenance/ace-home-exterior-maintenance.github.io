@@ -29,7 +29,9 @@ file or field fails the build. The models list fields only; stricter rules
 rules live in `src/lib/content/` and `src/lib/service-areas.ts`, and the
 accessors in `src/content/entries.ts` (`getBusiness()`, `getSection()`,
 `getServices()`, `getPlans()`, `getProcessSteps()`, `getServiceAreas()`)
-apply them when a component reads content.
+apply them when a component reads content. The owner edits the same files in
+the CMS at `/admin/`; [editing content](../editing-content.md) maps each part
+of the page to its collection, file and CMS screen.
 
 | Collection      | Files                                | Used by                                        |
 | --------------- | ------------------------------------ | ---------------------------------------------- |
@@ -80,7 +82,7 @@ inside `BaseLayout`, in this order:
 1. `Hero.astro` (`#top`): the page's only `h1`, the "Request a proposal" link,
    the phone link and the trust strip.
 2. `Services.astro` (`#services`): the featured mowing card, the other service
-   cards and the turf care rounds panel, opened by a disclosure button.
+   cards and the turf care rounds in a `Collapse` (a native `<details>`).
    `ServiceIcon.astro` draws the icons.
 3. `Plans.astro` (`#plans`): plan cards and the process steps.
 4. `Areas.astro` (`#areas`): the green "Where we work" band.
@@ -88,9 +90,19 @@ inside `BaseLayout`, in this order:
 
 The header and footer come from `src/components/navigation/`. The section ids
 are linked from the navigation, plan buttons and the turf care panel, so keep
-them stable. To add a section, create a component in `src/components/sections/`
-with an `h2` that labels its `<section>`, then add one import and one tag to
-`index.astro`.
+them stable. Sections are built from the `ui` library (`Section`, `Hero`,
+`Card`, `Badge`, `Collapse`, `FormField` and others; see the
+[component catalogue](../components.md)) and take every word from content. To
+add a section:
+
+1. add a named file and its fields to `sectionsModel` in
+   `src/config/content-models/sections.ts`, and write
+   `src/content/sections/<name>.md`;
+2. create a component in `src/components/sections/` that reads it with
+   `getSection('<name>')` and wraps its body in `Section`, which labels the
+   `<section>` with its `h2`;
+3. add one import and one tag to `index.astro`; and
+4. add the section to [editing content](../editing-content.md).
 
 ## Quote form
 

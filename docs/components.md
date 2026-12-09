@@ -15,7 +15,9 @@ Rules for every `ui` component:
   classes for something a variant covers.
 - An accessible name the component needs is a required prop.
 - Each component has an Astro container test next to it
-  (`Name.test.ts`) and an entry here.
+  (`Name.test.ts`) and an entry here: a `## Name` heading, a props table and
+  an `astro` example. `catalogue.test.ts` fails the unit tests when a
+  component has no entry or an entry names no component.
 - Adopting a daisyUI component that is in the `exclude` list in
   `src/styles/global.css` means removing it from that list in the same change
   and recording the transfer size it adds in the pull request.
@@ -271,12 +273,14 @@ grid and sets `0.875rem` text; add `text-base` to keep body-size text.
 Slots: default (the columns), `bottom` (a full-width `text-sm` row, such as
 the copyright line; left out when empty).
 
-````astro
+```astro
 <Footer class="gap-8 py-10 text-base md:grid-cols-[1fr_auto]">
   <div>…brand…</div>
   <div>…contact…</div>
   <Fragment slot="bottom">© 2026 Ace Home Exterior Maintenance</Fragment>
 </Footer>
+```
+
 ## FormField
 
 One form control with a visible label, a hint and an optional error message,
@@ -312,7 +316,7 @@ each `[data-error]` control, sets `aria-invalid` and writes the message into
   errorMessage="Enter a phone number we can call."
   required
 />
-````
+```
 
 ## Collapse
 

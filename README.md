@@ -8,8 +8,9 @@ areas, a quote form and a footer) plus a custom 404 page.
 
 The project started from a Forge (Astro) scaffold and keeps Forge's quality
 checks and Cloudflare Pages deployment. It is a static Astro site using
-TypeScript, Tailwind CSS v4 and daisyUI. All business content lives in typed
-Astro content collections and config files.
+TypeScript, Tailwind CSS v4 and daisyUI. All copy and business details live in
+typed Astro content collections, which the owner edits in Sveltia CMS at
+`/admin/`; every save opens a pull request.
 
 Use Node 22.23.4+, 24.15.0+ or 26.x with npm 10.9 or 11 (CI uses Node 26).
 Install with `npm ci` and run every command from the repository root. No global
@@ -19,6 +20,11 @@ tools are needed.
 
 - [AGENTS.md](AGENTS.md): conventions, where to edit and which checks to run for
   each kind of change.
+- [Editing content](docs/editing-content.md): how the owner signs in to the CMS
+  at `/admin/`, where each part of the page is edited, and how saves are
+  reviewed, published and undone.
+- [Component catalogue](docs/components.md): the `ui` components, their props
+  and examples.
 - [Getting started and site content](docs/guides/getting-started.md): local
   development, business details, content collections, sections and the quote
   form.
@@ -40,6 +46,7 @@ tools are needed.
 | `src/config/content-models/`   | One content-model definition per collection; `content.config.ts` uses them.    |
 | `src/content/`                 | All copy and business details, as Markdown frontmatter, one file per entry.    |
 | `src/lib/`                     | Schemas and pure helpers, unit-tested at 100% coverage.                        |
+| `src/components/ui/`           | Generic daisyUI components the sections are built from; see the catalogue.     |
 | `src/components/sections/`     | Landing-page sections: `Hero`, `Services`, `Plans`, `Areas`, `Quote`.          |
 | `src/components/navigation/`   | `Header.astro` and `Footer.astro`.                                             |
 | `src/components/seo/`          | Meta tags and `LandscapingBusiness` JSON-LD.                                   |
@@ -47,7 +54,8 @@ tools are needed.
 | `src/themes/site-theme.ts`     | The single light `ace` daisyUI theme.                                          |
 | `src/styles/global.css`        | Font imports, Tailwind and daisyUI setup, global styles.                       |
 | `src/assets/`                  | The logo and the build-time icon and social card generator.                    |
-| `src/pages/`                   | Home, 404, generated PNG icons, `robots.txt` and the web manifest.             |
+| `src/pages/`                   | Home, 404, the CMS at `admin/`, icons, `robots.txt` and the web manifest.      |
+| `src/integrations/sveltia/`    | The Sveltia CMS configuration, built from the content models.                  |
 | `scripts/`                     | Build-output validator and Lighthouse runner.                                  |
 | `tests/`                       | Playwright browser, accessibility and SEO tests; `tests/smoke/` for live site. |
 

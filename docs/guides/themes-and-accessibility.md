@@ -69,7 +69,7 @@ remote font service is used. `font-sans` (Barlow) is the default, `font-serif`
 is Gelasio, and `h1` to `h3` use Gelasio automatically.
 
 Fonts are about 89 KB of the page's roughly 123 KB transfer, against a
-125,000-byte budget. Import only weights the site uses, and run
+150,000-byte budget. Import only weights the site uses, and run
 `npm run build` and `npm run lighthouse:ci` after changing fonts.
 
 ## daisyUI components

@@ -20,6 +20,7 @@ export default getViteConfig({
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tests/support/**/*.test.ts'],
     coverage: {
       include: [
+        'src/components/ui/**/*.ts',
         'src/config/**/*.ts',
         'src/content.config.ts',
         'src/integrations/**/*.ts',

@@ -87,7 +87,10 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
 - `src/assets/ace-logo.png`: the logo. The favicon, touch icon, manifest icons
   and social card are generated from it by `src/assets/brand-images.ts`.
 - Pure logic (schemas, sorting, quote-form helpers) goes in `src/lib/` with
-  unit tests; coverage there must stay at 100%.
+  unit tests; coverage there must stay at 100%. The exception is logic private
+  to the `ui` library, such as `button-classes.ts`: it stays in
+  `src/components/ui/` because `ui` components import nothing outside that
+  folder, and the same 100% coverage applies to its `.ts` files.
 
 Let `npm run build` generate `dist/` from source. Don't edit `dist/`.
 

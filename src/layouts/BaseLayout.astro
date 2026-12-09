@@ -27,12 +27,6 @@ const { title, description, canonicalPath, noindex } = Astro.props;
     <slot name="head" />
   </head>
   <body class="flex flex-col">
-    <a
-      href="#main-content"
-      class="btn btn-primary btn-sm sr-only opacity-0 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:opacity-100"
-    >
-      Skip to content
-    </a>
     <Header />
     <main id="main-content" class="flex-1" tabindex="-1">
       <slot />

@@ -8,8 +8,8 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
 [docs/editing-content.md](docs/editing-content.md) is the owner's guide to it.
 
 - Compose pages with [BaseLayout.astro](src/layouts/BaseLayout.astro). It owns
-  the document shell, header, footer, skip link and metadata; never add another
-  `main` landmark.
+  the document shell, header (which starts with the skip link), footer and
+  metadata; never add another `main` landmark.
 - Build sections from the `ui` components in `src/components/ui/` (see the
   [component catalogue](docs/components.md)) before writing new markup or CSS.
 - All copy and business details are content: Markdown frontmatter files in

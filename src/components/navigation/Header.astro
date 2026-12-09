@@ -15,6 +15,13 @@ const header = await getSection('header');
 const links = header.navigation.map((item) => ({ ...item, href: resolveSiteHref(item.href) }));
 ---
 
+<LinkButton
+  href="#main-content"
+  size="sm"
+  class="sr-only opacity-0 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:opacity-100"
+>
+  {header.skipLinkLabel}
+</LinkButton>
 <header class="bg-primary text-primary-content focus-ring-highlight">
   <Container>
     <Navbar class="gap-3 px-0 py-3 sm:gap-6" startClass="w-auto shrink-0" endClass="w-auto flex-1 gap-3 sm:gap-6">

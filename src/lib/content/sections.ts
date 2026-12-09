@@ -17,6 +17,7 @@ const sectionSchemas = {
     primaryNavigationLabel: text,
     mobileNavigationLabel: text,
     menuLabel: text,
+    skipLinkLabel: text,
   }),
   hero: z.object({
     heading: text,
@@ -52,7 +53,8 @@ const sectionSchemas = {
     otherOptionLabel: text,
     submitLabel: text,
     fallbackMessage: text,
-    fallbackRetryPrompt: text,
+    // The retry link sits inside the sentence, so editors control its punctuation.
+    fallbackRetryPrompt: text.refine((value) => value.includes('{retryLink}'), 'Use {retryLink} for the retry link.'),
     fallbackRetryLabel: text,
   }),
   footer: z.object({ areasSummary: text, copyright: text }),

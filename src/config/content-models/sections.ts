@@ -43,6 +43,7 @@ export const sectionsModel = defineModel({
         primaryNavigationLabel: copy('Navigation name', 'Read by screen readers on larger screens.'),
         mobileNavigationLabel: copy('Phone navigation name', 'Read by screen readers on phones.'),
         menuLabel: copy('Menu button label', 'Read by screen readers on phones.'),
+        skipLinkLabel: copy('Skip link', 'Shown to keyboard users before the header; jumps to the page content.'),
       },
     },
     {
@@ -101,7 +102,7 @@ export const sectionsModel = defineModel({
         otherOptionLabel: copy('Last service option'),
         submitLabel: copy('Submit button'),
         fallbackMessage: copy('Not sent yet message', 'Use {phone} for the phone link.'),
-        fallbackRetryPrompt: copy('Retry prompt'),
+        fallbackRetryPrompt: copy('Retry prompt', 'Use {retryLink} for the retry link.'),
         fallbackRetryLabel: copy('Retry link'),
       },
     },

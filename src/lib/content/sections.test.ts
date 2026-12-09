@@ -20,7 +20,7 @@ const quote = {
   otherOptionLabel: 'Something else',
   submitLabel: 'Request my proposal',
   fallbackMessage: 'Not sent yet; call {phone}.',
-  fallbackRetryPrompt: 'If it didn’t open,',
+  fallbackRetryPrompt: 'If it didn’t open, {retryLink}.',
   fallbackRetryLabel: 'open the email again',
 };
 
@@ -29,6 +29,7 @@ const header = {
   primaryNavigationLabel: 'Primary navigation',
   mobileNavigationLabel: 'Mobile navigation',
   menuLabel: 'Menu',
+  skipLinkLabel: 'Skip to content',
 };
 
 const notFound = {
@@ -63,6 +64,10 @@ describe('section copy', () => {
     expect(parseSection('header', header).mobileNavigationLabel).toBe('Mobile navigation');
   });
 
+  it('parses the header’s skip link text', () => {
+    expect(parseSection('header', header).skipLinkLabel).toBe('Skip to content');
+  });
+
   it('parses the missing-page copy', () => {
     expect(parseSection('not-found', notFound).action).toEqual({ label: 'Return home', href: '/' });
   });
@@ -79,6 +84,12 @@ describe('section copy', () => {
     ],
     ['a header without a mobile navigation name', 'header', { ...header, mobileNavigationLabel: '' }],
     ['missing-page copy without a page title', 'not-found', { ...notFound, title: undefined }],
+    [
+      'a retry prompt without its {retryLink} placeholder',
+      'quote',
+      { ...quote, fallbackRetryPrompt: 'If it didn’t open,' },
+    ],
+    ['a header without skip link text', 'header', { ...header, skipLinkLabel: ' ' }],
     ['a quote field without a hint', 'quote', { ...quote, fields: { ...quote.fields, service: { label: 'Service' } } }],
   ] as const)('rejects %s', (_label, name, data) => {
     expect(() => parseSection(name, data)).toThrow();

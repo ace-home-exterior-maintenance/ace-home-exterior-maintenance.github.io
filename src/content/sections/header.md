@@ -11,4 +11,5 @@ navigation:
 primaryNavigationLabel: Primary navigation
 mobileNavigationLabel: Mobile navigation
 menuLabel: Menu
+skipLinkLabel: Skip to content
 ---

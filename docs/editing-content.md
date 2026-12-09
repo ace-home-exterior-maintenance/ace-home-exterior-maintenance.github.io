@@ -49,7 +49,7 @@ card or list item, and their **Order** field sets the position on the page
 | Part of the page                                                     | Content manager                                  | File                                  |
 | -------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------- |
 | Business name, phone, email, base city, browser tab and search text  | **Business**, then **Business details**          | `src/content/business.md`             |
-| Header: navigation links and the phone menu's labels                 | **Page sections**, then **Header**               | `src/content/sections/header.md`      |
+| Header: navigation links, the phone menu's labels and the skip link  | **Page sections**, then **Header**               | `src/content/sections/header.md`      |
 | Hero (top band): heading, intro, button, call link and promises      | **Page sections**, then **Hero**                 | `src/content/sections/hero.md`        |
 | Services heading, the main service's eyebrow and the rounds button   | **Page sections**, then **Services**             | `src/content/sections/services.md`    |
 | Each service card, the turf care details and its rounds              | **Services**, one entry per service              | `src/content/services/<name>.md`      |
@@ -67,7 +67,7 @@ Some things to know about particular fields:
 - **Placeholders.** Text may contain `{name}`, `{phone}`, `{email}`,
   `{baseCity}`, `{region}`, `{nearbyAreas}` and `{otherAreas}`, which the site
   fills in from the business details and service areas. Some fields also take
-  `{count}`, `{plan}` or `{year}`; the help under the field says so. Type them
+  `{count}`, `{plan}`, `{year}` or `{retryLink}`; the help under the field says so. Type them
   exactly, braces included. An unknown placeholder fails the checks.
 - **Base city** picks one of the service areas. The site uses it for the
   "Based in" line and to build `{nearbyAreas}`.
@@ -81,6 +81,12 @@ Some things to know about particular fields:
   value** is the option the plan's button selects in the quote form, for
   example `weekly-mowing`; changing it changes links people may have saved.
 - Links (**Link** fields) are page paths such as `/#plans` or `/#quote`.
+- **Retry prompt** is the sentence that holds the quote form's retry link;
+  `{retryLink}` marks where the **Retry link** text goes, so the sentence's
+  punctuation is yours.
+- The email the quote form opens (its subject and the field names in its body)
+  is set in code, not in the content manager, so the messages the business
+  receives keep the same shape.
 
 New services, plans, steps and areas get their file name from their title or
 name. A new service or plan appears on the page in the position its **Order**

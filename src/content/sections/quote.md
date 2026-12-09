@@ -31,6 +31,6 @@ planOptionLabel: '{plan} mowing'
 otherOptionLabel: Something else
 submitLabel: Request my proposal
 fallbackMessage: Your request hasn’t been sent yet. Your email app should open with your details — send that email, or call us at {phone}.
-fallbackRetryPrompt: If it didn’t open,
+fallbackRetryPrompt: If it didn’t open, {retryLink}.
 fallbackRetryLabel: open the email again
 ---

@@ -70,6 +70,7 @@ beforeEach(() => {
       primaryNavigationLabel: 'Edited primary',
       mobileNavigationLabel: 'Edited mobile',
       menuLabel: 'Edited menu',
+      skipLinkLabel: 'Edited skip',
     },
     hero: {
       heading: 'Edited heading',
@@ -111,7 +112,7 @@ beforeEach(() => {
       otherOptionLabel: 'Edited other',
       submitLabel: 'Edited submit',
       fallbackMessage: 'Edited fallback, call {phone}.',
-      fallbackRetryPrompt: 'Edited retry prompt',
+      fallbackRetryPrompt: 'Edited retry prompt {retryLink}!',
       fallbackRetryLabel: 'edited retry',
     },
     footer: { areasSummary: 'Based in {baseCity}, also {otherAreas}.', copyright: '(c) {year} {name}' },
@@ -141,6 +142,11 @@ describe('sections render their copy from content', () => {
     expect(html).not.toContain('aria-expanded');
     expect(html).toContain('alt="Edited Lawn Co"');
     expect(html).toContain('href="tel:4045550199"');
+  });
+
+  it('the header starts with the skip link', async () => {
+    const html = await render(Header);
+    expect(html).toMatch(/^<a href="#main-content"[^>]*>Edited skip<\/a>\s*<header/u);
   });
 
   it('the hero', async () => {
@@ -194,12 +200,15 @@ describe('sections render their copy from content', () => {
       'Edited submit',
       'Edited fallback, call',
       '>404-555-0199</a>',
-      'Edited retry prompt',
-      'edited retry',
       'mailto:edited@example.com',
     ]) {
       expect(html).toContain(text);
     }
+  });
+
+  it('the quote form’s retry link, inside its sentence', async () => {
+    const html = await render(Quote);
+    expect(html).toMatch(/Edited retry prompt <a class="link" data-mailto>edited retry<\/a>!/u);
   });
 
   it('the footer', async () => {

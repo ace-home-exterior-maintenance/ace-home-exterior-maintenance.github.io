@@ -3,8 +3,9 @@ import { quoteFormMode } from '../../config/quote-form';
 import { getBusiness, getPlans, getSection, getServices } from '../../content/entries';
 import { templateParts } from '../../lib/content/template';
 import { quoteFields, quoteServiceOptions, type QuoteField } from '../../lib/quote-form';
-import Container from '../ui/Container.astro';
+import Button from '../ui/Button.astro';
 import FormField from '../ui/FormField.astro';
+import Section from '../ui/Section.astro';
 
 const business = await getBusiness();
 const { email, phone, phoneHref } = business;
@@ -20,71 +21,85 @@ const fields = (quoteFields as readonly QuoteField[]).map((field) => {
   return { ...field, label: fieldCopy.label, hint: fieldCopy.hint, error: field.checked && fieldCopy.error };
 });
 const fallbackMessage = templateParts(copy.fallbackMessage, business.placeholders);
+// The prompt is a sentence with the link in it, such as `If it didn’t open, {retryLink}.`
+const retryPrompt = templateParts(copy.fallbackRetryPrompt, { retryLink: copy.fallbackRetryLabel });
 ---
 
-<section id="quote" aria-labelledby="quote-title" class="bg-base-200 py-16 sm:py-24">
-  <Container class="grid gap-10 md:grid-cols-[2fr_3fr] md:gap-16">
-    <div class="space-y-4">
-      <p class="font-bold text-gold">{copy.eyebrow}</p>
-      <h2 id="quote-title" class="text-4xl font-bold sm:text-5xl">{copy.heading}</h2>
-      <p class="text-lg text-muted">{copy.intro}</p>
-      <p class="text-lg">{copy.contactPrompt}</p>
-      <a href={phoneHref} class="block font-serif text-3xl font-bold">{phone}</a>
-      <a href={`mailto:${email}`} class="link text-lg">{email}</a>
-    </div>
+<Section
+  id="quote"
+  eyebrow={copy.eyebrow}
+  heading={copy.heading}
+  intro={copy.intro}
+  surface="sage"
+  containerClass="grid gap-10 md:grid-cols-[2fr_3fr] md:gap-16"
+  headerClass="space-y-4"
+>
+  <Fragment slot="header">
+    <p class="text-lg">{copy.contactPrompt}</p>
+    <a href={phoneHref} class="block font-serif text-3xl font-bold">{phone}</a>
+    <a href={`mailto:${email}`} class="link text-lg">{email}</a>
+  </Fragment>
 
-    <form
-      id="quote-form"
-      aria-label={copy.formLabel}
-      action={`mailto:${email}`}
-      method="post"
-      enctype="text/plain"
-      data-mode={quoteFormMode}
-      data-email={email}
-      class="grid gap-4 rounded-box border border-base-300 bg-base-100 p-6 sm:grid-cols-2 sm:p-8"
-    >
+  <form
+    id="quote-form"
+    aria-label={copy.formLabel}
+    action={`mailto:${email}`}
+    method="post"
+    enctype="text/plain"
+    data-mode={quoteFormMode}
+    data-email={email}
+    class="grid gap-4 rounded-box border border-base-300 bg-base-100 p-6 sm:grid-cols-2 sm:p-8"
+  >
+    {
+      fields.map((field) => (
+        <FormField
+          id={`quote-${field.name}`}
+          name={field.name}
+          label={field.label}
+          hint={field.hint}
+          control={field.control}
+          type={field.type}
+          options={options}
+          autocomplete={field.autocomplete}
+          required={field.required}
+          pattern={field.pattern}
+          errorMessage={field.error || undefined}
+          class={field.control === 'input' ? undefined : 'sm:col-span-2'}
+        />
+      ))
+    }
+    <Button type="submit" size="lg" class="sm:col-span-2">{copy.submitLabel}</Button>
+    <p role="status" class="sm:col-span-2"></p>
+  </form>
+  <template id="quote-fallback">
+    <span class="block rounded-field bg-base-200 p-4 font-semibold">
       {
-        fields.map((field) => (
-          <FormField
-            id={`quote-${field.name}`}
-            name={field.name}
-            label={field.label}
-            hint={field.hint}
-            control={field.control}
-            type={field.type}
-            options={options}
-            autocomplete={field.autocomplete}
-            required={field.required}
-            pattern={field.pattern}
-            errorMessage={field.error || undefined}
-            class={field.control === 'input' ? undefined : 'sm:col-span-2'}
-          />
-        ))
+        fallbackMessage.map((part) =>
+          typeof part === 'string' ? (
+            part
+          ) : part.name === 'phone' ? (
+            <a href={phoneHref} class="link">
+              {part.value}
+            </a>
+          ) : (
+            part.value
+          ),
+        )
+      }{' '}
+      {
+        retryPrompt.map((part) =>
+          typeof part === 'string' ? (
+            part
+          ) : (
+            <a class="link" data-mailto>
+              {part.value}
+            </a>
+          ),
+        )
       }
-      <button type="submit" class="btn btn-lg btn-primary sm:col-span-2">{copy.submitLabel}</button>
-      <p role="status" class="sm:col-span-2"></p>
-    </form>
-    <template id="quote-fallback">
-      <span class="block rounded-field bg-base-200 p-4 font-semibold">
-        {
-          fallbackMessage.map((part) =>
-            typeof part === 'string' ? (
-              part
-            ) : part.name === 'phone' ? (
-              <a href={phoneHref} class="link">
-                {part.value}
-              </a>
-            ) : (
-              part.value
-            ),
-          )
-        }{' '}
-        {copy.fallbackRetryPrompt}
-        <a class="link" data-mailto>{copy.fallbackRetryLabel}</a>.
-      </span>
-    </template>
-  </Container>
-</section>
+    </span>
+  </template>
+</Section>
 
 <script>
   import type { QuoteFormMode } from '../../config/quote-form';

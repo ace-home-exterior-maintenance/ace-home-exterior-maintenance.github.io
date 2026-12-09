@@ -1,0 +1,56 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  /** The section's anchor; the heading gets `{id}-title` and names the section. */
+  id: string;
+  /** Required: it is the section's accessible name. */
+  heading: string;
+  eyebrow?: string;
+  intro?: string;
+  /** `base` is the cream page, `sage` the alternate band, `primary` the green band. */
+  surface?: 'base' | 'sage' | 'primary';
+  spacing?: 'md' | 'lg';
+  headingSize?: 'md' | 'lg';
+  containerSize?: 'sm' | 'md' | 'lg';
+  class?: string;
+  containerClass?: string;
+  headerClass?: string;
+}
+
+const {
+  id,
+  heading,
+  eyebrow,
+  intro,
+  surface = 'base',
+  spacing = 'lg',
+  headingSize = 'lg',
+  containerSize = 'lg',
+  class: className,
+  containerClass = 'space-y-8',
+  headerClass = 'max-w-2xl space-y-3',
+} = Astro.props;
+
+const headingId = `${id}-title`;
+const onGreen = surface === 'primary';
+const surfaces = {
+  base: '',
+  sage: 'bg-base-200',
+  primary: 'bg-primary text-primary-content focus-ring-highlight',
+};
+const spacings = { md: 'py-16', lg: 'py-16 sm:py-24' };
+const headingSizes = { md: 'text-4xl font-bold', lg: 'text-4xl font-bold sm:text-5xl' };
+---
+
+<section id={id} aria-labelledby={headingId} class:list={[surfaces[surface], spacings[spacing], className]}>
+  <Container size={containerSize} class={containerClass}>
+    <div class={headerClass}>
+      {eyebrow && <p class:list={['font-bold', onGreen ? 'text-highlight' : 'text-gold']}>{eyebrow}</p>}
+      <h2 id={headingId} class={headingSizes[headingSize]}>{heading}</h2>
+      {intro && <p class:list={['text-lg', onGreen ? 'text-neutral-content' : 'text-muted']}>{intro}</p>}
+      <slot name="header" />
+    </div>
+    <slot />
+  </Container>
+</section>

@@ -130,7 +130,7 @@ export const site = defineSiteConfig({
   description:
     'Weekly and biweekly lawn mowing, turf care and exterior cleaning for homes and businesses in ' +
     `${nearbyAreasPhrase(areas)}.`,
-  url: 'https://acehomeexterior.com',
+  url: 'https://www.acehomeexterior.com',
   business: {
     phone: '770-715-9157',
     // TODO: confirm the business email address; the mock-up does not list one.

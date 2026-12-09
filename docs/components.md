@@ -177,3 +177,40 @@ Slot: default (the label).
 ```astro
 <Badge class="font-bold">Most popular</Badge>
 ```
+
+## FormField
+
+One form control with a visible label, a hint and an optional error message,
+on a daisyUI `fieldset` wrapper (a `<div>`, so a single control isn't an
+unnamed group). The label is a real `<label for>`, styled with daisyUI
+`label`. The control is described by `{id}-hint`, then `{id}-error` when it
+has an error message.
+
+| Prop           | Type                                 | Default   | Notes                                                                 |
+| -------------- | ------------------------------------ | --------- | --------------------------------------------------------------------- |
+| `id`           | `string`                             |           | Required. The control's id; hint and error ids derive from it.        |
+| `name`         | `string`                             |           | Required. The control's `name`                                        |
+| `label`        | `string`                             |           | Required. The visible label and accessible name                       |
+| `hint`         | `string`                             |           | Required. Help under the control, linked by `aria-describedby`        |
+| `control`      | `'input' \| 'select' \| 'textarea'`  | `'input'` | `input`, `select` or a three-row `textarea`, each `w-full`            |
+| `type`         | `'text' \| 'email' \| 'tel'`         | `'text'`  | Inputs only                                                           |
+| `options`      | `{ value: string; label: string }[]` | `[]`      | Selects only                                                          |
+| `errorMessage` | `string`                             |           | Kept in `data-error`; adds an empty `{id}-error` element for a script |
+| `class`        | `string`                             |           | Layout classes for the wrapper, such as `sm:col-span-2`               |
+
+Other input attributes (`required`, `pattern`, `autocomplete`, …) pass through
+to an input. The component shows no error by itself: a submit script checks
+each `[data-error]` control, sets `aria-invalid` and writes the message into
+`{id}-error`, as the quote form does.
+
+```astro
+<FormField
+  id="quote-phone"
+  name="phone"
+  type="tel"
+  label="Phone"
+  hint="We’ll call or text to set up a time."
+  errorMessage="Enter a phone number we can call."
+  required
+/>
+```

@@ -11,7 +11,11 @@ const quoteField = (label: string, withError = false) => ({
   kind: 'object' as const,
   label,
   required: true,
-  fields: defineFields([['label', copy('Label')], ...(withError ? ([['error', copy('Error message')]] as const) : [])]),
+  fields: defineFields([
+    ['label', copy('Label')],
+    ['hint', copy('Hint', 'Help shown under the field.')],
+    ...(withError ? ([['error', copy('Error message')]] as const) : []),
+  ]),
 });
 
 const file = (name: string, label: string) => ({ name, label, path: `src/content/sections/${name}.md` });

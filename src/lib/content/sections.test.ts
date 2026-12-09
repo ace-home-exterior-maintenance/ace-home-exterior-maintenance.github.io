@@ -9,12 +9,12 @@ const quote = {
   contactPrompt: 'Prefer to call?',
   formLabel: 'Proposal request',
   fields: {
-    name: { label: 'Name', error: 'Enter your name.' },
-    phone: { label: 'Phone', error: 'Enter a phone number.' },
-    email: { label: 'Email (optional)', error: 'Enter a valid email.' },
-    address: { label: 'Street address', error: 'Enter the address.' },
-    service: { label: 'Service' },
-    message: { label: 'Anything we should know' },
+    name: { label: 'Name', hint: 'Who to ask for.', error: 'Enter your name.' },
+    phone: { label: 'Phone', hint: 'We call to book.', error: 'Enter a phone number.' },
+    email: { label: 'Email (optional)', hint: 'For the proposal.', error: 'Enter a valid email.' },
+    address: { label: 'Street address', hint: 'The property.', error: 'Enter the address.' },
+    service: { label: 'Service', hint: 'The closest match.' },
+    message: { label: 'Anything we should know', hint: 'Gate codes or pets.' },
   },
   planOptionLabel: '{plan} mowing',
   otherOptionLabel: 'Something else',
@@ -36,8 +36,10 @@ describe('section copy', () => {
     });
   });
 
-  it('parses the quote section with its field labels', () => {
-    expect(parseSection('quote', quote).fields.email.label).toBe('Email (optional)');
+  it('parses the quote section with its field labels and hints', () => {
+    const { fields } = parseSection('quote', quote);
+    expect(fields.email.label).toBe('Email (optional)');
+    expect(fields.message.hint).toBe('Gate codes or pets.');
   });
 
   it.each([
@@ -48,8 +50,9 @@ describe('section copy', () => {
     [
       'a checked quote field without an error message',
       'quote',
-      { ...quote, fields: { ...quote.fields, phone: { label: 'Phone' } } },
+      { ...quote, fields: { ...quote.fields, phone: { label: 'Phone', hint: 'We call to book.' } } },
     ],
+    ['a quote field without a hint', 'quote', { ...quote, fields: { ...quote.fields, service: { label: 'Service' } } }],
   ] as const)('rejects %s', (_label, name, data) => {
     expect(() => parseSection(name, data)).toThrow();
   });

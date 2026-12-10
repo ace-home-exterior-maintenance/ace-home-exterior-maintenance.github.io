@@ -1,15 +1,16 @@
 ---
 version: 2
 
+# Fewest pull requests: each ecosystem sends one grouped version-update PR a
+# month (majors included), and security fixes arrive as one grouped PR per
+# ecosystem whenever an advisory lands.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
     commit-message:
       prefix: chore
     labels:
@@ -19,18 +20,20 @@ updates:
       github-actions:
         patterns:
           - '*'
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
 
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     cooldown:
       default-days: 7
       semver-major-days: 21
       semver-minor-days: 7
       semver-patch-days: 3
-    open-pull-requests-limit: 5
     commit-message:
       prefix: chore
     labels:
@@ -42,25 +45,17 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
-      # The browser formatter supports exactly one oxfmt version, so the CLI and the CMS move together.
-      oxfmt:
+      # Every npm update in one PR. This also keeps oxfmt and
+      # @rm-industries/browser-oxfmt together: the browser formatter supports
+      # exactly one oxfmt version, so the CLI and the CMS must move as a pair.
+      npm:
         patterns:
-          - oxfmt
-          - '@rm-industries/browser-oxfmt'
-      production-dependencies:
-        dependency-type: production
-        # browser-oxfmt moves with oxfmt in the group above. @sveltia/cms stays in this group:
-        # content-model's peer range (^5.0.2) accepts every 5.x minor and patch, and majors
-        # get their own pull request anyway.
-        exclude-patterns:
-          - '@rm-industries/browser-oxfmt'
+          - '*'
         update-types:
+          - major
           - minor
           - patch
-      development-dependencies:
-        dependency-type: development
-        exclude-patterns:
-          - oxfmt
-        update-types:
-          - minor
-          - patch
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'

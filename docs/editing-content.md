@@ -117,8 +117,8 @@ version stays as it is.
 The first time you save an entry, the pull request may show more changed lines
 than you typed. The content manager rewrites the whole file: it adds fields the
 file left out with their default values (for example `featured: false` on a
-service), and it drops comments (lines starting with `#`, such as the
-`TODO: confirm` note in `business.md`). That is expected and harmless.
+service), and it drops comments (lines starting with `#`). That is expected and
+harmless.
 
 ## When a check fails
 

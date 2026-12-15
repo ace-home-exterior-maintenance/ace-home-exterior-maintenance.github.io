@@ -132,7 +132,7 @@ test('a valid submission builds the pre-filled email and says it has not been se
   await expect(status).not.toContainText(/\bwas sent\b|\bwe opened\b/iu);
   await expect(status.getByRole('link', { name: 'open the email again' })).toHaveAttribute(
     'href',
-    'mailto:hello@acehomeexterior.com?subject=Proposal%20request%3A%20Pressure%20washing&body=' +
+    'mailto:acehomeexterior@gmail.com?subject=Proposal%20request%3A%20Pressure%20washing&body=' +
       'Name%3A%20Pat%20Lee%0D%0APhone%3A%20770-555-0100%0D%0AEmail%3A%20pat%40example.com%0D%0A' +
       'Street%20address%3A%201%20Main%20St%2C%20Roswell%0D%0AService%3A%20Pressure%20washing%0D%0A' +
       'Message%3A%20Driveway%20%26%20walk',
@@ -150,9 +150,9 @@ test.describe('without JavaScript', () => {
     const section = quoteSection(page);
 
     await expect(section.getByRole('link', { name: '770-715-9157' }).first()).toHaveAttribute('href', 'tel:7707159157');
-    await expect(section.getByRole('link', { name: 'hello@acehomeexterior.com' })).toHaveAttribute(
+    await expect(section.getByRole('link', { name: 'acehomeexterior@gmail.com' })).toHaveAttribute(
       'href',
-      'mailto:hello@acehomeexterior.com',
+      'mailto:acehomeexterior@gmail.com',
     );
   });
 });

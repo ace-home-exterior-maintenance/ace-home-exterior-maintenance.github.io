@@ -46,9 +46,7 @@ of the page to its collection, file and CMS screen.
   area, for example `roswell`) and the home page `title` and `description`.
   `defineBusiness()` derives `phoneHref`, `phoneInternational`, the base city's
   name and `region`, `nearbyAreas` (for example `Roswell, Alpharetta, Milton
-  and nearby`) and `otherAreas` (every other area as an English list). The
-  email address is a placeholder marked `TODO: confirm` in `business.md`;
-  confirming it (#15) is a content edit.
+  and nearby`) and `otherAreas` (every other area as an English list).
 - **Sections.** One named file per section: `header` (navigation links and
   the menu button label), `hero`, `services`, `plans`, `areas`, `quote` (also
   the form's field labels and error messages) and `footer`. Copy may use

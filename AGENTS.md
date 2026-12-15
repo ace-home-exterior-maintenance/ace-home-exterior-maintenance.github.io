@@ -140,8 +140,6 @@ Run `npm run format` and `npm run lint` for every change. Then:
   [docs/editing-content.md](docs/editing-content.md) to match. `tests/cms.spec.ts` edits
   entries in the built `/admin/` (Chromium only, local repository, GitHub
   blocked) and checks each save is formatted and in model field order.
-- The business email in `src/content/business.md` is a placeholder marked
-  `TODO: confirm` (#15).
 
 See the [README](README.md) for setup, deployment and infrastructure, and
 [package.json](package.json) for dependency versions and scripts.

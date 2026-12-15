@@ -178,7 +178,7 @@ Not needed for launch. When the quote form moves from the `fallback` mode to a
 | Provider secret        | The provider's API key, stored as a Cloudflare Pages secret for the Function.             |
 | Turnstile site key     | A Cloudflare Turnstile widget for `acehomeexterior.com`; the public key goes in the page. |
 | Turnstile secret key   | The widget's secret, stored as a Cloudflare Pages secret for server-side checks.          |
-| Business email         | The confirmed recipient address. `business.md` still has a `TODO: confirm` placeholder.   |
+| Business email         | The business email address, `email` in `business.md`.                                     |
 
 The code side of that change also has to:
 

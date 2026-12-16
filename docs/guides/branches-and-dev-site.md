@@ -24,9 +24,10 @@ A change that needs a preview first (a new section, a redesign, a new
 integration) goes through `dev`:
 
 1. Branch from `dev`.
-2. Open a pull request into `dev` and merge it when it is reviewed.
-3. Each push to `dev` builds the site, deploys it to the dev site and checks
-   the deployed site through Cloudflare Access.
+2. Open a pull request into `dev`. The checks run on it; it never deploys.
+3. Merge it when it is reviewed. Each push to `dev` runs every check, builds
+   the dev site, deploys it through the `staging` environment and checks the
+   deployed site through Cloudflare Access with CI's service token.
 
 The dev build is not the live build: every page is `noindex`, `robots.txt`
 disallows everything, and it has no sitemap, no JSON-LD and no `/admin` (the

@@ -30,6 +30,9 @@ tools are needed.
   form.
 - [Theme, fonts and accessibility](docs/guides/themes-and-accessibility.md).
 - [Quality checks and troubleshooting](docs/guides/quality-and-troubleshooting.md).
+- [Branches, the dev site and promotion](docs/guides/branches-and-dev-site.md):
+  when to work on `main` or `dev`, the sync pull request, and how to get access
+  to the private dev site.
 - [Accessibility review](docs/accessibility-checklist.md) and the
   [Lighthouse performance budget](docs/performance-budget.md).
 - [Spec 0001](docs/specs/0001-launch-site.md): the launch spec this site
@@ -128,6 +131,12 @@ that the Cloudflare project exists as a Direct Upload project with production
 branch `main`, then uploads the validated `dist/` with Wrangler (a locked dev
 dependency). A Chromium smoke test (`tests/smoke/`) then checks the live site at
 `https://www.acehomeexterior.com`. Pull requests get no secrets.
+
+`sync-dev.yml` runs when `main` moves and opens or updates one "Sync main into
+dev" pull request, so `dev` picks up small changes, CMS saves and Dependabot
+updates; see [branches and the dev site](docs/guides/branches-and-dev-site.md).
+It needs the repository setting **Allow GitHub Actions to create and approve
+pull requests** (Settings → Actions → General) turned on.
 
 `security.yml` runs CodeQL and dependency review. `automation.yml` runs
 Actionlint and Zizmor on workflow changes. Dependabot updates npm packages and

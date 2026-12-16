@@ -164,4 +164,5 @@ npm run test:e2e
 ```
 
 See [AGENTS.md](../../AGENTS.md#checks-by-change) for the checks each kind of
-change needs. Continue with [theme, fonts and accessibility](themes-and-accessibility.md).
+change needs, and [branches and the dev site](branches-and-dev-site.md) for
+whether to branch from `main` or `dev`. Continue with [theme, fonts and accessibility](themes-and-accessibility.md).

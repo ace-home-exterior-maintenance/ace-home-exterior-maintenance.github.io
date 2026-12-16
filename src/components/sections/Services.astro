@@ -1,4 +1,6 @@
 ---
+import { Picture } from 'astro:assets';
+
 import { getSection, getServices } from '../../content/entries';
 import { fillTemplate } from '../../lib/content/template';
 import Card from '../ui/Card.astro';
@@ -14,6 +16,11 @@ const featuredServices = services.filter((service) => service.featured);
 const cardServices = services.filter((service) => !service.featured);
 // Service orders are unique (parseServices checks), so they make stable title ids.
 const titleIdFor = (service: { order: number }) => `service-${service.order}-title`;
+// The photo fills the card's top on a phone and its left half from md, inside the 64rem section
+// container. The section sits below the hero, so the photo loads lazily. `mid` sets both formats to
+// quality 50, the AVIF default; WebP alone would otherwise use 80 and weigh much more.
+const photoWidths = [400, 640, 800, 1000];
+const photoSizes = '(min-width: 64rem) 31rem, (min-width: 48rem) 50vw, 100vw';
 ---
 
 <Section id="services" eyebrow={copy.eyebrow} heading={copy.heading}>
@@ -26,9 +33,24 @@ const titleIdFor = (service: { order: number }) => `service-${service.order}-tit
         bodyClass="gap-4 p-6 text-base sm:p-10"
         titleClass="text-3xl font-bold sm:text-4xl"
       >
-        <div slot="media" class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
-          <ServiceIcon name={service.icon} class="size-20" />
-        </div>
+        {service.image ? (
+          <Picture
+            slot="media"
+            src={service.image.src}
+            alt={service.image.alt}
+            formats={['avif', 'webp']}
+            quality="mid"
+            widths={photoWidths}
+            sizes={photoSizes}
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/3] size-full object-cover md:aspect-auto md:min-h-80"
+          />
+        ) : (
+          <div slot="media" class="flex min-h-40 items-center justify-center bg-primary text-highlight md:min-h-80">
+            <ServiceIcon name={service.icon} class="size-20" />
+          </div>
+        )}
         <p slot="lead" class="font-bold text-gold">
           {copy.featuredEyebrow}
         </p>

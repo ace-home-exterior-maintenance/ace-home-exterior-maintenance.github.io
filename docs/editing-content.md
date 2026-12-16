@@ -73,6 +73,10 @@ Some things to know about particular fields:
   "Based in" line and to build `{nearbyAreas}`.
 - **Main service** shows a service in the large card above the others; lawn
   mowing has it today.
+- **Photo** replaces the icon in the main service's card. Only the main service
+  may have one. Upload a landscape photo the business owns; the site makes the
+  smaller copies phones need. **Description** is required: one line saying
+  what the photo shows, read out to people who can't see it.
 - **Quote form option** adds a service to the quote form's service list. Its
   **Value** is lowercase words joined by hyphens, for example `turf-care`.
 - **Rounds** are the dated treatments in the turf care panel. Only one service
@@ -131,6 +135,8 @@ read the first error. The usual causes are content mistakes:
   quote form value;
 - a placeholder spelled wrong, such as `{phone number}`;
 - a second service with **Rounds**;
+- a **Photo** on a service that isn't the **Main service**, or one without a
+  **Description**;
 - a **Value** or **Quote form value** that isn't lowercase words joined by
   hyphens; or
 - a page that no longer passes the browser or accessibility tests, for

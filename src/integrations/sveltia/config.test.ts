@@ -64,3 +64,24 @@ test('names the content manager and serializes the configuration', () => {
   expect(config.load_config_file).toBe(false);
   expect(JSON.parse(JSON.stringify(config))).toEqual(config);
 });
+
+interface CmsField {
+  name: string;
+  fields?: CmsField[];
+}
+
+const findField = (fields: readonly CmsField[] | undefined, name: string) =>
+  fields?.find((field) => field.name === name);
+
+test('saves service photos beside the site code, where Astro resizes them, with an entry-relative path', () => {
+  const services = config.collections.find(({ name }) => name === 'services');
+  const photo = findField(services && 'fields' in services ? services.fields : undefined, 'image');
+
+  expect(findField(photo?.fields, 'src')).toMatchObject({
+    widget: 'image',
+    required: true,
+    media_folder: '../../assets/services',
+    public_folder: '../../assets/services',
+  });
+  expect(findField(photo?.fields, 'alt')).toMatchObject({ required: true });
+});

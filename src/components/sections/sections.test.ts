@@ -15,6 +15,7 @@ import Services from './Services.astro';
 const content = vi.hoisted(() => ({
   sections: {} as Record<string, unknown>,
   business: {} as Record<string, unknown>,
+  services: [] as unknown[],
 }));
 
 vi.mock('../../content/entries', async () => {
@@ -29,16 +30,7 @@ vi.mock('../../content/entries', async () => {
     getServiceAreas: async () => areas,
     getBusiness: async () => defineBusiness(content.business, areas),
     getSection: async (name: Parameters<typeof parseSection>[0]) => parseSection(name, content.sections[name]),
-    getServices: async () => [
-      {
-        title: 'Turf care',
-        summary: 'Rounds.',
-        order: 1,
-        icon: 'turf',
-        featured: false,
-        rounds: [{ dates: 'Jan', treatment: 'Lime.' }],
-      },
-    ],
+    getServices: async () => content.services,
     getPlans: async () => [
       {
         id: 'weekly',
@@ -55,7 +47,19 @@ vi.mock('../../content/entries', async () => {
 
 const field = (label: string, error?: string) => ({ label, hint: `${label} hint`, ...(error && { error }) });
 
+const turfCare = {
+  title: 'Turf care',
+  summary: 'Rounds.',
+  order: 1,
+  icon: 'turf',
+  featured: false,
+  rounds: [{ dates: 'Jan', treatment: 'Lime.' }],
+};
+
+const mowing = { title: 'Mowing', summary: 'Stripes.', order: 0, icon: 'mowing', featured: true };
+
 beforeEach(() => {
+  content.services = [turfCare];
   content.business = {
     name: 'Edited Lawn Co',
     phone: '404-555-0199',
@@ -163,6 +167,31 @@ describe('sections render their copy from content', () => {
     for (const text of ['Edited eyebrow', 'Edited services', '>Show all 1<', '>Hide all 1<']) {
       expect(html).toContain(text);
     }
+  });
+
+  it('the main service card shows its icon when it has no photo', async () => {
+    content.services = [mowing, turfCare];
+    const html = await render(Services);
+    expect(html).toContain('Edited main');
+    expect(html).not.toContain('<picture');
+  });
+
+  it('the main service card shows its photo, described, lazily and at a fixed size', async () => {
+    const image = {
+      src: { src: '/src/assets/services/lawn.jpg', width: 1600, height: 1200, format: 'jpg' },
+      alt: 'An edited striped lawn.',
+    };
+    content.services = [{ ...mowing, image }, turfCare];
+    const html = await render(Services);
+    const picture = /<picture>.*?<\/picture>/su.exec(html)?.[0] ?? '';
+
+    expect(picture).toMatch(/<source[^>]*type="image\/avif"/u);
+    expect(picture).toMatch(/<source[^>]*type="image\/webp"/u);
+    expect(picture).toMatch(/<img[^>]*alt="An edited striped lawn\."/u);
+    expect(picture).toMatch(/<img[^>]*loading="lazy"/u);
+    expect(picture).toMatch(/<img[^>]*width="\d+"[^>]*height="\d+"|<img[^>]*height="\d+"[^>]*width="\d+"/u);
+    // The turf care card is not the main service, so it never gets a photo or loses its icon.
+    expect(html.match(/<picture>/gu)).toHaveLength(1);
   });
 
   it('the plans', async () => {

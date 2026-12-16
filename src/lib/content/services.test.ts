@@ -24,6 +24,11 @@ const turfCare = {
   ],
 };
 
+const photo = {
+  src: { src: '/_astro/lawn.jpg', width: 1600, height: 1200, format: 'jpg' },
+  alt: 'A striped lawn.',
+};
+
 describe('service entries', () => {
   test('a plain service parses and is not featured by default', () => {
     expect(serviceSchema.parse(pressureWashing)).toEqual({ ...pressureWashing, featured: false });
@@ -41,6 +46,20 @@ describe('service entries', () => {
     };
 
     expect(serviceSchema.parse(mowing)).toEqual(mowing);
+  });
+
+  test('a photo keeps its image metadata and description', () => {
+    expect(serviceSchema.parse({ ...pressureWashing, featured: true, image: photo }).image).toEqual(photo);
+  });
+
+  test.each([
+    ['without a description', { src: photo.src }],
+    ['with a blank description', { ...photo, alt: ' ' }],
+    ['without an image', { alt: photo.alt }],
+    ['whose image is only a path', { ...photo, src: './lawn.jpg' }],
+    ['whose image has no size', { ...photo, src: { src: '/_astro/lawn.jpg', format: 'jpg' } }],
+  ])('a photo %s is rejected', (_name, image) => {
+    expect(serviceSchema.safeParse({ ...pressureWashing, image }).success).toBe(false);
   });
 
   test('a program keeps its rounds in order', () => {
@@ -104,5 +123,15 @@ describe('the services list', () => {
   test('rejects a second program with rounds', () => {
     const secondProgram = { ...turfCare, order: 5, quoteService: { value: 'shrub-care', label: 'Shrub care' } };
     expect(() => parseServices([turfCare, secondProgram])).toThrow(/only one service can have rounds/u);
+  });
+
+  test('allows a photo on the main service', () => {
+    expect(parseServices([{ ...pressureWashing, featured: true, image: photo }])[0]?.image).toEqual(photo);
+  });
+
+  test('rejects a photo on any other service', () => {
+    expect(() => parseServices([{ ...pressureWashing, image: photo }])).toThrow(
+      /only the main service can have a photo/u,
+    );
   });
 });

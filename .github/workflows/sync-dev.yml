@@ -38,6 +38,8 @@ jobs:
             echo "Sync pull request #$open is open and now carries main's latest commits."
             exit 0
           fi
+          # The body's backticks are Markdown, not command substitution.
+          # shellcheck disable=SC2016
           gh api --method POST "repos/$GH_REPO/pulls" \
             -f head=main \
             -f base=dev \

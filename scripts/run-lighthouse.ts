@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { getViteConfig } from 'astro/config';
 
+import { deployment, type Deployment } from '../src/config/deployment.ts';
 import { resolveConfiguredSite } from '../tests/support/preview-url.ts';
 
 const previewOrigin = 'http://127.0.0.1:4321';
@@ -25,16 +26,25 @@ export const getLighthouseUrls = (siteUrl: string, origin = previewOrigin, build
   return paths.map((path) => new URL(path.slice(1), base).href);
 };
 
+// A build that isn't indexable is `noindex`, so Lighthouse's SEO score fails it by design. Every
+// other budget still applies.
+export const getLighthouseAssertionArguments = ({ indexable }: Deployment): string[] =>
+  indexable ? [] : ['--assert.assertions.categories:seo=off'];
+
 export const runLighthouse = async (): Promise<void> => {
   process.env.NODE_ENV = 'production';
   const { define } = await getViteConfig({})({ command: 'serve', mode: 'production' });
   const configuredSite = resolveConfiguredSite(define?.['import.meta.env.SITE'], define?.['import.meta.env.BASE_URL']);
   const lighthouseCli = createRequire(import.meta.url).resolve('@lhci/cli/src/cli.js');
   const urlArguments = getLighthouseUrls(configuredSite.href).map((url) => `--collect.url=${url}`);
-  const result = spawnSync(process.execPath, [lighthouseCli, 'autorun', ...urlArguments], {
-    env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '0' },
-    stdio: 'inherit',
-  });
+  const result = spawnSync(
+    process.execPath,
+    [lighthouseCli, 'autorun', ...urlArguments, ...getLighthouseAssertionArguments(deployment)],
+    {
+      env: { ...process.env, ASTRO_PREVIEW_BACKGROUND: '0' },
+      stdio: 'inherit',
+    },
+  );
 
   if (result.error) throw result.error;
   if (result.status !== 0) process.exitCode = result.status ?? 1;

@@ -22,8 +22,8 @@ fields:
     hint: The property you’d like us to look at.
     error: Enter the property’s street address.
   service:
-    label: Service
-    hint: Pick the closest match. You can add more in the message.
+    label: Services
+    hint: Pick any that apply. You can add more in the message.
   message:
     label: Anything we should know
     hint: Gate codes, pets, problem spots or the best time to reach you.

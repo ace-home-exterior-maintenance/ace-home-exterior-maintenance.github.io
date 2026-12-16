@@ -36,6 +36,12 @@ Accessibility remains at 100 because FGE-063 separately enforces serious and
 critical axe findings. The other thresholds allow ordinary Lighthouse runtime
 variance while still failing a meaningful regression.
 
+A build that isn't indexable, such as the dev site (`DEPLOYMENT=dev`), skips
+the SEO assertion. Every page in it is `noindex, nofollow` on purpose, and
+Lighthouse marks that as an SEO failure, so the score says nothing about the
+page. `scripts/run-lighthouse.ts` turns the assertion off for those builds;
+the other categories and the transfer budgets still apply.
+
 ## Transfer budgets
 
 | Resource | Maximum bytes | Rationale                                                      |

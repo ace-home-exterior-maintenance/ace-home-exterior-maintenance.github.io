@@ -362,6 +362,8 @@ jobs:
     if: needs.select.outputs.affected == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
+    env:
+      DEPLOYMENT: dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -372,12 +374,8 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - name: Build the dev site
-        env:
-          DEPLOYMENT: dev
         run: npm run build
       - name: Validate the dev build
-        env:
-          DEPLOYMENT: dev
         run: npm run validate:build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -395,6 +393,8 @@ jobs:
     if: needs.select.outputs.affected == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
+    env:
+      DEPLOYMENT: dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -410,8 +410,6 @@ jobs:
           name: build-dev-dist
           path: ./dist
       - name: Check the dev build's budgets (the SEO score is off for a noindex build)
-        env:
-          DEPLOYMENT: dev
         run: npm run lighthouse:ci
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -578,6 +576,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
+    env:
+      PAGES_PROJECT: ace-home-exterior-maintenance-dev
+      PAGES_BRANCH: dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -605,7 +606,7 @@ jobs:
           const data = await response.json();
           if (!response.ok || data.success !== true || data.result?.name !== project || data.result?.production_branch !== branch || data.result?.source)
             throw new Error('\''Expected an existing Direct Upload Pages project with the configured production branch. Forge does not create or reconfigure projects.'\'');
-          ' 'ace-home-exterior-maintenance-dev' 'dev'
+          ' "$PAGES_PROJECT" "$PAGES_BRANCH"
       - name: Deploy Cloudflare Pages
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -619,9 +620,9 @@ jobs:
           trap 'rm -rf "$deploymentDirectory"' EXIT
           mkdir "$deploymentDirectory/public"
           cp -R dist/. "$deploymentDirectory/public/"
-          printf '%s\n' '{"name":"ace-home-exterior-maintenance-dev","pages_build_output_dir":"public"}' > "$deploymentDirectory/wrangler.json"
+          printf '{"name":"%s","pages_build_output_dir":"public"}\n' "$PAGES_PROJECT" > "$deploymentDirectory/wrangler.json"
           cd "$deploymentDirectory"
-          node "$deploymentTool" pages deploy public --project-name 'ace-home-exterior-maintenance-dev' --branch 'dev'
+          node "$deploymentTool" pages deploy public --project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"
     environment:
       name: staging
       url: https://dev.acehomeexterior.com
@@ -634,6 +635,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     permissions:
       contents: read
+    env:
+      DEPLOYMENT_URL: https://dev.acehomeexterior.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -649,7 +652,6 @@ jobs:
       # check keeps no trace, video or HTML report, and the log masks the secret values.
       - name: Verify deployed routes, assets, and mobile layout
         env:
-          DEPLOYMENT_URL: https://dev.acehomeexterior.com
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |-
@@ -667,4 +669,4 @@ jobs:
           retention-days: 7
     environment:
       name: staging
-      url: https://dev.acehomeexterior.com
+      url: ${{ env.DEPLOYMENT_URL }}

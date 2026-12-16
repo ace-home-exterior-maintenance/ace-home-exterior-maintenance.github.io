@@ -1,5 +1,6 @@
 ---
 import { brandImages } from '../../assets/brand-images';
+import { deployment } from '../../config/deployment';
 import { getBusiness, getServiceAreas } from '../../content/entries';
 import { resolveSiteHref } from '../../lib/paths';
 
@@ -34,4 +35,5 @@ const business = {
 const json = JSON.stringify(business).replaceAll('<', '\\u003c');
 ---
 
-<script is:inline type="application/ld+json" set:html={json} />
+{/* A deployment that isn't indexable publishes no structured data. */}
+{deployment.indexable && <script is:inline type="application/ld+json" set:html={json} />}

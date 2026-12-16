@@ -17,7 +17,8 @@ const cardServices = services.filter((service) => !service.featured);
 // Service orders are unique (parseServices checks), so they make stable title ids.
 const titleIdFor = (service: { order: number }) => `service-${service.order}-title`;
 // The photo fills the card's top on a phone and its left half from md, inside the 64rem section
-// container. The section sits below the hero, so the photo loads lazily.
+// container. The section sits below the hero, so the photo loads lazily. `mid` sets both formats to
+// quality 50, the AVIF default; WebP alone would otherwise use 80 and weigh much more.
 const photoWidths = [400, 640, 800, 1000];
 const photoSizes = '(min-width: 64rem) 31rem, (min-width: 48rem) 50vw, 100vw';
 ---
@@ -38,6 +39,7 @@ const photoSizes = '(min-width: 64rem) 31rem, (min-width: 48rem) 50vw, 100vw';
             src={service.image.src}
             alt={service.image.alt}
             formats={['avif', 'webp']}
+            quality="mid"
             widths={photoWidths}
             sizes={photoSizes}
             loading="lazy"

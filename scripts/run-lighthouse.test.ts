@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { getLighthouseUrls } from './run-lighthouse';
+import { resolveDeployment } from '../src/config/deployment';
+import { getLighthouseAssertionArguments, getLighthouseUrls } from './run-lighthouse';
 
 describe('getLighthouseUrls', () => {
   let output: string;
@@ -54,5 +55,17 @@ describe('getLighthouseUrls', () => {
     const urls = getLighthouseUrls('https://example.github.io/example-project', undefined, output);
     expect(urls).toContain('http://127.0.0.1:4321/example-project/');
     for (const url of urls) expect(url).toMatch(/^http:\/\/127\.0\.0\.1:4321\/example-project\//u);
+  });
+});
+
+describe('getLighthouseAssertionArguments', () => {
+  it('keeps every budget, SEO included, for the production build', () => {
+    expect(getLighthouseAssertionArguments(resolveDeployment(undefined))).toEqual([]);
+  });
+
+  it('drops only the SEO score for a noindex dev build, which fails it by design', () => {
+    expect(getLighthouseAssertionArguments(resolveDeployment('dev'))).toEqual([
+      '--assert.assertions.categories:seo=off',
+    ]);
   });
 });

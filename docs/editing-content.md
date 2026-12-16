@@ -115,6 +115,11 @@ until it is published.
    request into `main`, which builds and deploys the site. The change is live
    a few minutes later.
 
+Saves always go to `main`, the live site, even while larger work is being
+previewed on the private dev site; an automatic pull request carries them into
+the dev site afterwards. See
+[branches and the dev site](guides/branches-and-dev-site.md).
+
 To drop an unpublished change, choose **Discard Changes**; the published
 version stays as it is.
 

@@ -33,6 +33,26 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
   rounds use `Collapse`, a native `<details>`, and need no script. The Lighthouse
   budget allows 0 bytes of script files.
 
+## Branches and the dev site
+
+[docs/guides/branches-and-dev-site.md](docs/guides/branches-and-dev-site.md)
+has the details.
+
+- Small text and content changes branch from `main` and merge to `main`, which
+  deploys the live site.
+- Larger changes that need a preview branch from `dev` and merge to `dev`.
+  Each `dev` push deploys to <https://dev.acehomeexterior.com>, behind
+  Cloudflare Access.
+- Promote with a `dev` → `main` pull request merged with a **merge commit**,
+  never squashed or rebased.
+- Dependabot pull requests and CMS saves stay on `main`. When `main` moves,
+  `.github/workflows/sync-dev.yml` opens or updates one "Sync main into dev"
+  pull request that carries them into `dev`; merge it with a merge commit too.
+  The workflow uses only `GITHUB_TOKEN` (`contents: read`,
+  `pull-requests: write`) and never merges or force-pushes. Resolve its
+  conflicts on a branch from `dev`, not in GitHub's conflict editor.
+- Access to the dev site: ask an RM operator.
+
 ## Where to edit
 
 - [src/config/content-models/](src/config/content-models/): one
@@ -53,13 +73,20 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
 - [src/integrations/sveltia/config.ts](src/integrations/sveltia/config.ts): the
   CMS configuration (GitHub token sign-in, editorial workflow: each save goes to
   a `cms/<collection>/<slug>` branch and pull request). Its collections come
-  from the content models. [src/pages/admin/index.astro](src/pages/admin/index.astro)
-  loads it and formats Markdown saves with `@rm-industries/browser-oxfmt`, whose
-  assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
+  from the content models. The `/admin` page,
+  [src/integrations/sveltia/admin/index.astro](src/integrations/sveltia/admin/index.astro),
+  which `src/integrations/sveltia/index.ts` adds to the build, loads it and
+  formats Markdown saves with `@rm-industries/browser-oxfmt`, whose assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
   `oxfmt` is pinned to the exact version that package supports; Dependabot
   updates the two together.
 - [src/config/site.ts](src/config/site.ts): settings that aren't content: the
   canonical URL, language and repository metadata.
+- [src/config/deployment.ts](src/config/deployment.ts): the deployment the build
+  is for, resolved once from the `DEPLOYMENT` build variable. `DEPLOYMENT=dev`,
+  set only by the dev deploy job, builds a `noindex, nofollow` site with
+  `robots.txt` disallowing everything and no sitemap, JSON-LD or `/admin`.
+  Unset is production. Read `deployment` from this module; never read the
+  variable anywhere else.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
   quote form's submit mode. Today the only mode is `fallback`, which opens a
   pre-filled `mailto:` message. Field behavior is `quoteFields` in
@@ -111,6 +138,9 @@ Run `npm run format` and `npm run lint` for every change. Then:
   contrast and focus check on every surface. Watch the Lighthouse total transfer
   budget (150,000 bytes).
 - New routes or required output files: add them to `scripts/validate-build.ts`.
+- Anything the deployment changes (SEO head, robots, sitemap, JSON-LD, CMS):
+  also run `DEPLOYMENT=dev npm run build` and `DEPLOYMENT=dev npm run validate:build`,
+  then rebuild without the variable before the browser tests.
 - Docs only: `npm run format` and `npm run lint` (Markdown and spelling).
   Changing `docs/components.md` or `docs/editing-content.md` also needs
   `npm run test:unit`: tests check the catalogue covers every `ui` component

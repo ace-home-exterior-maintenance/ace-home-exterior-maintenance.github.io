@@ -29,6 +29,20 @@ export const servicesModel = defineModel({
       help: 'Shown in the large card above the others.',
       default: false,
     },
+    image: {
+      kind: 'object',
+      label: 'Photo',
+      help: 'Shown in the main service card in place of the icon. Only the main service can have a photo.',
+      fields: {
+        src: { kind: 'asset', assetType: 'image', label: 'Image', required: true },
+        alt: {
+          kind: 'string',
+          label: 'Description',
+          help: 'One line saying what the photo shows, for people who cannot see it.',
+          required: true,
+        },
+      },
+    },
     highlights: { kind: 'list', label: 'Highlights', items: { kind: 'string', label: 'Highlight' } },
     link: { kind: 'object', label: 'Button', fields: linkFields },
     quoteService: {

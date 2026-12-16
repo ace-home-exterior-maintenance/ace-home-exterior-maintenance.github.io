@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 
 import { defineModels, type ContentModel } from '@rm-industries/content-model';
 import { createAstroSchema } from '@rm-industries/content-model/astro';
 import { parseFrontmatter } from 'astro/markdown';
 import { z } from 'astro/zod';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { areasModel } from './config/content-models/areas';
@@ -22,7 +23,11 @@ import { parseServices } from './lib/content/services';
 import { quoteServiceOptions } from './lib/quote-form';
 import { parseServiceAreas } from './lib/service-areas';
 
-const context = { image: () => z.never() } as unknown as Parameters<typeof createAstroSchema>[1];
+// Astro's image() imports the file and returns its metadata. Here an image is a path that becomes
+// stand-in metadata; the shipped photos are checked against the real files separately.
+const context = {
+  image: () => z.string().transform((src) => ({ src, width: 1, height: 1, format: 'jpg' })),
+} as unknown as Parameters<typeof createAstroSchema>[1];
 const schemaOf = (model: Parameters<typeof createAstroSchema>[0]) => createAstroSchema(model, context);
 
 /** Reads a Markdown content file's frontmatter, as the content loader does. */
@@ -30,7 +35,7 @@ const readEntry = (path: string) => parseFrontmatter(readFileSync(path, 'utf8'))
 const readFolder = (folder: string) =>
   readdirSync(folder)
     .filter((file) => file.endsWith('.md'))
-    .map((file) => ({ id: basename(file, '.md'), data: readEntry(`${folder}/${file}`) }));
+    .map((file) => ({ id: basename(file, '.md'), path: `${folder}/${file}`, data: readEntry(`${folder}/${file}`) }));
 
 describe('content collections', () => {
   it('registers one collection per content model', () => {
@@ -145,7 +150,9 @@ describe('the folder models', () => {
 describe('the shipped content', () => {
   const areas = parseServiceAreas(readFolder('src/content/areas'));
   const plans = parsePlans(readFolder('src/content/plans').map(({ id, data }) => ({ id, ...data })));
-  const services = parseServices(readFolder('src/content/services').map(({ data }) => data));
+  const services = parseServices(
+    readFolder('src/content/services').map(({ data }) => schemaOf(servicesModel).parse(data)),
+  );
 
   it('passes every model and list-level check', () => {
     for (const model of [areasModel, plansModel, processStepsModel, servicesModel]) {
@@ -158,6 +165,20 @@ describe('the shipped content', () => {
       expect(parseSection(file.name as SectionName, data)).toBeTruthy();
     }
     expect(parseProcessSteps(readFolder('src/content/process-steps').map(({ data }) => data))).toHaveLength(3);
+  });
+
+  it('ships service photos under src/assets, as files with no camera or location metadata', async () => {
+    const photos = readFolder('src/content/services').flatMap(({ path, data }) => {
+      const { image } = data as { image?: { src: string } };
+      return image ? [resolve(dirname(path), image.src)] : [];
+    });
+
+    expect(photos).not.toHaveLength(0);
+    for (const photo of photos) {
+      expect(photo.startsWith(resolve('src/assets/'))).toBe(true);
+      const { exif, xmp, iptc } = await sharp(photo).metadata();
+      expect({ photo, exif, xmp, iptc }).toEqual({ photo, exif: undefined, xmp: undefined, iptc: undefined });
+    }
   });
 
   it('is based in Roswell, GA', () => {

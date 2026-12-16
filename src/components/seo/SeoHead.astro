@@ -1,5 +1,6 @@
 ---
 import { brandImageAlt, brandImages } from '../../assets/brand-images';
+import { deployment } from '../../config/deployment';
 import { getBusiness } from '../../content/entries';
 import { resolveSiteHref } from '../../lib/paths';
 
@@ -33,9 +34,15 @@ const socialImageUrl = new URL(resolveSiteHref(socialCard.path), publicSite);
 <title>{pageTitle}</title>
 <meta name="generator" content="Forge by RM Industries" />
 <meta name="description" content={description} />
-{noindex && <meta name="robots" content="noindex" />}
+{
+  deployment.indexable ? (
+    noindex && <meta name="robots" content="noindex" />
+  ) : (
+    <meta name="robots" content="noindex, nofollow" />
+  )
+}
 <link rel="canonical" href={canonicalUrl} />
-<link rel="sitemap" href={resolveSiteHref('/sitemap-index.xml')} />
+{deployment.indexable && <link rel="sitemap" href={resolveSiteHref('/sitemap-index.xml')} />}
 <link rel="icon" href={resolveSiteHref(favicon.path)} type="image/png" sizes={`${favicon.width}x${favicon.height}`} />
 <link rel="apple-touch-icon" href={resolveSiteHref(appleTouchIcon.path)} />
 <link rel="manifest" href={resolveSiteHref('/site.webmanifest')} />

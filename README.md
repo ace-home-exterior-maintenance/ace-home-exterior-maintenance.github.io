@@ -57,8 +57,8 @@ tools are needed.
 | `src/themes/site-theme.ts`     | The single light `ace` daisyUI theme.                                          |
 | `src/styles/global.css`        | Font imports, Tailwind and daisyUI setup, global styles.                       |
 | `src/assets/`                  | The logo and the build-time icon and social card generator.                    |
-| `src/pages/`                   | Home, 404, the CMS at `admin/`, icons, `robots.txt` and the web manifest.      |
-| `src/integrations/sveltia/`    | The Sveltia CMS configuration, built from the content models.                  |
+| `src/pages/`                   | Home, 404, icons, `robots.txt` and the web manifest.                           |
+| `src/integrations/sveltia/`    | The Sveltia CMS configuration and its `/admin/` page.                          |
 | `scripts/`                     | Build-output validator and Lighthouse runner.                                  |
 | `tests/`                       | Playwright browser, accessibility and SEO tests; `tests/smoke/` for live site. |
 
@@ -217,3 +217,23 @@ is off (`undefined`) today.
 Every page includes a `generator` meta tag with the value
 `Forge by RM Industries`; remove it from `src/components/seo/SeoHead.astro` if
 it isn't wanted.
+
+## Dev build mode
+
+The `DEPLOYMENT` build environment variable names the deployment a build is
+for. `src/config/deployment.ts` resolves it once, and the SEO head, JSON-LD,
+`robots.txt`, sitemap and `/admin/` route all read that resolved setting.
+
+| `DEPLOYMENT`          | Build                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unset or `production` | Today's public site. Local dev, pull request builds and the production deploy leave it unset.                                                      |
+| `dev`                 | A private preview: every page is `noindex, nofollow`, `robots.txt` disallows everything, and there is no sitemap, JSON-LD, `/admin/` or CMS asset. |
+
+Only the dev deploy job sets `DEPLOYMENT=dev`. Any other value fails the
+build. `npm run validate:build` reads the same variable, so run it with the
+value the build used: it fails a dev artifact that is indexable or ships the
+CMS. To try a dev build locally:
+
+```sh
+DEPLOYMENT=dev npm run build && DEPLOYMENT=dev npm run validate:build
+```

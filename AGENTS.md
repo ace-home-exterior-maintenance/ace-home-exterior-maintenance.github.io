@@ -73,13 +73,20 @@ has the details.
 - [src/integrations/sveltia/config.ts](src/integrations/sveltia/config.ts): the
   CMS configuration (GitHub token sign-in, editorial workflow: each save goes to
   a `cms/<collection>/<slug>` branch and pull request). Its collections come
-  from the content models. [src/pages/admin/index.astro](src/pages/admin/index.astro)
-  loads it and formats Markdown saves with `@rm-industries/browser-oxfmt`, whose
-  assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
+  from the content models. The `/admin` page,
+  [src/integrations/sveltia/admin/index.astro](src/integrations/sveltia/admin/index.astro),
+  which `src/integrations/sveltia/index.ts` adds to the build, loads it and
+  formats Markdown saves with `@rm-industries/browser-oxfmt`, whose assets `scripts/sveltia-formatter.ts` copies to `dist/admin/formatter/`.
   `oxfmt` is pinned to the exact version that package supports; Dependabot
   updates the two together.
 - [src/config/site.ts](src/config/site.ts): settings that aren't content: the
   canonical URL, language and repository metadata.
+- [src/config/deployment.ts](src/config/deployment.ts): the deployment the build
+  is for, resolved once from the `DEPLOYMENT` build variable. `DEPLOYMENT=dev`,
+  set only by the dev deploy job, builds a `noindex, nofollow` site with
+  `robots.txt` disallowing everything and no sitemap, JSON-LD or `/admin`.
+  Unset is production. Read `deployment` from this module; never read the
+  variable anywhere else.
 - [src/config/quote-form.ts](src/config/quote-form.ts): `quoteFormMode`, the
   quote form's submit mode. Today the only mode is `fallback`, which opens a
   pre-filled `mailto:` message. Field behavior is `quoteFields` in
@@ -131,6 +138,9 @@ Run `npm run format` and `npm run lint` for every change. Then:
   contrast and focus check on every surface. Watch the Lighthouse total transfer
   budget (150,000 bytes).
 - New routes or required output files: add them to `scripts/validate-build.ts`.
+- Anything the deployment changes (SEO head, robots, sitemap, JSON-LD, CMS):
+  also run `DEPLOYMENT=dev npm run build` and `DEPLOYMENT=dev npm run validate:build`,
+  then rebuild without the variable before the browser tests.
 - Docs only: `npm run format` and `npm run lint` (Markdown and spelling).
   Changing `docs/components.md` or `docs/editing-content.md` also needs
   `npm run test:unit`: tests check the catalogue covers every `ui` component

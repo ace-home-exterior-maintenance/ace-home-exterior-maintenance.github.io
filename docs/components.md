@@ -132,6 +132,7 @@ first, then the heading, lead text and actions.
 | `headingLevel` | `1 \| 2`              | `1`         | Keep one `h1` per page                                                                               |
 | `surface`      | `'primary' \| 'base'` | `'primary'` | Green with `focus-ring-highlight` and `text-neutral-content` lead, or cream with a `text-muted` lead |
 | `class`        | `string`              |             | Extra classes on the `<section>`                                                                     |
+| `contentClass` | `string`              |             | Extra classes on the content row; the home page uses `scroll-fade-out` (see `global.css`)            |
 
 Slots: `media` (an image beside the text; hide it on small screens with
 classes), `actions` (call-to-action links in a wrapping row; left out when

@@ -47,6 +47,22 @@ test.describe('on a desktop screen', () => {
     await expect(page.locator('script[src]')).toHaveCount(0);
   });
 
+  test('the header stays at the top while scrolling, and section links land below it', async ({ page }) => {
+    await page.goto(resolvePreviewPath('/'));
+    await header(page)
+      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('link', { name: 'Plans', exact: true })
+      .click();
+
+    await expect(page).toHaveURL(/#plans$/u);
+    await expect.poll(async () => (await header(page).boundingBox())?.y).toBe(0);
+    const headerBottom = await header(page).evaluate((element) => element.getBoundingClientRect().bottom);
+    const plansHeading = page.getByRole('region', { name: /plans/iu }).getByRole('heading', { level: 2 });
+    await expect
+      .poll(() => plansHeading.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(headerBottom);
+  });
+
   test('every page, including the missing-page response, has the business footer', async ({ page }) => {
     for (const route of ['/', '/does-not-exist/']) {
       await page.goto(resolvePreviewPath(route));

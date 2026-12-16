@@ -14,6 +14,8 @@ import { surfaces } from '../ui/surfaces';
 const business = await getBusiness();
 const header = await getSection('header');
 const links = header.navigation.map((item) => ({ ...item, href: resolveSiteHref(item.href) }));
+// The header is sticky so the navigation and phone number stay in reach; `html`'s scroll padding
+// in global.css keeps anchor targets below it.
 ---
 
 <LinkButton
@@ -23,7 +25,7 @@ const links = header.navigation.map((item) => ({ ...item, href: resolveSiteHref(
 >
   {header.skipLinkLabel}
 </LinkButton>
-<header class={surfaces.primary.fill}>
+<header class:list={[surfaces.primary.fill, 'sticky top-0 z-40']}>
   <Container>
     <Navbar class="gap-3 px-0 py-3 sm:gap-6" startClass="w-auto shrink-0" endClass="w-auto flex-1 gap-3 sm:gap-6">
       <a slot="start" href={resolveSiteHref('/')} class="rounded-field">

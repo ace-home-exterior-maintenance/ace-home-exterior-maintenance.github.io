@@ -33,6 +33,26 @@ There is no blog or client framework. The owner edits content in Sveltia CMS at
   rounds use `Collapse`, a native `<details>`, and need no script. The Lighthouse
   budget allows 0 bytes of script files.
 
+## Branches and the dev site
+
+[docs/guides/branches-and-dev-site.md](docs/guides/branches-and-dev-site.md)
+has the details.
+
+- Small text and content changes branch from `main` and merge to `main`, which
+  deploys the live site.
+- Larger changes that need a preview branch from `dev` and merge to `dev`.
+  Each `dev` push deploys to <https://dev.acehomeexterior.com>, behind
+  Cloudflare Access.
+- Promote with a `dev` → `main` pull request merged with a **merge commit**,
+  never squashed or rebased.
+- Dependabot pull requests and CMS saves stay on `main`. When `main` moves,
+  `.github/workflows/sync-dev.yml` opens or updates one "Sync main into dev"
+  pull request that carries them into `dev`; merge it with a merge commit too.
+  The workflow uses only `GITHUB_TOKEN` (`contents: read`,
+  `pull-requests: write`) and never merges or force-pushes. Resolve its
+  conflicts on a branch from `dev`, not in GitHub's conflict editor.
+- Access to the dev site: ask an RM operator.
+
 ## Where to edit
 
 - [src/config/content-models/](src/config/content-models/): one

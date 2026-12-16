@@ -15,6 +15,7 @@ interface Step {
 interface Job {
   needs?: string[];
   if?: string;
+  env?: Record<string, string>;
   environment?: { name: string; url?: string };
   steps: Step[];
 }
@@ -64,12 +65,13 @@ describe('project workflow: dev site', () => {
   it('builds and validates a separate dev artifact with the dev flag, only for dev pushes', () => {
     const build = job('build-dev');
     expect(build.if).toContain(devPushOnly);
-    expect(stepEnv('build-dev')).toMatchObject({ DEPLOYMENT: 'dev' });
+    expect(build.env).toEqual({ DEPLOYMENT: 'dev' });
     expect(runs('build-dev')).toContain('npm run build');
     expect(runs('build-dev')).toContain('npm run validate:build');
     expect(build.steps.some((step) => step.with?.name === 'build-dev-dist')).toBe(true);
     // The production build and its checks stay unflagged.
     for (const id of ['build', 'validate-build', 'browser-tests', 'lighthouse']) {
+      expect(job(id).env?.DEPLOYMENT).toBeUndefined();
       expect(stepEnv(id).DEPLOYMENT).toBeUndefined();
     }
   });
@@ -77,7 +79,7 @@ describe('project workflow: dev site', () => {
   it('checks the dev artifact against the Lighthouse budgets as a dev build', () => {
     expect(job('lighthouse-dev').needs).toContain('build-dev');
     expect(job('lighthouse-dev').if).toContain(devPushOnly);
-    expect(stepEnv('lighthouse-dev')).toMatchObject({ DEPLOYMENT: 'dev' });
+    expect(job('lighthouse-dev').env).toEqual({ DEPLOYMENT: 'dev' });
     expect(job('lighthouse-dev').steps.some((step) => step.with?.name === 'build-dev-dist')).toBe(true);
   });
 
@@ -88,9 +90,12 @@ describe('project workflow: dev site', () => {
     expect(deploy.environment).toEqual({ name: 'staging', url: 'https://dev.acehomeexterior.com' });
     expect(deploy.steps.some((step) => step.with?.name === 'build-dev-dist')).toBe(true);
     const script = runs('deploy-dev');
-    expect(script).toContain("'ace-home-exterior-maintenance-dev' 'dev'");
+    expect(deploy.env).toEqual({ PAGES_PROJECT: 'ace-home-exterior-maintenance-dev', PAGES_BRANCH: 'dev' });
+    expect(script).toContain('\' "$PAGES_PROJECT" "$PAGES_BRANCH"');
     expect(script).toContain('data.result?.production_branch !== branch || data.result?.source');
-    expect(script).toContain("--project-name 'ace-home-exterior-maintenance-dev' --branch 'dev'");
+    expect(script).toContain('"$PAGES_PROJECT" > "$deploymentDirectory/wrangler.json"');
+    expect(script).toContain('--project-name "$PAGES_PROJECT" --branch "$PAGES_BRANCH"');
+    expect(script).not.toContain('ace-home-exterior-maintenance-dev');
     expect(script.indexOf('production_branch')).toBeLessThan(script.indexOf('pages deploy'));
   });
 
@@ -98,10 +103,10 @@ describe('project workflow: dev site', () => {
     const smoke = job('smoke-dev');
     expect(smoke.if).toBe(devPushOnly);
     expect(smoke.needs).toEqual(['deploy-dev']);
-    expect(smoke.environment?.name).toBe('staging');
+    expect(smoke.env).toEqual({ DEPLOYMENT_URL: 'https://dev.acehomeexterior.com' });
+    expect(smoke.environment).toEqual({ name: 'staging', url: '${{ env.DEPLOYMENT_URL }}' });
     const check = smoke.steps.find((step) => step.run?.includes('npm run test:smoke'));
     expect(check?.env).toEqual({
-      DEPLOYMENT_URL: 'https://dev.acehomeexterior.com',
       CF_ACCESS_CLIENT_ID: '${{ secrets.CF_ACCESS_CLIENT_ID }}',
       CF_ACCESS_CLIENT_SECRET: '${{ secrets.CF_ACCESS_CLIENT_SECRET }}',
     });

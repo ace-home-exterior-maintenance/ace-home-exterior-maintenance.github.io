@@ -16,11 +16,16 @@ export interface Deployment {
 
 const deploymentVariable = 'DEPLOYMENT';
 
-export const resolveDeployment = (value: string | undefined): Deployment => {
-  if (value === undefined || value === '' || value === 'production') {
-    return Object.freeze({ name: 'production', indexable: true, cms: true });
-  }
-  if (value === 'dev') return Object.freeze({ name: 'dev', indexable: false, cms: false });
+const deployments: Readonly<Record<Deployment['name'], Readonly<Deployment>>> = Object.freeze({
+  production: Object.freeze({ name: 'production', indexable: true, cms: true }),
+  dev: Object.freeze({ name: 'dev', indexable: false, cms: false }),
+});
+
+const isDeploymentName = (value: string): value is Deployment['name'] => Object.hasOwn(deployments, value);
+
+export const resolveDeployment = (value: string | undefined): Readonly<Deployment> => {
+  const name = value === undefined || value === '' ? 'production' : value;
+  if (isDeploymentName(name)) return deployments[name];
   throw new TypeError(`${deploymentVariable} must be unset, "production" or "dev", not "${value}".`);
 };
 

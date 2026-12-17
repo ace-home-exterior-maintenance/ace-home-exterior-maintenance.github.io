@@ -103,20 +103,24 @@ const retryPrompt = templateParts(copy.fallbackRetryPrompt, { retryLink: copy.fa
 
 <script>
   import type { QuoteFormMode } from '../../config/quote-form';
-  import { buildQuoteMailto, collectQuoteRequest } from '../../lib/quote-form';
+  import { buildQuoteMailto, collectQuoteRequest, type QuoteField } from '../../lib/quote-form';
 
   const form = document.querySelector<HTMLFormElement>('#quote-form');
   if (form) {
     const status = form.querySelector('[role=status]')!;
-    const select = form.elements.namedItem('service') as HTMLSelectElement;
+    // A link such as `/?service=turf-care#quote` ticks that service; an unknown value ticks nothing.
     const wanted = new URLSearchParams(location.search).get('service');
-    if ([...select.options].some((option) => option.value === wanted)) select.value = wanted!;
+    for (const box of form.querySelectorAll<HTMLInputElement>('input[type=checkbox][name=service]')) {
+      if (box.value === wanted) box.checked = true;
+    }
 
-    // Selects send the chosen option's visible label; other controls send their text.
-    const readField = ({ name }: { name: string }) => {
-      const control = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-      return control instanceof HTMLSelectElement ? control.selectedOptions[0]!.text : control.value;
-    };
+    // Checkbox groups send the ticked options' visible labels; other controls send their text.
+    const readField = ({ name, control }: QuoteField) =>
+      control === 'checkboxes'
+        ? [...form.querySelectorAll<HTMLInputElement>(`input[name=${name}]:checked`)]
+            .map((box) => box.closest('label')!.textContent!.trim())
+            .join(', ')
+        : (form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement).value;
 
     // Each mode is one submit handler; add `pages-function` here when its backend exists.
     const submit: Record<QuoteFormMode, () => void> = {

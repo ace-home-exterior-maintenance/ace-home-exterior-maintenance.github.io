@@ -17,6 +17,8 @@ export default defineConfig({
     'Alpharetta',
     'Barlow',
     'Gelasio',
+    'exif',
+    'iptc',
     'interruptible',
     'zizmorcore',
     'autorun',

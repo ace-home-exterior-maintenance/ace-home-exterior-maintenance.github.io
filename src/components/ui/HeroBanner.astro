@@ -15,16 +15,29 @@ interface Props {
   /** `primary` is the green band, `base` the cream page. */
   surface?: 'primary' | 'base';
   class?: string;
+  /** Extra classes on the inner content row, such as `scroll-fade-out`. */
+  contentClass?: string;
 }
 
-const { id, titleId, heading, lead, headingLevel = 1, surface = 'primary', class: className } = Astro.props;
+const {
+  id,
+  titleId,
+  heading,
+  lead,
+  headingLevel = 1,
+  surface = 'primary',
+  class: className,
+  contentClass,
+} = Astro.props;
 
 const Heading = `h${headingLevel}` as const;
 const colors = surfaces[surface];
 ---
 
 <section id={id} aria-labelledby={titleId} class:list={['hero', colors.fill, 'py-12 sm:py-20', className]}>
-  <Container class="hero-content w-full flex-col justify-start gap-10 py-0 md:flex-row md:gap-16">
+  <Container
+    class:list={['hero-content w-full flex-col justify-start gap-10 py-0 md:flex-row md:gap-16', contentClass]}
+  >
     <slot name="media" />
     <div class="space-y-6">
       <Heading id={titleId} class="text-4xl font-bold sm:text-6xl">{heading}</Heading>

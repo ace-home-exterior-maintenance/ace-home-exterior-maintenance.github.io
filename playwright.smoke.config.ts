@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { smokeOptions } from './tests/support/smoke-access';
+
 const deploymentUrl = process.env.DEPLOYMENT_URL ?? 'https://deployment.invalid/';
+// Adds the Access headers from CI secrets when they are set; see tests/support/smoke-access.ts.
+const { reporter, use } = smokeOptions(process.env);
 
 export default defineConfig({
   testDir: './tests/smoke',
@@ -8,21 +12,10 @@ export default defineConfig({
   outputDir: 'test-results/smoke',
   forbidOnly: true,
   retries: 2,
-  reporter: process.env.GITLAB_CI
-    ? [
-        ['list'],
-        ['junit', { outputFile: 'test-results/smoke.xml', includeProjectInTestName: true }],
-        ['html', { open: 'never' }],
-      ]
-    : process.env.GITHUB_ACTIONS
-      ? [['github'], ['html', { open: 'never' }]]
-      : process.env.CI
-        ? [['list'], ['html', { open: 'never' }]]
-        : 'list',
+  reporter,
   use: {
     ...devices['Desktop Chrome'],
     baseURL: deploymentUrl,
-    screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    ...use,
   },
 });

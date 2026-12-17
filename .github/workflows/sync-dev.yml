@@ -1,0 +1,48 @@
+# You own this workflow. It keeps `dev` current with `main` (spec #33): whenever
+# `main` moves, it opens one "Sync main into dev" pull request, or leaves the
+# open one, which GitHub updates with main's new commits. It never merges or
+# force-pushes; a person merges the pull request and resolves any conflicts.
+# GITHUB_TOKEN can open pull requests only when the repository setting
+# "Allow GitHub Actions to create and approve pull requests" is on.
+
+name: Sync main into dev
+on:
+  push:
+    branches:
+      - main
+permissions: {}
+concurrency:
+  group: ${{ github.workflow_ref }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    name: Open or update the sync pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Open the sync pull request when dev lacks main's commits
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |-
+          ahead="$(gh api "repos/$GH_REPO/compare/dev...main" --jq '.ahead_by')"
+          if [[ "$ahead" == "0" ]]; then
+            echo "dev already contains main; nothing to sync."
+            exit 0
+          fi
+          owner="${GH_REPO%%/*}"
+          open="$(gh api "repos/$GH_REPO/pulls?state=open&base=dev&head=$owner:main" --jq '.[0].number // empty')"
+          if [[ -n "$open" ]]; then
+            echo "Sync pull request #$open is open and now carries main's latest commits."
+            exit 0
+          fi
+          # The body's backticks are Markdown, not command substitution.
+          # shellcheck disable=SC2016
+          gh api --method POST "repos/$GH_REPO/pulls" \
+            -f head=main \
+            -f base=dev \
+            -f title='Sync main into dev' \
+            -f body='Carries changes merged to `main` (small content edits, CMS saves, Dependabot updates) into `dev`. Merge it with a merge commit. If it has conflicts, resolve them on a branch from `dev` and merge that instead; this workflow never merges or force-pushes.' \
+            --jq '"Opened sync pull request #\(.number)."'

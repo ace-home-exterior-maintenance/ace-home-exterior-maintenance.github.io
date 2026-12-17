@@ -30,6 +30,9 @@ tools are needed.
   form.
 - [Theme, fonts and accessibility](docs/guides/themes-and-accessibility.md).
 - [Quality checks and troubleshooting](docs/guides/quality-and-troubleshooting.md).
+- [Branches, the dev site and promotion](docs/guides/branches-and-dev-site.md):
+  when to work on `main` or `dev`, the sync pull request, and how to get access
+  to the private dev site.
 - [Accessibility review](docs/accessibility-checklist.md) and the
   [Lighthouse performance budget](docs/performance-budget.md).
 - [Spec 0001](docs/specs/0001-launch-site.md): the launch spec this site
@@ -54,8 +57,8 @@ tools are needed.
 | `src/themes/site-theme.ts`     | The single light `ace` daisyUI theme.                                          |
 | `src/styles/global.css`        | Font imports, Tailwind and daisyUI setup, global styles.                       |
 | `src/assets/`                  | The logo and the build-time icon and social card generator.                    |
-| `src/pages/`                   | Home, 404, the CMS at `admin/`, icons, `robots.txt` and the web manifest.      |
-| `src/integrations/sveltia/`    | The Sveltia CMS configuration, built from the content models.                  |
+| `src/pages/`                   | Home, 404, icons, `robots.txt` and the web manifest.                           |
+| `src/integrations/sveltia/`    | The Sveltia CMS configuration and its `/admin/` page.                          |
 | `scripts/`                     | Build-output validator and Lighthouse runner.                                  |
 | `tests/`                       | Playwright browser, accessibility and SEO tests; `tests/smoke/` for live site. |
 
@@ -115,8 +118,8 @@ once with `npx playwright install chromium firefox webkit`.
 ## Continuous integration
 
 GitHub Actions is the only CI. [`.github/workflows/project.yml`](.github/workflows/project.yml)
-runs on pull requests to `main`, pushes to `main`, a weekly schedule and manual
-dispatch. Format, spelling, code, CSS and Markdown linting, unused-code
+runs on pull requests to `main` and `dev`, pushes to `main` and `dev`, a weekly
+schedule and manual dispatch. Format, spelling, code, CSS and Markdown linting, unused-code
 analysis, type checks and unit coverage run as separate jobs. One production
 build follows; build validation, browser tests and Lighthouse test that same
 artifact. Pull requests run browser tests in Chromium only and skip Lighthouse;
@@ -128,6 +131,26 @@ that the Cloudflare project exists as a Direct Upload project with production
 branch `main`, then uploads the validated `dist/` with Wrangler (a locked dev
 dependency). A Chromium smoke test (`tests/smoke/`) then checks the live site at
 `https://www.acehomeexterior.com`. Pull requests get no secrets.
+
+A push to `dev` runs the same checks on the production build, then builds a
+second artifact with `DEPLOYMENT=dev`, validates it and runs Lighthouse on it
+(every budget except the SEO score, which a `noindex` build fails by design).
+The dev deploy job checks that `ace-home-exterior-maintenance-dev` exists as a
+Direct Upload project with production branch `dev`, then uploads that artifact
+through the `staging` environment. The same smoke test then checks
+`https://dev.acehomeexterior.com` through Cloudflare Access, sending the
+`CF-Access-Client-Id` and `CF-Access-Client-Secret` headers from the `staging`
+secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` on every request
+(`tests/support/smoke-access.ts`). With those headers set, the check keeps no
+Playwright trace, video or HTML report, which could record them, and uploads
+only failure screenshots. Pull requests and other branches never run the dev
+deploy.
+
+`sync-dev.yml` runs when `main` moves and opens or updates one "Sync main into
+dev" pull request, so `dev` picks up small changes, CMS saves and Dependabot
+updates; see [branches and the dev site](docs/guides/branches-and-dev-site.md).
+It needs the repository setting **Allow GitHub Actions to create and approve
+pull requests** (Settings → Actions → General) turned on.
 
 `security.yml` runs CodeQL and dependency review. `automation.yml` runs
 Actionlint and Zizmor on workflow changes. Dependabot updates npm packages and
@@ -161,6 +184,19 @@ Put both secrets on the GitHub `production` environment (the deploy job uses
 it), limited to the `main` branch. Keep them out of pull requests and docs.
 The smoke test needs no token, but it expects `www.acehomeexterior.com` to already
 serve the Pages project, so set up DNS before the first push to `main`.
+
+### Dev site
+
+| Resource                  | Value                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Cloudflare Pages          | Direct Upload project `ace-home-exterior-maintenance-dev`, production branch `dev`.                   |
+| Custom domain             | `dev.acehomeexterior.com`, behind a Cloudflare Access application with a service-token policy for CI. |
+| `staging` environment     | GitHub environment limited to the `dev` branch, holding the secrets below.                            |
+| Cloudflare secrets        | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, as on `production`.                               |
+| `CF_ACCESS_CLIENT_ID`     | The Access service token's client ID; the smoke test sends it as `CF-Access-Client-Id`.               |
+| `CF_ACCESS_CLIENT_SECRET` | The Access service token's client secret; the smoke test sends it as `CF-Access-Client-Secret`.       |
+
+The dev smoke job fails at once if either Access secret is missing.
 
 **Keep GitHub Pages off.** This repository is named
 `ace-home-exterior-maintenance.github.io`, so turning on GitHub Pages in its
@@ -208,3 +244,23 @@ is off (`undefined`) today.
 Every page includes a `generator` meta tag with the value
 `Forge by RM Industries`; remove it from `src/components/seo/SeoHead.astro` if
 it isn't wanted.
+
+## Dev build mode
+
+The `DEPLOYMENT` build environment variable names the deployment a build is
+for. `src/config/deployment.ts` resolves it once, and the SEO head, JSON-LD,
+`robots.txt`, sitemap and `/admin/` route all read that resolved setting.
+
+| `DEPLOYMENT`          | Build                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| unset or `production` | Today's public site. Local dev, pull request builds and the production deploy leave it unset.                                                      |
+| `dev`                 | A private preview: every page is `noindex, nofollow`, `robots.txt` disallows everything, and there is no sitemap, JSON-LD, `/admin/` or CMS asset. |
+
+Only the dev deploy job sets `DEPLOYMENT=dev`. Any other value fails the
+build. `npm run validate:build` reads the same variable, so run it with the
+value the build used: it fails a dev artifact that is indexable or ships the
+CMS. To try a dev build locally:
+
+```sh
+DEPLOYMENT=dev npm run build && DEPLOYMENT=dev npm run validate:build
+```

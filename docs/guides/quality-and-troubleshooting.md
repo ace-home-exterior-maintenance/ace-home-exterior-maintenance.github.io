@@ -123,7 +123,10 @@ guide names every collection and file.
 ### The build succeeds but output is incomplete
 
 Run `npm run validate:build`. It verifies the required pages and supporting
-files and scans generated text for unresolved starter values. Add an output to
+files and scans generated text for unresolved starter values. It reads
+`DEPLOYMENT` to know which build it is checking, so run it with the same
+value the build used: `DEPLOYMENT=dev npm run validate:build` after a dev
+build, and without the variable after a production build. Add an output to
 the validator when introducing a route that is part of the public contract.
 
 ### The site does not deploy

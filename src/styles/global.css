@@ -36,7 +36,11 @@
 }
 
 html {
+  /* The sticky header's height: py-3 around a 3.5rem logo. Anchor targets stop below it. */
+  --header-height: 5rem;
+
   min-height: 100%;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
   background-color: var(--color-base-100);
   color: var(--color-base-content);
   font-family: var(--font-sans);
@@ -56,6 +60,29 @@ body {
   border-radius: 0.125rem;
   outline: 0.1875rem solid var(--focus-ring, var(--color-primary));
   outline-offset: 0.1875rem;
+}
+
+/*
+ * Fades content out as it scrolls up under the sticky header, driven by scroll position, not
+ * script. Browsers without scroll-driven animations, and people who prefer reduced motion, see
+ * it scroll normally.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-fade-out {
+      animation: scroll-fade-out linear both;
+      animation-timeline: view(block var(--header-height) 0);
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes scroll-fade-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

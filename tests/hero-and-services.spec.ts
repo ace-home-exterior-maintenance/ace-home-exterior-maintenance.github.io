@@ -48,6 +48,18 @@ test('the services section lists every service from content with its description
   await expect(headings.filter({ visible: true })).toHaveCount(services.length);
 });
 
+test('the main service card shows the striped-lawn photo, described, in place of its icon', async ({ page }) => {
+  const card = servicesSection(page).getByRole('article', { name: 'Lawn mowing' });
+  const photo = card.getByRole('img', { name: /freshly mowed backyard lawn with even stripes/u });
+
+  await expect(photo).toHaveAttribute('loading', 'lazy');
+  await expect(photo).toHaveAttribute('width', /\d+/u);
+  await expect(photo).toHaveAttribute('height', /\d+/u);
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
+
 test('the nav Services link reaches the services section', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Services' }).click();

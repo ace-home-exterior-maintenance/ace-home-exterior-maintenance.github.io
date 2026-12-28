@@ -16,10 +16,11 @@ interface Props extends ControlAttributes {
   label: string;
   /** Help shown under the control and linked as its description. */
   hint: string;
-  control?: 'input' | 'select' | 'textarea';
+  /** `checkboxes` is a named group of checkboxes, one per option, sharing `name`. */
+  control?: 'input' | 'checkboxes' | 'textarea';
   /** The input type; inputs only. */
   type?: 'text' | 'email' | 'tel';
-  /** The select's options. */
+  /** The checkboxes' options. */
   options?: readonly Option[];
   /**
    * The message to show when the control is invalid. It is kept in `data-error` on the control;
@@ -51,21 +52,30 @@ const described = {
 };
 ---
 
-<div class:list={['fieldset content-start text-base', className]}>
-  <label for={id} class="label whitespace-normal font-semibold text-base-content">{label}</label>
-  {
-    control === 'select' ? (
-      <select id={id} name={name} {...described} class="select w-full">
+{
+  control === 'checkboxes' ? (
+    <fieldset id={id} {...described} class:list={['fieldset content-start text-base', className]}>
+      <legend class="fieldset-legend whitespace-normal pt-0 text-base font-semibold text-base-content">{label}</legend>
+      <div class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {options.map((option) => (
-          <option value={option.value}>{option.label}</option>
+          <label class="label cursor-pointer gap-3 whitespace-normal text-base text-base-content">
+            <input type="checkbox" name={name} value={option.value} class="checkbox checkbox-primary rounded-sm" />
+            {option.label}
+          </label>
         ))}
-      </select>
-    ) : control === 'textarea' ? (
-      <textarea id={id} name={name} rows="3" {...described} class="textarea w-full" />
-    ) : (
-      <input id={id} name={name} type={type} {...described} class="input w-full" {...attributes} />
-    )
-  }
-  <p id={hintId} class="text-sm text-muted">{hint}</p>
-  {errorMessage && <p id={errorId} class="text-sm text-error" />}
-</div>
+      </div>
+      <p id={hintId} class="text-sm text-muted">{hint}</p>
+    </fieldset>
+  ) : (
+    <div class:list={['fieldset content-start text-base', className]}>
+      <label for={id} class="label whitespace-normal font-semibold text-base-content">{label}</label>
+      {control === 'textarea' ? (
+        <textarea id={id} name={name} rows="3" {...described} class="textarea w-full" />
+      ) : (
+        <input id={id} name={name} type={type} {...described} class="input w-full" {...attributes} />
+      )}
+      <p id={hintId} class="text-sm text-muted">{hint}</p>
+      {errorMessage && <p id={errorId} class="text-sm text-error" />}
+    </div>
+  )
+}

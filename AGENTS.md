@@ -136,7 +136,7 @@ Run `npm run format` and `npm run lint` for every change. Then:
   suite) and `npm run lighthouse:ci`. Review the page with `npm run dev`.
 - Colors, fonts, images or global CSS: the component checks above, plus a manual
   contrast and focus check on every surface. Watch the Lighthouse total transfer
-  budget (150,000 bytes).
+  budget (225,000 bytes).
 - New routes or required output files: add them to `scripts/validate-build.ts`.
 - Anything the deployment changes (SEO head, robots, sitemap, JSON-LD, CMS):
   also run `DEPLOYMENT=dev npm run build` and `DEPLOYMENT=dev npm run validate:build`,
@@ -162,7 +162,7 @@ Run `npm run format` and `npm run lint` for every change. Then:
   `loading`, `range`, `status`, `steps`, `toggle`). To adopt one, remove its
   name from `exclude` in the same change, run `npm run lighthouse:ci` and
   record the transfer size it adds in the pull request; the page must stay
-  within the 150,000-byte budget and 0 bytes of script files.
+  within the 225,000-byte budget and 0 bytes of script files.
 - Playwright and Lighthouse use port 4321 by default. Set `PLAYWRIGHT_PORT` for
   Playwright when another preview holds it. The Lighthouse runner always uses
   4321, so make sure nothing else is listening there.

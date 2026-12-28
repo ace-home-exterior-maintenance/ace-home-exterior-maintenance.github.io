@@ -44,21 +44,34 @@ test('links an error message element after the hint and passes control attribute
   expect(html).toContain('<p id="quote-phone-error" class="text-sm text-error"></p>');
 });
 
-test('renders a select with its options', async () => {
+test('renders a checkbox group named by its legend and described by its hint', async () => {
   const html = await render({
     id: 'quote-service',
     name: 'service',
-    label: 'Service',
-    hint: 'Pick the closest match.',
-    control: 'select',
+    label: 'Services',
+    hint: 'Pick any that apply.',
+    control: 'checkboxes',
     options: [
       { value: 'weekly-mowing', label: 'Weekly mowing' },
       { value: 'something-else', label: 'Something else' },
     ],
+    class: 'sm:col-span-2',
   });
-  expect(html).toContain(
-    '<select id="quote-service" name="service" aria-describedby="quote-service-hint" class="select w-full"><option value="weekly-mowing">Weekly mowing</option><option value="something-else">Something else</option></select>',
+  expect(html).toMatch(
+    /^<fieldset id="quote-service" aria-describedby="quote-service-hint" class="fieldset content-start text-base sm:col-span-2"><legend [^>]*>Services<\/legend>/,
   );
+  for (const [value, label] of [
+    ['weekly-mowing', 'Weekly mowing'],
+    ['something-else', 'Something else'],
+  ]) {
+    expect(html).toMatch(
+      new RegExp(
+        `<label [^>]*><input type="checkbox" name="service" value="${value}" class="checkbox[^"]*">${label}</label>`,
+      ),
+    );
+  }
+  expect(html).toContain('<p id="quote-service-hint" class="text-sm text-muted">Pick any that apply.</p>');
+  expect(html).not.toContain('<select');
 });
 
 test('renders a three-row textarea and extra wrapper classes', async () => {

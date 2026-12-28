@@ -1,10 +1,12 @@
 ---
-# TODO: the mock-up shows a placeholder for a photo of a striped lawn; add one when it exists.
 title: Lawn mowing
 summary: Mowed, trimmed, edged and blown off on every visit, on a weekly or biweekly plan.
 order: 1
 icon: mowing
 featured: true
+image:
+  src: ../../assets/services/lawn-mowing.jpg
+  alt: A freshly mowed backyard lawn with even stripes, framed by tall trees and a dark wooden fence.
 highlights:
   - Weekly or biweekly, all year
   - Stripes alternated each visit

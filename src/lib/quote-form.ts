@@ -55,7 +55,7 @@ export interface QuoteField {
   name: string;
   /** The label in the emailed request. */
   mailLabel: string;
-  control: 'input' | 'select' | 'textarea';
+  control: 'input' | 'checkboxes' | 'textarea';
   /** The input `type`; text when left out. */
   type?: 'email' | 'tel';
   autocomplete?: string;
@@ -110,11 +110,11 @@ export const quoteFields = [
     pattern: nonBlank,
     checked: true,
   },
-  { name: 'service', mailLabel: 'Service', control: 'select', required: false },
+  { name: 'service', mailLabel: 'Services', control: 'checkboxes', required: false },
   { name: 'message', mailLabel: 'Message', control: 'textarea', required: false },
 ] as const satisfies readonly QuoteField[];
 
-/** A filled-in request, keyed by field name. `service` holds the chosen option's visible label. */
+/** A filled-in request, keyed by field name. `service` holds the chosen options' visible labels, comma separated. */
 export type QuoteRequest = Record<(typeof quoteFields)[number]['name'], string>;
 
 /** Builds a request by reading every field's value with `read`, trimmed. */
@@ -127,6 +127,6 @@ export const buildQuoteMailto = (to: string, request: QuoteRequest) => {
     .map((field) => `${field.mailLabel}: ${request[field.name]}`)
     .join('\n')
     .replace(/\r?\n/gu, '\r\n');
-  const subject = `Proposal request: ${request.service}`;
+  const subject = request.service ? `Proposal request: ${request.service}` : 'Proposal request';
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };

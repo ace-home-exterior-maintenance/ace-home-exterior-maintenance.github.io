@@ -47,7 +47,7 @@ the other categories and the transfer budgets still apply.
 | Resource | Maximum bytes | Rationale                                                      |
 | -------- | ------------: | -------------------------------------------------------------- |
 | Script   |             0 | Client JavaScript is inline in the HTML; no script files load. |
-| Total    |       150,000 | Room for daisyUI component CSS; see the 2026-12-09 revision.   |
+| Total    |       225,000 | The lawn mowing photo; see the 2026-12-15 revision.            |
 
 The 2026-12-08 baseline for the launched landing page used Lighthouse 13.6.0
 and three local Chromium runs. Every run scored 95 performance and 100 for
@@ -96,6 +96,31 @@ The final branch, with the review fixes, was measured on 2026-12-09 with three
 local Chromium runs of Lighthouse 13.6.0: 128,057 bytes in every run (row
 above), with zero script bytes, 21,943 bytes under the budget. Performance
 scored 100, 95 and 95, and accessibility, best practices and SEO 100.
+
+### Revision: 2026-12-15, 150,000 to 225,000 bytes
+
+Issue #17 puts a real photo of a striped lawn in the main service card, where
+the mock-up had a placeholder. It goes through `astro:assets` `<Picture>`:
+AVIF and WebP at 400, 640, 800 and 1,000 pixels wide, quality 50 in both
+formats, explicit width and height, and lazy loading. Lighthouse's mobile
+profile (412 pixels at 1.75x) still loads it, choosing the 800-pixel AVIF:
+87,575 bytes. The page without it was 128,403 bytes, so it couldn't fit the
+remaining 21,597 bytes. An 800-pixel AVIF small enough to fit needs quality 20,
+which visibly smears the trees and grass. A real photo of the work is the
+point of the card, so the budget rises instead, and the photo keeps
+Astro's responsive, modern-format output.
+
+Three local Chromium runs with Lighthouse 13.8.0, each identical:
+
+| Build                      |   Total | Images |  Fonts |    CSS |  HTML |  Other |
+| -------------------------- | ------: | -----: | -----: | -----: | ----: | -----: |
+| Before (no photo)          | 128,403 |  4,732 | 88,880 | 14,268 | 7,775 | 12,748 |
+| With the lawn mowing photo | 215,981 | 92,307 | 88,880 | 14,268 | 7,778 | 12,748 |
+
+Every run scored 93 performance (the threshold is 90) and 100 for
+accessibility, best practices and SEO, with zero script bytes. That leaves
+9,019 bytes of headroom. A second photo, or a larger one, needs its own
+reviewed revision.
 
 The budget is still finite. Fonts are most of it, so avoid new font weights,
 put photos through `astro:assets`, and keep unused daisyUI components in the
